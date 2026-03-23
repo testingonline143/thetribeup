@@ -55,18 +55,18 @@ export function BottomNav() {
 
   const rightTabs = [
     { path: "/home", label: "FEED", icon: Home },
-    { path: "/profile", label: "PROFILE", icon: User },
+    { path: "/profile", label: "PROFILE", icon: User, navigateTo: isOrganiser ? undefined : "/my-clubs" },
   ];
 
   const leftTabs = isOrganiser ? leftTabsOrganiser : leftTabsRegular;
 
-  const renderTab = (tab: { path: string; label: string; icon: React.ElementType; badge?: number }, key: string) => {
+  const renderTab = (tab: { path: string; label: string; icon: React.ElementType; badge?: number; navigateTo?: string }, key: string) => {
     const isActive = activeTab === tab.path;
     const Icon = tab.icon;
     return (
       <button
         key={key}
-        onClick={() => navigate(tab.path)}
+        onClick={() => navigate(tab.navigateTo ?? tab.path)}
         className="flex flex-col items-center gap-1 px-3 py-1 transition-colors relative flex-1"
         data-testid={`tab-${tab.label.toLowerCase()}`}
       >

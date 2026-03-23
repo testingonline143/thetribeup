@@ -13,6 +13,8 @@ import {
   Ticket,
   ChevronDown,
   Check,
+  User,
+  ChevronRight,
 } from "lucide-react";
 
 interface UserRsvp {
@@ -169,6 +171,25 @@ export default function MyClubs() {
                 </div>
               )}
             </section>
+
+            <Link href="/profile" data-testid="link-profile-settings">
+              <div
+                className="glass-card rounded-2xl p-4 flex items-center gap-4 cursor-pointer"
+                data-testid="card-profile-settings"
+              >
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                  style={{ background: "var(--terra-pale)" }}
+                >
+                  <User className="w-5 h-5" style={{ color: "var(--terra)" }} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-display text-sm font-bold" style={{ color: "var(--terra)" }}>Profile &amp; Settings</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">Edit your name, bio, and preferences</p>
+                </div>
+                <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+              </div>
+            </Link>
           </>
         )}
       </div>
