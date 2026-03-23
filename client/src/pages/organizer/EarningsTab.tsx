@@ -205,7 +205,7 @@ export default function EarningsTab({ club }: { club: Club }) {
               {fmtShort(earnings?.grandTotal ?? 0)}
             </div>
           )}
-          <div className="text-[11px] mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>gross ticket revenue</div>
+          <div className="text-[11px] mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>total ticket revenue (after platform fee)</div>
 
           <div className="flex items-center gap-3 mt-3">
             {earningsLoading ? (

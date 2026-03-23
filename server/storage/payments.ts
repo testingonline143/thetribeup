@@ -102,7 +102,7 @@ export const paymentsStorage = {
       totalTransferred: sql<number>`coalesce(sum(case when ${platformTransactions.status} = 'transferred' then ${platformTransactions.baseAmount} else 0 end), 0)::int`,
       totalPending: sql<number>`coalesce(sum(case when ${platformTransactions.status} = 'pending' then ${platformTransactions.baseAmount} else 0 end), 0)::int`,
       totalFailed: sql<number>`coalesce(sum(case when ${platformTransactions.status} = 'failed' then ${platformTransactions.baseAmount} else 0 end), 0)::int`,
-      grandTotal: sql<number>`coalesce(sum(${platformTransactions.totalAmount}), 0)::int`,
+      grandTotal: sql<number>`coalesce(sum(${platformTransactions.baseAmount}), 0)::int`,
     }).from(platformTransactions).where(eq(platformTransactions.clubId, clubId));
 
     const [recent, breakdownRows] = await Promise.all([
@@ -134,15 +134,16 @@ export const paymentsStorage = {
         eventTitle: events.title,
         startsAt: events.startsAt,
         ticketName: sql<string>`coalesce(${eventTicketTypes.name}, ${eventRsvps.ticketTypeName}, 'Standard')`,
+        ticketPrice: sql<number | null>`${eventTicketTypes.price}`,
         count: sql<number>`count(${platformTransactions.id})::int`,
-        subtotal: sql<number>`sum(${platformTransactions.totalAmount})::int`,
+        subtotal: sql<number>`sum(${platformTransactions.baseAmount})::int`,
       })
         .from(platformTransactions)
         .innerJoin(events, eq(platformTransactions.eventId, events.id))
         .leftJoin(eventRsvps, eq(platformTransactions.rsvpId, eventRsvps.id))
         .leftJoin(eventTicketTypes, eq(eventRsvps.ticketTypeId, eventTicketTypes.id))
         .where(eq(platformTransactions.clubId, clubId))
-        .groupBy(events.id, events.title, events.startsAt, eventTicketTypes.name, eventRsvps.ticketTypeName)
+        .groupBy(events.id, events.title, events.startsAt, eventTicketTypes.name, eventRsvps.ticketTypeName, eventTicketTypes.price)
         .orderBy(desc(events.startsAt)),
     ]);
 
@@ -165,7 +166,10 @@ export const paymentsStorage = {
         });
       }
       const ev = eventMap.get(row.eventId)!;
-      const priceEach = row.count > 0 ? Math.round(row.subtotal / row.count) : 0;
+      // Use canonical catalog price (converted to paise) if available, else derive from actual paid amounts
+      const priceEach = row.ticketPrice != null
+        ? row.ticketPrice * 100
+        : (row.count > 0 ? Math.round(row.subtotal / row.count) : 0);
       ev.ticketTypes.push({ name: row.ticketName, priceEach, count: row.count, subtotal: row.subtotal });
       ev.totalTicketsSold += row.count;
       ev.totalRevenue += row.subtotal;
