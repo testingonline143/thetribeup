@@ -88,7 +88,7 @@ export function registerUserRoutes(
   app.patch("/api/user/profile", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { name, bio, city, profileImageUrl } = req.body;
+      const { name, bio, city, profileImageUrl, socialLinks } = req.body;
 
       const updates: Record<string, any> = {};
 
@@ -109,6 +109,16 @@ export function registerUserRoutes(
 
       if (profileImageUrl !== undefined) {
         updates.profileImageUrl = profileImageUrl;
+      }
+
+      if (socialLinks !== undefined) {
+        const clean: Record<string, string> = {};
+        for (const key of ["instagram", "twitter", "linkedin"] as const) {
+          if (socialLinks[key] !== undefined) {
+            clean[key] = String(socialLinks[key]).trim().slice(0, 100);
+          }
+        }
+        updates.socialLinks = clean;
       }
 
       if (Object.keys(updates).length === 0) {

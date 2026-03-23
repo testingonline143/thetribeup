@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, jsonb, pgTable, timestamp, varchar, text, boolean } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, timestamp, varchar, text, boolean, json } from "drizzle-orm/pg-core";
 
 export const sessions = pgTable(
   "sessions",
@@ -24,6 +24,7 @@ export const users = pgTable("users", {
   passwordHash: varchar("password_hash"),
   passwordResetToken: varchar("password_reset_token"),
   passwordResetExpiry: timestamp("password_reset_expiry"),
+  socialLinks: json("social_links").$type<{ instagram?: string; twitter?: string; linkedin?: string }>(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
