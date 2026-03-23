@@ -1,23 +1,18 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
-import { useToast } from "@/hooks/use-toast";
-import { Link, useLocation } from "wouter";
-import type { JoinRequest, Club } from "@shared/schema";
+import { Link } from "wouter";
+import type { Club } from "@shared/schema";
 import {
   ArrowLeft,
   Calendar,
   MapPin,
   Users,
   CheckCircle2,
-  Clock3,
   Ticket,
   ChevronDown,
   Check,
-  XCircle,
-  LogOut,
-  Loader2,
 } from "lucide-react";
 
 interface UserRsvp {
@@ -30,28 +25,19 @@ interface UserRsvp {
   clubEmoji: string;
   status: string;
   checkedIn?: boolean | null;
-  checkedInAt?: string | null;
 }
 
 export default function MyClubs() {
-  const [, navigate] = useLocation();
   const { user } = useAuth();
-  const { toast } = useToast();
 
-  const { data: joinRequests = [], isLoading: loadingRequests } = useQuery<JoinRequest[]>({
-    queryKey: ["/api/user/join-requests", user?.id],
+  const { data: clubs = [], isLoading: loadingClubs } = useQuery<Club[]>({
+    queryKey: ["/api/user/clubs"],
     queryFn: async () => {
-      const res = await apiRequest("GET", "/api/user/join-requests");
+      const res = await apiRequest("GET", "/api/user/clubs");
       return res.json();
     },
     enabled: !!user,
   });
-
-  const { data: clubsData, isLoading: loadingClubs } = useQuery<{ clubs: Club[]; total: number; page: number; limit: number }>({
-    queryKey: ["/api/clubs"],
-    enabled: !!user,
-  });
-  const clubs = clubsData?.clubs ?? [];
 
   const { data: rsvps = [], isLoading: loadingRsvps } = useQuery<UserRsvp[]>({
     queryKey: ["/api/user/events", user?.id],
@@ -62,33 +48,11 @@ export default function MyClubs() {
     enabled: !!user,
   });
 
-  const leaveMutation = useMutation({
-    mutationFn: async (clubId: string) => {
-      const res = await apiRequest("DELETE", `/api/clubs/${clubId}/leave`);
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/user/join-requests"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/clubs"] });
-      toast({ title: "You've left the club" });
-    },
-    onError: () => {
-      toast({ title: "Failed to leave club", variant: "destructive" });
-    },
-  });
-
-  const [confirmingLeaveId, setConfirmingLeaveId] = useState<string | null>(null);
-
-  const isLoading = loadingRequests || loadingClubs || loadingRsvps;
-
-  const approvedRequests = joinRequests.filter((r) => (r as any).status === "approved");
-  const pendingRequests = joinRequests.filter((r) => (r as any).status === "pending");
-  const approvedClubs = clubs.filter((c) => approvedRequests.some((r) => r.clubId === c.id));
-  const pendingClubs = clubs.filter((c) => pendingRequests.some((r) => r.clubId === c.id));
+  const isLoading = loadingClubs || loadingRsvps;
 
   const now = new Date();
   const upcomingRsvps = rsvps
-    .filter((r) => new Date(r.eventStartsAt) > now && r.status === "going")
+    .filter((r) => r.status === "going" && new Date(r.eventStartsAt) > now)
     .sort((a, b) => new Date(a.eventStartsAt).getTime() - new Date(b.eventStartsAt).getTime());
 
   return (
@@ -99,7 +63,7 @@ export default function MyClubs() {
       >
         <div className="flex items-center gap-3">
           <button
-            onClick={() => navigate(-1 as any)}
+            onClick={() => window.history.back()}
             className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
             style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
             data-testid="button-back-my-clubs"
@@ -126,15 +90,12 @@ export default function MyClubs() {
               <div className="flex items-center gap-2 mb-4">
                 <Users className="w-4 h-4" style={{ color: "var(--terra)" }} />
                 <h2 className="font-display text-lg font-bold text-foreground" data-testid="text-clubs-section-heading">
-                  Clubs ({approvedClubs.length})
+                  Clubs ({clubs.length})
                 </h2>
               </div>
 
-              {approvedClubs.length === 0 && pendingClubs.length === 0 ? (
-                <div
-                  className="glass-card rounded-2xl p-10 text-center"
-                  data-testid="text-no-clubs-empty"
-                >
+              {clubs.length === 0 ? (
+                <div className="glass-card rounded-2xl p-10 text-center" data-testid="text-no-clubs-empty">
                   <div className="text-5xl mb-3">🏕️</div>
                   <h3 className="text-lg font-semibold mb-1 text-foreground">No clubs yet</h3>
                   <p className="text-sm mb-5" style={{ color: "var(--muted-warm)" }}>
@@ -151,21 +112,18 @@ export default function MyClubs() {
                 </div>
               ) : (
                 <div className="space-y-3" data-testid="list-my-clubs">
-                  {approvedClubs.map((club) => (
-                    <div
+                  {clubs.map((club) => (
+                    <Link
                       key={club.id}
+                      href={`/club/${club.id}`}
                       className="flex items-center gap-4 p-4 glass-card rounded-2xl"
                       data-testid={`card-my-club-${club.id}`}
                     >
-                      <Link href={`/club/${club.id}`} className="text-3xl shrink-0">
-                        {club.emoji}
-                      </Link>
+                      <div className="text-3xl shrink-0">{club.emoji}</div>
                       <div className="flex-1 min-w-0">
-                        <Link href={`/club/${club.id}`}>
-                          <div className="font-semibold text-sm text-foreground" data-testid={`text-my-club-name-${club.id}`}>
-                            {club.name}
-                          </div>
-                        </Link>
+                        <div className="font-semibold text-sm text-foreground" data-testid={`text-my-club-name-${club.id}`}>
+                          {club.name}
+                        </div>
                         <div className="text-xs text-muted-foreground mt-0.5">
                           {club.category} &middot; {club.memberCount} members
                         </div>
@@ -173,59 +131,7 @@ export default function MyClubs() {
                           <CheckCircle2 className="w-3 h-3" /> Member
                         </div>
                       </div>
-                      {confirmingLeaveId === club.id ? (
-                        <div className="shrink-0 flex items-center gap-1.5">
-                          <button
-                            onClick={() => {
-                              leaveMutation.mutate(club.id);
-                              setConfirmingLeaveId(null);
-                            }}
-                            disabled={leaveMutation.isPending}
-                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-destructive/10 text-destructive"
-                            data-testid={`button-confirm-leave-${club.id}`}
-                          >
-                            {leaveMutation.isPending ? "..." : "Leave"}
-                          </button>
-                          <button
-                            onClick={() => setConfirmingLeaveId(null)}
-                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground"
-                            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
-                            data-testid={`button-cancel-leave-${club.id}`}
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => setConfirmingLeaveId(club.id)}
-                          className="shrink-0 p-2 rounded-lg text-muted-foreground hover:text-destructive transition-colors"
-                          data-testid={`button-leave-club-${club.id}`}
-                        >
-                          <LogOut className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-
-                  {pendingClubs.map((club) => (
-                    <div
-                      key={club.id}
-                      className="flex items-center gap-4 p-4 glass-card rounded-2xl opacity-70"
-                      data-testid={`card-pending-club-${club.id}`}
-                    >
-                      <Link href={`/club/${club.id}`} className="text-3xl shrink-0">
-                        {club.emoji}
-                      </Link>
-                      <div className="flex-1 min-w-0">
-                        <Link href={`/club/${club.id}`}>
-                          <div className="font-semibold text-sm text-foreground">{club.name}</div>
-                        </Link>
-                        <div className="text-xs text-muted-foreground mt-0.5">{club.category}</div>
-                        <div className="flex items-center gap-1 text-xs mt-0.5" style={{ color: "var(--gold)" }}>
-                          <Clock3 className="w-3 h-3" /> Awaiting approval
-                        </div>
-                      </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               )}
@@ -240,10 +146,7 @@ export default function MyClubs() {
               </div>
 
               {upcomingRsvps.length === 0 ? (
-                <div
-                  className="glass-card rounded-2xl p-8 text-center"
-                  data-testid="text-no-upcoming-events"
-                >
+                <div className="glass-card rounded-2xl p-8 text-center" data-testid="text-no-upcoming-events">
                   <div className="text-4xl mb-3">📅</div>
                   <h3 className="text-base font-semibold mb-1 text-foreground">No upcoming events</h3>
                   <p className="text-sm mb-4" style={{ color: "var(--muted-warm)" }}>
