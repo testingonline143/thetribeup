@@ -136,8 +136,11 @@ function SetupChecklist({ club, events, setActiveTab }: {
               data-testid={`checklist-row-${step.id}`}
             >
               <div
-                className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors"
-                style={{ background: step.done ? "var(--terra)" : "rgba(255,255,255,0.12)" }}
+                className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-all duration-300"
+                style={{
+                  background: step.done ? "var(--terra)" : "rgba(255,255,255,0.12)",
+                  boxShadow: step.done ? "0 0 0 3px rgba(139,92,246,0.25)" : "none",
+                }}
               >
                 {step.done
                   ? <Check className="w-3.5 h-3.5 text-white" />
