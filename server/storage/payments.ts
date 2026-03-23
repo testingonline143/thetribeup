@@ -83,41 +83,101 @@ export const paymentsStorage = {
     return tx;
   },
 
-  async getClubEarnings(clubId: string): Promise<{ totalTransferred: number; totalPending: number; totalFailed: number; recentTransactions: (PlatformTransaction & { eventTitle: string })[] }> {
-    const [stats] = await db.select({
+  async getClubEarnings(clubId: string): Promise<{
+    totalTransferred: number;
+    totalPending: number;
+    totalFailed: number;
+    recentTransactions: (PlatformTransaction & { eventTitle: string })[];
+    grandTotal: number;
+    eventBreakdown: Array<{
+      eventId: string;
+      eventTitle: string;
+      startsAt: Date | null;
+      totalTicketsSold: number;
+      totalRevenue: number;
+      ticketTypes: Array<{ name: string; priceEach: number; count: number; subtotal: number }>;
+    }>;
+  }> {
+    const [statsAndGrand] = await db.select({
       totalTransferred: sql<number>`coalesce(sum(case when ${platformTransactions.status} = 'transferred' then ${platformTransactions.baseAmount} else 0 end), 0)::int`,
       totalPending: sql<number>`coalesce(sum(case when ${platformTransactions.status} = 'pending' then ${platformTransactions.baseAmount} else 0 end), 0)::int`,
       totalFailed: sql<number>`coalesce(sum(case when ${platformTransactions.status} = 'failed' then ${platformTransactions.baseAmount} else 0 end), 0)::int`,
+      grandTotal: sql<number>`coalesce(sum(${platformTransactions.totalAmount}), 0)::int`,
     }).from(platformTransactions).where(eq(platformTransactions.clubId, clubId));
 
-    const recent = await db.select({
-      id: platformTransactions.id,
-      eventId: platformTransactions.eventId,
-      rsvpId: platformTransactions.rsvpId,
-      clubId: platformTransactions.clubId,
-      userId: platformTransactions.userId,
-      razorpayOrderId: platformTransactions.razorpayOrderId,
-      razorpayPaymentId: platformTransactions.razorpayPaymentId,
-      razorpayTransferId: platformTransactions.razorpayTransferId,
-      totalAmount: platformTransactions.totalAmount,
-      baseAmount: platformTransactions.baseAmount,
-      platformFee: platformTransactions.platformFee,
-      currency: platformTransactions.currency,
-      status: platformTransactions.status,
-      createdAt: platformTransactions.createdAt,
-      eventTitle: events.title,
-    })
-      .from(platformTransactions)
-      .leftJoin(events, eq(platformTransactions.eventId, events.id))
-      .where(eq(platformTransactions.clubId, clubId))
-      .orderBy(desc(platformTransactions.createdAt))
-      .limit(10);
+    const [recent, breakdownRows] = await Promise.all([
+      db.select({
+        id: platformTransactions.id,
+        eventId: platformTransactions.eventId,
+        rsvpId: platformTransactions.rsvpId,
+        clubId: platformTransactions.clubId,
+        userId: platformTransactions.userId,
+        razorpayOrderId: platformTransactions.razorpayOrderId,
+        razorpayPaymentId: platformTransactions.razorpayPaymentId,
+        razorpayTransferId: platformTransactions.razorpayTransferId,
+        totalAmount: platformTransactions.totalAmount,
+        baseAmount: platformTransactions.baseAmount,
+        platformFee: platformTransactions.platformFee,
+        currency: platformTransactions.currency,
+        status: platformTransactions.status,
+        createdAt: platformTransactions.createdAt,
+        eventTitle: events.title,
+      })
+        .from(platformTransactions)
+        .leftJoin(events, eq(platformTransactions.eventId, events.id))
+        .where(eq(platformTransactions.clubId, clubId))
+        .orderBy(desc(platformTransactions.createdAt))
+        .limit(10),
+
+      db.select({
+        eventId: events.id,
+        eventTitle: events.title,
+        startsAt: events.startsAt,
+        ticketName: sql<string>`coalesce(${eventTicketTypes.name}, ${eventRsvps.ticketTypeName}, 'Standard')`,
+        count: sql<number>`count(${platformTransactions.id})::int`,
+        subtotal: sql<number>`sum(${platformTransactions.totalAmount})::int`,
+      })
+        .from(platformTransactions)
+        .innerJoin(events, eq(platformTransactions.eventId, events.id))
+        .leftJoin(eventRsvps, eq(platformTransactions.rsvpId, eventRsvps.id))
+        .leftJoin(eventTicketTypes, eq(eventRsvps.ticketTypeId, eventTicketTypes.id))
+        .where(eq(platformTransactions.clubId, clubId))
+        .groupBy(events.id, events.title, events.startsAt, eventTicketTypes.name, eventRsvps.ticketTypeName)
+        .orderBy(desc(events.startsAt)),
+    ]);
+
+    // Group breakdown rows by event
+    const eventMap = new Map<string, {
+      eventId: string; eventTitle: string; startsAt: Date | null;
+      totalTicketsSold: number; totalRevenue: number;
+      ticketTypes: Array<{ name: string; priceEach: number; count: number; subtotal: number }>;
+    }>();
+
+    for (const row of breakdownRows) {
+      if (!eventMap.has(row.eventId)) {
+        eventMap.set(row.eventId, {
+          eventId: row.eventId,
+          eventTitle: row.eventTitle,
+          startsAt: row.startsAt,
+          totalTicketsSold: 0,
+          totalRevenue: 0,
+          ticketTypes: [],
+        });
+      }
+      const ev = eventMap.get(row.eventId)!;
+      const priceEach = row.count > 0 ? Math.round(row.subtotal / row.count) : 0;
+      ev.ticketTypes.push({ name: row.ticketName, priceEach, count: row.count, subtotal: row.subtotal });
+      ev.totalTicketsSold += row.count;
+      ev.totalRevenue += row.subtotal;
+    }
 
     return {
-      totalTransferred: stats?.totalTransferred ?? 0,
-      totalPending: stats?.totalPending ?? 0,
-      totalFailed: stats?.totalFailed ?? 0,
+      totalTransferred: statsAndGrand?.totalTransferred ?? 0,
+      totalPending: statsAndGrand?.totalPending ?? 0,
+      totalFailed: statsAndGrand?.totalFailed ?? 0,
+      grandTotal: statsAndGrand?.grandTotal ?? 0,
       recentTransactions: recent.map(r => ({ ...r, eventTitle: r.eventTitle ?? "Unknown Event" })),
+      eventBreakdown: Array.from(eventMap.values()),
     };
   },
 
@@ -242,62 +302,4 @@ export const paymentsStorage = {
     return results.map(r => ({ ...r, eventTitle: r.eventTitle ?? "Unknown Event", clubName: r.clubName ?? "Unknown Club", ticketTypeName: r.ticketTypeName ?? null }));
   },
 
-  async getClubTicketRevenue(clubId: string): Promise<{
-    grandTotal: number;
-    events: Array<{
-      eventId: string;
-      eventTitle: string;
-      startsAt: Date | null;
-      totalTicketsSold: number;
-      totalRevenue: number;
-      ticketTypes: Array<{ name: string; price: number; count: number; subtotal: number }>;
-    }>;
-  }> {
-    const rows = await db
-      .select({
-        eventId: events.id,
-        eventTitle: events.title,
-        startsAt: events.startsAt,
-        ticketName: sql<string>`coalesce(${eventTicketTypes.name}, ${eventRsvps.ticketTypeName}, 'Standard')`,
-        price: sql<number>`coalesce(${eventTicketTypes.price}, 0)`,
-        count: sql<number>`count(${eventRsvps.id})::int`,
-      })
-      .from(eventRsvps)
-      .innerJoin(events, eq(eventRsvps.eventId, events.id))
-      .leftJoin(eventTicketTypes, eq(eventRsvps.ticketTypeId, eventTicketTypes.id))
-      .where(and(
-        eq(events.clubId, clubId),
-        eq(eventRsvps.paymentStatus, 'paid'),
-      ))
-      .groupBy(events.id, events.title, events.startsAt, eventTicketTypes.name, eventRsvps.ticketTypeName, eventTicketTypes.price)
-      .orderBy(desc(events.startsAt));
-
-    const eventMap = new Map<string, {
-      eventId: string; eventTitle: string; startsAt: Date | null;
-      totalTicketsSold: number; totalRevenue: number;
-      ticketTypes: Array<{ name: string; price: number; count: number; subtotal: number }>;
-    }>();
-
-    for (const row of rows) {
-      if (!eventMap.has(row.eventId)) {
-        eventMap.set(row.eventId, {
-          eventId: row.eventId,
-          eventTitle: row.eventTitle,
-          startsAt: row.startsAt,
-          totalTicketsSold: 0,
-          totalRevenue: 0,
-          ticketTypes: [],
-        });
-      }
-      const ev = eventMap.get(row.eventId)!;
-      const subtotal = row.price * row.count;
-      ev.ticketTypes.push({ name: row.ticketName, price: row.price, count: row.count, subtotal });
-      ev.totalTicketsSold += row.count;
-      ev.totalRevenue += subtotal;
-    }
-
-    const eventList = Array.from(eventMap.values());
-    const grandTotal = eventList.reduce((s, e) => s + e.totalRevenue, 0);
-    return { grandTotal, events: eventList };
-  },
 };

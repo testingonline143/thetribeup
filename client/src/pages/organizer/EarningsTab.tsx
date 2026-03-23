@@ -12,12 +12,12 @@ import type { Club } from "@shared/schema";
 
 interface TicketTypeBreakdown {
   name: string;
-  price: number;
+  priceEach: number;
   count: number;
   subtotal: number;
 }
 
-interface EventTicketBreakdown {
+interface EventBreakdown {
   eventId: string;
   eventTitle: string;
   startsAt: string | null;
@@ -26,16 +26,13 @@ interface EventTicketBreakdown {
   ticketTypes: TicketTypeBreakdown[];
 }
 
-interface TicketRevenue {
-  grandTotal: number;
-  events: EventTicketBreakdown[];
-}
-
 interface EarningsSummary {
   totalTransferred: number;
   totalPending: number;
   totalFailed: number;
   recentTransactions: EarningTransaction[];
+  grandTotal: number;
+  eventBreakdown: EventBreakdown[];
 }
 
 interface EarningTransaction {
@@ -147,15 +144,6 @@ export default function EarningsTab({ club }: { club: Club }) {
     },
   });
 
-  const { data: ticketRevenue, isLoading: breakdownLoading } = useQuery<TicketRevenue>({
-    queryKey: ["/api/organizer/clubs", club.id, "earnings", "breakdown"],
-    queryFn: async () => {
-      const res = await apiRequest("GET", `/api/organizer/clubs/${club.id}/earnings/breakdown`);
-      if (!res.ok) throw new Error("Failed to fetch revenue breakdown");
-      return res.json();
-    },
-  });
-
   const savePayoutMutation = useMutation({
     mutationFn: async () => {
       const body: Record<string, string> = { payoutMethod };
@@ -182,7 +170,6 @@ export default function EarningsTab({ club }: { club: Club }) {
     },
   });
 
-  const totalEarnings = (earnings?.totalTransferred ?? 0) + (earnings?.totalPending ?? 0);
   const filteredTxs = earnings?.recentTransactions.filter(t => statusFilter === "all" || t.status === statusFilter) ?? [];
   const totalBase = filteredTxs.reduce((s, t) => s + t.baseAmount, 0);
   const totalFee = filteredTxs.reduce((s, t) => s + t.platformFee, 0);
@@ -215,9 +202,10 @@ export default function EarningsTab({ club }: { club: Club }) {
             <div className="h-10 w-40 rounded-xl animate-pulse mt-1" style={{ background: "rgba(255,255,255,0.1)" }} />
           ) : (
             <div className="font-display text-4xl font-black text-white leading-none mt-1">
-              {fmtShort(totalEarnings)}
+              {fmtShort(earnings?.grandTotal ?? 0)}
             </div>
           )}
+          <div className="text-[11px] mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>gross ticket revenue</div>
 
           <div className="flex items-center gap-3 mt-3">
             {earningsLoading ? (
@@ -306,14 +294,14 @@ export default function EarningsTab({ club }: { club: Club }) {
             <Ticket className="w-4 h-4" style={{ color: "var(--terra)" }} />
             <h3 className="text-sm font-bold text-foreground">Revenue by Event</h3>
           </div>
-          {ticketRevenue && ticketRevenue.events.length > 0 && (
+          {earnings && earnings.eventBreakdown.length > 0 && (
             <span className="text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ background: "var(--cream)", color: "var(--muted-warm)" }}>
-              {ticketRevenue.events.length} event{ticketRevenue.events.length !== 1 ? "s" : ""}
+              {earnings.eventBreakdown.length} event{earnings.eventBreakdown.length !== 1 ? "s" : ""}
             </span>
           )}
         </div>
 
-        {breakdownLoading ? (
+        {earningsLoading ? (
           <div className="p-4 space-y-3">
             {[1, 2].map(i => (
               <div key={i} className="space-y-2">
@@ -322,7 +310,7 @@ export default function EarningsTab({ club }: { club: Club }) {
               </div>
             ))}
           </div>
-        ) : !ticketRevenue || ticketRevenue.events.length === 0 ? (
+        ) : !earnings || earnings.eventBreakdown.length === 0 ? (
           <div className="p-10 text-center" data-testid="empty-revenue-breakdown">
             <div
               className="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-3"
@@ -337,18 +325,8 @@ export default function EarningsTab({ club }: { club: Club }) {
           </div>
         ) : (
           <div>
-            {/* Grand total row */}
-            <div
-              className="flex items-center justify-between px-4 py-3"
-              style={{ background: "rgba(139,92,246,0.04)", borderBottom: "1px solid var(--warm-border)" }}
-              data-testid="revenue-grand-total"
-            >
-              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--muted-warm)" }}>Total ticket revenue</span>
-              <span className="text-base font-black" style={{ color: "var(--terra)" }}>{fmt(ticketRevenue.grandTotal)}</span>
-            </div>
-
             <div className="divide-y" style={{ borderColor: "var(--warm-border)" }}>
-              {ticketRevenue.events.map(ev => {
+              {earnings.eventBreakdown.map(ev => {
                 const isOpen = expandedEvents.has(ev.eventId);
                 const dateStr = ev.startsAt
                   ? new Date(ev.startsAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
@@ -394,7 +372,7 @@ export default function EarningsTab({ club }: { club: Club }) {
                           >
                             <span className="font-medium text-foreground">{tt.name}</span>
                             <span style={{ color: "var(--muted-warm)" }}>
-                              {fmt(tt.price)} × {tt.count}
+                              {fmt(tt.priceEach)} × {tt.count}
                               <span className="font-bold text-foreground ml-1.5">= {fmt(tt.subtotal)}</span>
                             </span>
                           </div>

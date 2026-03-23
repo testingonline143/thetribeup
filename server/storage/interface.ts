@@ -210,9 +210,22 @@ export interface IStorage {
   getPlatformTransactionByRsvpId(rsvpId: string): Promise<PlatformTransaction | undefined>;
   getPlatformTransactionById(id: string): Promise<PlatformTransaction | undefined>;
   getPlatformTransactionByPaymentId(razorpayPaymentId: string): Promise<PlatformTransaction | undefined>;
-  getClubEarnings(clubId: string): Promise<{ totalTransferred: number; totalPending: number; totalFailed: number; recentTransactions: (PlatformTransaction & { eventTitle: string })[] }>;
+  getClubEarnings(clubId: string): Promise<{
+    totalTransferred: number;
+    totalPending: number;
+    totalFailed: number;
+    recentTransactions: (PlatformTransaction & { eventTitle: string })[];
+    grandTotal: number;
+    eventBreakdown: Array<{
+      eventId: string;
+      eventTitle: string;
+      startsAt: Date | null;
+      totalTicketsSold: number;
+      totalRevenue: number;
+      ticketTypes: Array<{ name: string; priceEach: number; count: number; subtotal: number }>;
+    }>;
+  }>;
   getAllClubEarnings(clubId: string, params: { status?: string; page?: number; limit?: number }): Promise<{ transactions: (PlatformTransaction & { eventTitle: string; ticketTypeName: string | null })[]; total: number }>;
-  getClubTicketRevenue(clubId: string): Promise<{ grandTotal: number; events: Array<{ eventId: string; eventTitle: string; startsAt: Date | null; totalTicketsSold: number; totalRevenue: number; ticketTypes: Array<{ name: string; price: number; count: number; subtotal: number }> }> }>;
   getAdminPaymentStats(): Promise<{
     platformRevenue: number;
     totalVolume: number;
