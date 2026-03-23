@@ -33,6 +33,7 @@ const PublicClub      = lazy(() => import("@/pages/public-club"));
 const PageBuilder     = lazy(() => import("@/pages/page-builder"));
 const MyPayments      = lazy(() => import("@/pages/my-payments"));
 const OrganizerEarnings = lazy(() => import("@/pages/organizer/EarningsPage"));
+const MyClubs         = lazy(() => import("@/pages/my-clubs"));
 const NotFound        = lazy(() => import("@/pages/not-found"));
 
 function PageLoader() {
@@ -175,6 +176,7 @@ function Router() {
             <Route path="/organizer/earnings" component={() => <ProtectedRoute component={OrganizerEarnings} />} />
             <Route path="/organizer/page-builder" component={() => <ProtectedRoute component={PageBuilder} />} />
             <Route path="/my-payments" component={() => <ProtectedRoute component={MyPayments} />} />
+            <Route path="/my-clubs" component={() => <ProtectedRoute component={MyClubs} />} />
             <Route component={NotFound} />
           </Switch>
         </Suspense>

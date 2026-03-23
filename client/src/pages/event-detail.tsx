@@ -3,7 +3,7 @@ import { useParams, useLocation, Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
-import { ArrowLeft, Calendar, MapPin, Users, Share2, CheckCircle2, ExternalLink, Ticket, Crown, AlertCircle, MessageCircle, Send, Repeat, ClipboardList, Loader2, Plus, IndianRupee, CreditCard, Ban } from "lucide-react";
+import { ArrowLeft, Calendar, MapPin, Users, Share2, CheckCircle2, ExternalLink, Ticket, Crown, AlertCircle, MessageCircle, Send, Repeat, ClipboardList, Loader2, Plus, IndianRupee, CreditCard, Ban, CalendarPlus } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,6 +31,38 @@ function handleShareEvent(event: Event, clubName: string) {
   } else {
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   }
+}
+
+function downloadCalendarFile(event: EventDetailResponse, clubName: string) {
+  const formatIcs = (date: Date) =>
+    date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const d = new Date(event.startsAt);
+  const dtStart = formatIcs(d);
+  const dtEnd = formatIcs(new Date(d.getTime() + 2 * 60 * 60 * 1000));
+  const url = `${window.location.origin}/event/${event.id}`;
+  const desc = (event.description || `${event.title} with ${clubName}`) + ` — ${url}`;
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//CultFam//CultFam//EN",
+    "BEGIN:VEVENT",
+    `UID:${event.id}@cultfam`,
+    `DTSTAMP:${formatIcs(new Date())}`,
+    `DTSTART:${dtStart}`,
+    `DTEND:${dtEnd}`,
+    `SUMMARY:${event.title}`,
+    `DESCRIPTION:${desc.replace(/\n/g, "\\n")}`,
+    `LOCATION:${event.locationText}`,
+    `URL:${url}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${event.title.replace(/[^a-z0-9]/gi, "-").toLowerCase()}.ics`;
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
 
 function handleShareAfterRsvp(event: Event, clubName: string) {
@@ -795,16 +827,27 @@ export default function EventDetail() {
           <div className="rounded-2xl p-5 mb-3 text-center" style={{ background: 'var(--warm-white)', border: '1.5px solid rgba(139,92,246,0.35)' }} data-testid="card-rsvp-success">
             <CheckCircle2 className="w-10 h-10 text-[var(--terra)] mx-auto mb-2" />
             <h3 className="font-display text-lg font-bold text-foreground mb-1">You're in!</h3>
-            <p className="text-sm text-[var(--muted-warm)] mb-4">Bring your friends along &mdash; the more the merrier!</p>
-            <button
-              onClick={() => handleShareAfterRsvp(eventData, clubName)}
-              className="w-full rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2"
-              style={{ background: 'var(--terra-pale)', color: 'var(--terra)', border: '1px solid rgba(139,92,246,0.3)' }}
-              data-testid="button-share-after-rsvp"
-            >
-              <Share2 className="w-4 h-4" />
-              Share with Friends on WhatsApp
-            </button>
+            <p className="text-sm text-[var(--muted-warm)] mb-3">Bring your friends along — the more the merrier!</p>
+            <div className="flex flex-col gap-2">
+              <button
+                onClick={() => downloadCalendarFile(eventData, clubName)}
+                className="w-full rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2"
+                style={{ background: 'var(--terra)', color: 'white' }}
+                data-testid="button-add-to-calendar"
+              >
+                <CalendarPlus className="w-4 h-4" />
+                Add to Calendar
+              </button>
+              <button
+                onClick={() => handleShareAfterRsvp(eventData, clubName)}
+                className="w-full rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2"
+                style={{ background: 'var(--terra-pale)', color: 'var(--terra)', border: '1px solid rgba(139,92,246,0.3)' }}
+                data-testid="button-share-after-rsvp"
+              >
+                <Share2 className="w-4 h-4" />
+                Share with Friends on WhatsApp
+              </button>
+            </div>
           </div>
         )}
 
@@ -849,6 +892,15 @@ export default function EventDetail() {
                   Show this QR to the organizer at entry
                 </p>
               </div>
+              <button
+                onClick={() => downloadCalendarFile(eventData, clubName)}
+                className="mt-3 w-full rounded-xl py-2.5 text-sm font-semibold flex items-center justify-center gap-2"
+                style={{ background: 'var(--cream)', color: 'var(--terra)', border: '1.5px solid rgba(139,92,246,0.25)' }}
+                data-testid="button-add-to-calendar-ticket"
+              >
+                <CalendarPlus className="w-4 h-4" />
+                Add to Calendar
+              </button>
             </div>
           </div>
         )}

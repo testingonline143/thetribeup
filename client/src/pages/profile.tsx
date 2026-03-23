@@ -390,6 +390,18 @@ function ProfileActions({ user }: { user: User }) {
           </div>
         </Link>
       )}
+      <Link href="/my-clubs" data-testid="link-my-clubs">
+        <div className="glass-card rounded-2xl p-4 flex items-center gap-4 cursor-pointer group transition-all">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: "var(--terra-pale)" }}>
+            <Users className="w-5 h-5" style={{ color: "var(--terra)" }} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="font-display text-sm font-bold" style={{ color: "var(--terra)" }}>My Clubs</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">Your communities and upcoming events</p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+        </div>
+      </Link>
       <Link href="/my-payments" data-testid="link-my-payments">
         <div className="glass-card rounded-2xl p-4 flex items-center gap-4 cursor-pointer group transition-all">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: "var(--terra-pale)" }}>

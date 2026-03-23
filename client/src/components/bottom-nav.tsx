@@ -12,7 +12,7 @@ function getActiveTab(location: string): string {
   if (location === "/home" || location.startsWith("/home/")) return "/home";
   if (location.startsWith("/explore") || location.startsWith("/club/") || location.startsWith("/c/")) return "/explore";
   if (location.startsWith("/events") || location.startsWith("/event/")) return "/events";
-  if (location.startsWith("/profile") || location.startsWith("/member/") || location.startsWith("/my-payments")) return "/profile";
+  if (location.startsWith("/profile") || location.startsWith("/member/") || location.startsWith("/my-payments") || location.startsWith("/my-clubs")) return "/profile";
   if (location.startsWith("/organizer") || location.startsWith("/create")) return "/organizer";
   if (location.startsWith("/notifications")) return "/notifications";
   return location;
