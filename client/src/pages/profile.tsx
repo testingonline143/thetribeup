@@ -127,9 +127,6 @@ function ProfileContent({ user }: { user: User }) {
           </div>
         </div>
 
-        {/* ── Personal info ── */}
-        <PersonalInfo user={user} />
-
         {/* ── Profile completion card ── */}
         <ProfileCompletion user={user} />
 
@@ -271,6 +268,14 @@ function ProfileHero({ user, totalAttended, isAnyFoundingMember }: { user: User;
                 </button>
               </div>
               {handle && <p className="text-sm text-muted-foreground truncate" data-testid="text-profile-handle">{handle}</p>}
+              {user.city && (
+                <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1" data-testid="text-profile-city">
+                  <MapPin className="w-3 h-3 shrink-0" />{user.city}
+                </p>
+              )}
+              {user.bio && (
+                <p className="text-sm text-foreground mt-1.5 leading-snug" data-testid="text-profile-bio">{user.bio}</p>
+              )}
             </>
           )}
         </div>
@@ -342,41 +347,6 @@ function ProfileHero({ user, totalAttended, isAnyFoundingMember }: { user: User;
             </span>
           )}
         </div>
-      )}
-    </div>
-  );
-}
-
-/* ─── personal info ────────────────────────────────────────────── */
-function PersonalInfo({ user }: { user: User }) {
-  const hasAny = user.city || user.bio;
-
-  return (
-    <div className="glass-card rounded-2xl overflow-hidden" data-testid="section-personal-info">
-      <div className="flex items-center gap-2 px-5 py-4" style={{ borderBottom: hasAny ? "1px solid rgba(255,255,255,0.06)" : undefined }}>
-        <UserIcon className="w-4 h-4 shrink-0" style={{ color: "var(--terra)" }} />
-        <h2 className="font-display text-sm font-bold text-foreground">Personal Info</h2>
-      </div>
-      {hasAny ? (
-        <div className="px-5 py-3 space-y-3">
-          {user.city && (
-            <div data-testid="row-city">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">City</p>
-              <div className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
-                <p className="text-sm font-semibold text-foreground">{user.city}</p>
-              </div>
-            </div>
-          )}
-          {user.bio && (
-            <div data-testid="row-bio">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Bio</p>
-              <p className="text-sm text-foreground leading-relaxed">{user.bio}</p>
-            </div>
-          )}
-        </div>
-      ) : (
-        <p className="px-5 py-4 text-sm text-muted-foreground" data-testid="text-no-personal-info">No personal info added yet. Tap ✏️ above to add your city and bio.</p>
       )}
     </div>
   );
