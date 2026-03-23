@@ -36,9 +36,13 @@ function handleShareEvent(event: Event, clubName: string) {
 function downloadCalendarFile(event: EventDetailResponse, clubName: string) {
   const formatIcs = (date: Date) =>
     date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const escapeIcs = (text: string) =>
+    text.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
   const d = new Date(event.startsAt);
   const dtStart = formatIcs(d);
-  const dtEnd = formatIcs(new Date(d.getTime() + 2 * 60 * 60 * 1000));
+  const dtEnd = event.endsAt
+    ? formatIcs(new Date(event.endsAt))
+    : formatIcs(new Date(d.getTime() + 2 * 60 * 60 * 1000));
   const url = `${window.location.origin}/event/${event.id}`;
   const desc = (event.description || `${event.title} with ${clubName}`) + ` — ${url}`;
   const ics = [
@@ -50,9 +54,9 @@ function downloadCalendarFile(event: EventDetailResponse, clubName: string) {
     `DTSTAMP:${formatIcs(new Date())}`,
     `DTSTART:${dtStart}`,
     `DTEND:${dtEnd}`,
-    `SUMMARY:${event.title}`,
-    `DESCRIPTION:${desc.replace(/\n/g, "\\n")}`,
-    `LOCATION:${event.locationText}`,
+    `SUMMARY:${escapeIcs(event.title)}`,
+    `DESCRIPTION:${escapeIcs(desc)}`,
+    `LOCATION:${escapeIcs(event.locationText)}`,
     `URL:${url}`,
     "END:VEVENT",
     "END:VCALENDAR",
