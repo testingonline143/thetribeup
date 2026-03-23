@@ -1004,15 +1004,30 @@ export default function EventDetail() {
                   {cancelRsvpMutation.isPending ? "..." : "Leave"}
                 </button>
               </div>
-            ) : isAuthenticated && !isClubMemberFromStatus ? (
-              <Link
-                href={`/club/${clubId}`}
-                className="flex-[2] rounded-2xl py-4 font-display text-base font-bold italic flex items-center justify-center gap-2 transition-all no-underline"
+            ) : isAuthenticated && !isClubMemberFromStatus && spotsLeft > 0 ? (
+              <button
+                onClick={handleRsvpClick}
+                disabled={rsvpMutation.isPending || formLoading || paymentLoading || verifyPaymentMutation.isPending}
+                className="flex-[2] rounded-2xl py-4 font-display text-base font-bold italic flex items-center justify-center gap-2 transition-all disabled:opacity-50"
                 style={{ background: 'var(--terra)', color: 'white', letterSpacing: '-0.3px' }}
-                data-testid="button-join-club-to-rsvp"
+                data-testid="button-rsvp-non-member"
               >
-                Join Club to Sign Up
-              </Link>
+                {(rsvpMutation.isPending || formLoading || verifyPaymentMutation.isPending)
+                  ? <><Loader2 className="w-4 h-4 animate-spin" />Please wait...</>
+                  : paymentLoading
+                    ? <><Loader2 className="w-4 h-4 animate-spin" />Opening payment...</>
+                  : ticketTypes.length > 0
+                    ? <><CreditCard className="w-4 h-4" />Buy Ticket</>
+                    : "Book My Spot \u2192"}
+              </button>
+            ) : isAuthenticated && !isClubMemberFromStatus ? (
+              <div
+                className="flex-[2] text-center py-4 rounded-2xl text-[var(--muted-warm)] text-sm font-medium"
+                style={{ background: 'var(--warm-white)', border: '1.5px solid var(--warm-border)' }}
+                data-testid="text-event-full-non-member"
+              >
+                This event is full
+              </div>
             ) : spotsLeft > 0 ? (
               <button
                 onClick={handleRsvpClick}

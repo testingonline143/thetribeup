@@ -286,6 +286,26 @@ export const clubsStorage = {
     return updated;
   },
 
+  async autoJoinClub(clubId: string, userId: string): Promise<void> {
+    const existing = await clubsStorage.hasExistingJoinRequest(clubId, userId);
+    if (existing?.status === "approved") return;
+    if (existing) {
+      await db.update(joinRequests).set({ status: "approved", isFoundingMember: false }).where(eq(joinRequests.id, existing.id));
+      await clubsStorage.incrementMemberCount(clubId);
+      return;
+    }
+    const club = await clubsStorage.getClub(clubId);
+    const [request] = await db.insert(joinRequests).values({
+      clubId,
+      clubName: club?.name ?? "",
+      userId,
+      name: "Member",
+      phone: "0000000000",
+      status: "pending",
+    }).returning();
+    await clubsStorage.approveJoinRequestWithFoundingCheck(request.id, clubId);
+  },
+
   async autoJoinSampleClubs(userId: string): Promise<Club[]> {
     const sampleClubs = await db.select().from(clubs).orderBy(asc(clubs.createdAt)).limit(3);
     const joined: Club[] = [];

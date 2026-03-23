@@ -42,7 +42,9 @@ export function registerPaymentRoutes(
       const isManager = await storage.isClubManager(club.id, userId);
       if (!isManager) {
         const isMember = await storage.hasUserJoinedClub(event.clubId, userId);
-        if (!isMember) return res.status(403).json({ message: "You must be a club member to book tickets" });
+        if (!isMember) {
+          await storage.autoJoinClub(event.clubId, userId);
+        }
       }
 
       const existingRsvp = await storage.getUserRsvp(eventId, userId);

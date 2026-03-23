@@ -162,6 +162,7 @@ export interface IStorage {
   getKudosByReceiver(userId: string): Promise<(Kudo & { eventTitle: string; eventStartsAt: Date })[]>;
   getEventAttendeesForKudo(eventId: string, excludeUserId: string): Promise<{ userId: string; userName: string | null }[]>;
   autoJoinSampleClubs(userId: string): Promise<Club[]>;
+  autoJoinClub(clubId: string, userId: string): Promise<void>;
   getClubBySlug(slug: string): Promise<Club | undefined>;
   updateClubSlug(clubId: string, slug: string): Promise<Club | undefined>;
   generateSlugForClub(clubId: string): Promise<string | null>;

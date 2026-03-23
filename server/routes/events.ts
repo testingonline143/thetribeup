@@ -213,7 +213,7 @@ export function registerEventRoutes(
       if (!isManager) {
         const isMember = await storage.hasUserJoinedClub(event.clubId, userId);
         if (!isMember) {
-          return res.status(403).json({ success: false, message: "You must be an approved member of this club to RSVP. Join the club first!" });
+          await storage.autoJoinClub(event.clubId, userId);
         }
       }
       const existingRsvp = await storage.getUserRsvp(event.id, userId);
