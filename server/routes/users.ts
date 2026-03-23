@@ -115,7 +115,7 @@ export function registerUserRoutes(
         const clean: Record<string, string> = {};
         for (const key of ["instagram", "twitter", "linkedin"] as const) {
           if (socialLinks[key] !== undefined) {
-            clean[key] = String(socialLinks[key]).trim().slice(0, 100);
+            clean[key] = String(socialLinks[key]).trim().slice(0, 300);
           }
         }
         updates.socialLinks = clean;

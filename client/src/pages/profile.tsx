@@ -413,9 +413,9 @@ function ProfileCompletion({ user }: { user: User }) {
 
 /* ─── social media ─────────────────────────────────────────────── */
 const SOCIAL_CONFIG = [
-  { key: "instagram" as const, label: "Instagram", icon: "📸", prefix: "instagram.com/", placeholder: "your_username" },
-  { key: "twitter"   as const, label: "X / Twitter", icon: "🐦", prefix: "x.com/",         placeholder: "your_username" },
-  { key: "linkedin"  as const, label: "LinkedIn",   icon: "💼", prefix: "linkedin.com/in/", placeholder: "your-name" },
+  { key: "instagram" as const, label: "Instagram", icon: "📸", placeholder: "https://instagram.com/yourprofile" },
+  { key: "twitter"   as const, label: "X / Twitter", icon: "🐦", placeholder: "https://x.com/yourhandle" },
+  { key: "linkedin"  as const, label: "LinkedIn",   icon: "💼", placeholder: "https://linkedin.com/in/yourname" },
 ];
 
 function SocialMedia({ user }: { user: User }) {
@@ -440,6 +440,11 @@ function SocialMedia({ user }: { user: User }) {
 
   const hasAny = SOCIAL_CONFIG.some(s => links[s.key]);
 
+  const openEdit = () => {
+    setDraft({ instagram: links.instagram ?? "", twitter: links.twitter ?? "", linkedin: links.linkedin ?? "" });
+    setEditing(true);
+  };
+
   return (
     <div className="glass-card rounded-2xl overflow-hidden" data-testid="section-social-media">
       <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
@@ -448,12 +453,7 @@ function SocialMedia({ user }: { user: User }) {
           <h2 className="font-display text-sm font-bold text-foreground">Social Media</h2>
         </div>
         {!editing ? (
-          <button
-            onClick={() => { setDraft({ instagram: links.instagram ?? "", twitter: links.twitter ?? "", linkedin: links.linkedin ?? "" }); setEditing(true); }}
-            className="text-xs font-semibold"
-            style={{ color: "var(--terra)" }}
-            data-testid="button-edit-social"
-          >
+          <button onClick={openEdit} className="text-xs font-semibold" style={{ color: "var(--terra)" }} data-testid="button-edit-social">
             {hasAny ? "Edit" : "+ Add"}
           </button>
         ) : (
@@ -474,40 +474,39 @@ function SocialMedia({ user }: { user: User }) {
 
       {editing ? (
         <div className="px-5 py-4 space-y-4">
+          <p className="text-xs text-muted-foreground">Paste the full link to your profile for each platform.</p>
           {SOCIAL_CONFIG.map(s => (
             <div key={s.key}>
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 flex items-center gap-1.5 block">
+              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                 <span>{s.icon}</span>{s.label}
               </label>
-              <div className="flex items-center rounded-lg overflow-hidden border" style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}>
-                <span className="px-3 py-2 text-xs text-muted-foreground border-r shrink-0" style={{ borderColor: "var(--warm-border)" }}>{s.prefix}</span>
-                <input
-                  type="text"
-                  value={draft[s.key]}
-                  onChange={e => setDraft(d => ({ ...d, [s.key]: e.target.value.replace(/^@/, "") }))}
-                  placeholder={s.placeholder}
-                  className="flex-1 px-3 py-2 text-sm text-foreground bg-transparent focus:outline-none"
-                  data-testid={`input-social-${s.key}`}
-                />
-              </div>
+              <input
+                type="url"
+                value={draft[s.key]}
+                onChange={e => setDraft(d => ({ ...d, [s.key]: e.target.value }))}
+                placeholder={s.placeholder}
+                className="w-full px-3 py-2.5 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 border"
+                style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}
+                data-testid={`input-social-${s.key}`}
+              />
             </div>
           ))}
         </div>
       ) : hasAny ? (
-        <div className="px-5 py-3 space-y-3">
+        <div className="px-5 py-3 space-y-1">
           {SOCIAL_CONFIG.filter(s => links[s.key]).map(s => (
             <a
               key={s.key}
-              href={`https://${s.prefix}${links[s.key]}`}
+              href={links[s.key]}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 py-1 group"
+              className="flex items-center gap-3 py-2.5 group"
               data-testid={`link-social-${s.key}`}
             >
               <span className="text-lg leading-none">{s.icon}</span>
               <div className="flex-1 min-w-0">
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{s.label}</p>
-                <p className="text-sm font-semibold truncate" style={{ color: "var(--terra)" }}>@{links[s.key]}</p>
+                <p className="text-sm font-semibold truncate" style={{ color: "var(--terra)" }}>{links[s.key]}</p>
               </div>
               <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
             </a>
