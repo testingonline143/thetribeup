@@ -1212,14 +1212,12 @@ function ClubEvents({ clubId, clubName, isAuthenticated }: { clubId: string; clu
                         <MapPin className="w-3 h-3 shrink-0" />
                         <span className="truncate max-w-[120px]">{event.locationText}</span>
                       </div>
-                      {event.rsvpCount > 0 && (
-                        <div className="flex items-center gap-1 text-xs shrink-0" data-testid={`badge-rsvp-${event.id}`}>
-                          <Users className="w-3 h-3 shrink-0" style={{ color: isFull ? 'var(--muted-warm)' : isAlmostFull ? '#D97706' : 'var(--terra)' }} />
-                          <span className="font-semibold" style={{ color: isFull ? 'var(--muted-warm)' : isAlmostFull ? '#D97706' : 'var(--terra)' }}>
-                            {isFull ? "Full" : isAlmostFull ? `${spotsLeft} left` : `${event.rsvpCount} going`}
-                          </span>
-                        </div>
-                      )}
+                      <div className="flex items-center gap-1 text-xs shrink-0" data-testid={`badge-rsvp-${event.id}`}>
+                        <Users className="w-3 h-3 shrink-0" style={{ color: isFull ? 'var(--muted-warm)' : isAlmostFull ? '#D97706' : 'var(--terra)' }} />
+                        <span className="font-semibold" style={{ color: isFull ? 'var(--muted-warm)' : isAlmostFull ? '#D97706' : 'var(--terra)' }}>
+                          {isFull ? "Full" : isAlmostFull ? `${spotsLeft} left` : event.rsvpCount > 0 ? `${event.rsvpCount} going` : "Be first"}
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <ArrowRight className="w-4 h-4 text-[var(--terra)] shrink-0" />
