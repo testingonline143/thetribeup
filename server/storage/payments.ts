@@ -241,4 +241,63 @@ export const paymentsStorage = {
 
     return results.map(r => ({ ...r, eventTitle: r.eventTitle ?? "Unknown Event", clubName: r.clubName ?? "Unknown Club", ticketTypeName: r.ticketTypeName ?? null }));
   },
+
+  async getClubTicketRevenue(clubId: string): Promise<{
+    grandTotal: number;
+    events: Array<{
+      eventId: string;
+      eventTitle: string;
+      startsAt: Date | null;
+      totalTicketsSold: number;
+      totalRevenue: number;
+      ticketTypes: Array<{ name: string; price: number; count: number; subtotal: number }>;
+    }>;
+  }> {
+    const rows = await db
+      .select({
+        eventId: events.id,
+        eventTitle: events.title,
+        startsAt: events.startsAt,
+        ticketName: sql<string>`coalesce(${eventTicketTypes.name}, ${eventRsvps.ticketTypeName}, 'Standard')`,
+        price: sql<number>`coalesce(${eventTicketTypes.price}, 0)`,
+        count: sql<number>`count(${eventRsvps.id})::int`,
+      })
+      .from(eventRsvps)
+      .innerJoin(events, eq(eventRsvps.eventId, events.id))
+      .leftJoin(eventTicketTypes, eq(eventRsvps.ticketTypeId, eventTicketTypes.id))
+      .where(and(
+        eq(events.clubId, clubId),
+        eq(eventRsvps.paymentStatus, 'paid'),
+      ))
+      .groupBy(events.id, events.title, events.startsAt, eventTicketTypes.name, eventRsvps.ticketTypeName, eventTicketTypes.price)
+      .orderBy(desc(events.startsAt));
+
+    const eventMap = new Map<string, {
+      eventId: string; eventTitle: string; startsAt: Date | null;
+      totalTicketsSold: number; totalRevenue: number;
+      ticketTypes: Array<{ name: string; price: number; count: number; subtotal: number }>;
+    }>();
+
+    for (const row of rows) {
+      if (!eventMap.has(row.eventId)) {
+        eventMap.set(row.eventId, {
+          eventId: row.eventId,
+          eventTitle: row.eventTitle,
+          startsAt: row.startsAt,
+          totalTicketsSold: 0,
+          totalRevenue: 0,
+          ticketTypes: [],
+        });
+      }
+      const ev = eventMap.get(row.eventId)!;
+      const subtotal = row.price * row.count;
+      ev.ticketTypes.push({ name: row.ticketName, price: row.price, count: row.count, subtotal });
+      ev.totalTicketsSold += row.count;
+      ev.totalRevenue += subtotal;
+    }
+
+    const eventList = Array.from(eventMap.values());
+    const grandTotal = eventList.reduce((s, e) => s + e.totalRevenue, 0);
+    return { grandTotal, events: eventList };
+  },
 };

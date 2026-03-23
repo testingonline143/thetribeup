@@ -595,6 +595,16 @@ export function registerPaymentRoutes(
     }
   });
 
+  app.get("/api/organizer/clubs/:id/earnings/breakdown", isAuthenticated, requireClubManager("id"), async (req: any, res) => {
+    try {
+      const breakdown = await storage.getClubTicketRevenue(req.params.id);
+      res.json(breakdown);
+    } catch (err) {
+      console.error("Error fetching earnings breakdown:", err);
+      res.status(500).json({ message: "Failed to fetch earnings breakdown" });
+    }
+  });
+
   app.get("/api/organizer/clubs/:id/earnings/all", isAuthenticated, requireClubManager("id"), async (req: any, res) => {
     try {
       const { status, page, limit } = req.query as Record<string, string | undefined>;

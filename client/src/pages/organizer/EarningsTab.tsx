@@ -6,9 +6,30 @@ import {
   IndianRupee, TrendingUp, Clock, CheckCircle2, XCircle,
   Save, RefreshCw, Banknote, Smartphone, AlertCircle,
   ArrowRight, Wallet, Sparkles, ChevronRight, Lock,
-  ShieldCheck, CircleDot, X
+  ShieldCheck, CircleDot, X, Ticket, ChevronDown, ChevronUp
 } from "lucide-react";
 import type { Club } from "@shared/schema";
+
+interface TicketTypeBreakdown {
+  name: string;
+  price: number;
+  count: number;
+  subtotal: number;
+}
+
+interface EventTicketBreakdown {
+  eventId: string;
+  eventTitle: string;
+  startsAt: string | null;
+  totalTicketsSold: number;
+  totalRevenue: number;
+  ticketTypes: TicketTypeBreakdown[];
+}
+
+interface TicketRevenue {
+  grandTotal: number;
+  events: EventTicketBreakdown[];
+}
 
 interface EarningsSummary {
   totalTransferred: number;
@@ -98,6 +119,15 @@ export default function EarningsTab({ club }: { club: Club }) {
   const [upiId, setUpiId] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "transferred" | "pending" | "failed">("all");
   const [payoutSkipped, setPayoutSkipped] = useState(false);
+  const [expandedEvents, setExpandedEvents] = useState<Set<string>>(new Set());
+
+  function toggleEvent(eventId: string) {
+    setExpandedEvents(prev => {
+      const next = new Set(prev);
+      if (next.has(eventId)) next.delete(eventId); else next.add(eventId);
+      return next;
+    });
+  }
 
   const { data: earnings, isLoading: earningsLoading } = useQuery<EarningsSummary>({
     queryKey: ["/api/organizer/clubs", club.id, "earnings"],
@@ -113,6 +143,15 @@ export default function EarningsTab({ club }: { club: Club }) {
     queryFn: async () => {
       const res = await apiRequest("GET", `/api/organizer/clubs/${club.id}/payout-setup`);
       if (!res.ok) throw new Error("Failed to fetch payout setup");
+      return res.json();
+    },
+  });
+
+  const { data: ticketRevenue, isLoading: breakdownLoading } = useQuery<TicketRevenue>({
+    queryKey: ["/api/organizer/clubs", club.id, "earnings", "breakdown"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", `/api/organizer/clubs/${club.id}/earnings/breakdown`);
+      if (!res.ok) throw new Error("Failed to fetch revenue breakdown");
       return res.json();
     },
   });
@@ -255,6 +294,120 @@ export default function EarningsTab({ club }: { club: Club }) {
           />
         </div>
       )}
+
+      {/* ── Revenue by Event ─────────────────────────────────────────────── */}
+      <div
+        className="rounded-[22px] overflow-hidden"
+        style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+        data-testid="section-revenue-breakdown"
+      >
+        <div className="flex items-center justify-between px-4 py-3.5" style={{ borderBottom: "1px solid var(--warm-border)" }}>
+          <div className="flex items-center gap-2">
+            <Ticket className="w-4 h-4" style={{ color: "var(--terra)" }} />
+            <h3 className="text-sm font-bold text-foreground">Revenue by Event</h3>
+          </div>
+          {ticketRevenue && ticketRevenue.events.length > 0 && (
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ background: "var(--cream)", color: "var(--muted-warm)" }}>
+              {ticketRevenue.events.length} event{ticketRevenue.events.length !== 1 ? "s" : ""}
+            </span>
+          )}
+        </div>
+
+        {breakdownLoading ? (
+          <div className="p-4 space-y-3">
+            {[1, 2].map(i => (
+              <div key={i} className="space-y-2">
+                <div className="h-5 w-2/3 rounded-lg animate-pulse" style={{ background: "var(--cream)" }} />
+                <div className="h-4 w-1/3 rounded animate-pulse" style={{ background: "var(--cream)" }} />
+              </div>
+            ))}
+          </div>
+        ) : !ticketRevenue || ticketRevenue.events.length === 0 ? (
+          <div className="p-10 text-center" data-testid="empty-revenue-breakdown">
+            <div
+              className="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-3"
+              style={{ background: "var(--terra-pale)" }}
+            >
+              <Ticket className="w-6 h-6" style={{ color: "var(--terra)" }} />
+            </div>
+            <p className="text-sm font-semibold text-foreground">No paid ticket sales yet</p>
+            <p className="text-xs mt-1 leading-relaxed" style={{ color: "var(--muted-warm)" }}>
+              Revenue will appear here when members purchase tickets for paid events.
+            </p>
+          </div>
+        ) : (
+          <div>
+            {/* Grand total row */}
+            <div
+              className="flex items-center justify-between px-4 py-3"
+              style={{ background: "rgba(139,92,246,0.04)", borderBottom: "1px solid var(--warm-border)" }}
+              data-testid="revenue-grand-total"
+            >
+              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--muted-warm)" }}>Total ticket revenue</span>
+              <span className="text-base font-black" style={{ color: "var(--terra)" }}>{fmt(ticketRevenue.grandTotal)}</span>
+            </div>
+
+            <div className="divide-y" style={{ borderColor: "var(--warm-border)" }}>
+              {ticketRevenue.events.map(ev => {
+                const isOpen = expandedEvents.has(ev.eventId);
+                const dateStr = ev.startsAt
+                  ? new Date(ev.startsAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+                  : null;
+                return (
+                  <div key={ev.eventId} data-testid={`revenue-event-${ev.eventId}`}>
+                    <button
+                      onClick={() => toggleEvent(ev.eventId)}
+                      className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-black/[0.02]"
+                      data-testid={`toggle-event-${ev.eventId}`}
+                    >
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[13px] font-semibold truncate text-foreground">{ev.eventTitle}</div>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          {dateStr && <span className="text-[10px]" style={{ color: "var(--muted-warm)" }}>{dateStr}</span>}
+                          <span
+                            className="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
+                            style={{ background: "var(--terra-pale)", color: "var(--terra)" }}
+                          >
+                            {ev.totalTicketsSold} ticket{ev.totalTicketsSold !== 1 ? "s" : ""}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-sm font-bold text-foreground">{fmt(ev.totalRevenue)}</span>
+                        {isOpen
+                          ? <ChevronUp className="w-3.5 h-3.5" style={{ color: "var(--muted-warm)" }} />
+                          : <ChevronDown className="w-3.5 h-3.5" style={{ color: "var(--muted-warm)" }} />}
+                      </div>
+                    </button>
+
+                    {isOpen && (
+                      <div
+                        className="px-4 pb-3 space-y-1.5"
+                        style={{ borderTop: "1px dashed var(--warm-border)", paddingTop: "10px" }}
+                        data-testid={`breakdown-event-${ev.eventId}`}
+                      >
+                        {ev.ticketTypes.map((tt, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center justify-between text-[12px]"
+                            data-testid={`ticket-type-${ev.eventId}-${idx}`}
+                          >
+                            <span className="font-medium text-foreground">{tt.name}</span>
+                            <span style={{ color: "var(--muted-warm)" }}>
+                              {fmt(tt.price)} × {tt.count}
+                              <span className="font-bold text-foreground ml-1.5">= {fmt(tt.subtotal)}</span>
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* ── Setup Wizard ─────────────────────────────────────────────────── */}
       <div
