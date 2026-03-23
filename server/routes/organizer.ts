@@ -626,6 +626,56 @@ export function registerOrganizerRoutes(
     }
   });
 
+  app.post("/api/organizer/clubs/:clubId/events/:eventId/remind", isAuthenticated, requireClubManager(), async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { clubId, eventId } = req.params;
+      const user = await storage.getUser(userId);
+      const event = await storage.getEvent(eventId);
+      if (!event || event.clubId !== clubId) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+      if (event.isCancelled) {
+        return res.status(400).json({ message: "Cannot send reminder for a cancelled event" });
+      }
+      const eventDate = new Date(event.startsAt);
+      if (eventDate < new Date()) {
+        return res.status(400).json({ message: "Cannot send reminder for a past event" });
+      }
+      const club = await storage.getClub(clubId);
+      const dateStr = eventDate.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+      const timeStr = eventDate.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+      const defaultMessage = `Reminder: ${event.title} is happening on ${dateStr} at ${timeStr}, ${event.locationText}. See you there! 🎉`;
+      const { message: customMessage } = req.body;
+      const finalMessage = (typeof customMessage === "string" && customMessage.trim().length > 0)
+        ? customMessage.trim()
+        : defaultMessage;
+      const authorName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Organiser";
+      const announcement = await storage.createAnnouncement({
+        clubId,
+        authorUserId: userId,
+        authorName,
+        title: `📅 Reminder: ${event.title}`,
+        body: finalMessage,
+        isPinned: false,
+      });
+      const memberIds = await storage.getClubMemberUserIds(clubId);
+      await Promise.all(memberIds.map(memberId =>
+        storage.createNotification({
+          userId: memberId,
+          type: "announcement",
+          title: `${club?.name ?? "Club"}: Reminder — ${event.title}`,
+          message: finalMessage.slice(0, 120),
+          linkUrl: `/event/${eventId}`,
+        })
+      ));
+      res.json({ success: true, announcement });
+    } catch (err) {
+      console.error("Error sending event reminder:", err);
+      res.status(500).json({ message: "Failed to send reminder" });
+    }
+  });
+
   app.post("/api/organizer/clubs/:clubId/polls", isAuthenticated, requireClubManager(), async (req: any, res) => {
     try {
       const { question, options } = req.body;

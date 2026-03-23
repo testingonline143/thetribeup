@@ -4,7 +4,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
 import { ImageUpload } from "@/components/image-upload";
-import { Calendar, MapPin, Users, QrCode, Check, Copy, Loader2, Pencil, Clock, AlertTriangle, Link2, Zap, BarChart3, Download, Repeat, UserCheck, Clock3, Ban, ChevronDown, ChevronUp, RefreshCw, ClipboardList, Trash2, Plus, FileText, ToggleLeft, ToggleRight, Ticket, IndianRupee } from "lucide-react";
+import { Calendar, MapPin, Users, QrCode, Check, Copy, Loader2, Pencil, Clock, AlertTriangle, Link2, Zap, BarChart3, Download, Repeat, UserCheck, Clock3, Ban, ChevronDown, ChevronUp, RefreshCw, ClipboardList, Trash2, Plus, FileText, ToggleLeft, ToggleRight, Ticket, IndianRupee, Bell, Send } from "lucide-react";
 import type { Event, EventRsvp, EventFormQuestion, EventTicketType } from "@shared/schema";
 
 type AttendeeData = EventRsvp & { userName: string | null; checkedIn: boolean | null; checkedInAt: Date | null; ticketTypeName: string | null; ticketTypeId: number | null };
@@ -497,7 +497,31 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
   const [showReport, setShowReport] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [showReminderForm, setShowReminderForm] = useState(false);
+  const [reminderText, setReminderText] = useState("");
+  const [reminderSent, setReminderSent] = useState(false);
   const { toast } = useToast();
+
+  const reminderMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", `/api/organizer/clubs/${clubId}/events/${event.id}/remind`, {
+        message: reminderText.trim() || undefined,
+      });
+      if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.message || "Failed to send reminder"); }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/organizer/clubs", clubId, "announcements"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/clubs", clubId, "announcements"] });
+      toast({ title: "Reminder sent!", description: "All members have been notified." });
+      setShowReminderForm(false);
+      setReminderText("");
+      setReminderSent(true);
+      setTimeout(() => setReminderSent(false), 10000);
+    },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
   const [editTitle, setEditTitle] = useState(event.title);
   const [editDescription, setEditDescription] = useState(event.description || "");
   const [editStartsAt, setEditStartsAt] = useState(() => {
@@ -512,6 +536,7 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
   const d = new Date(event.startsAt);
   const isPast = d < new Date();
   const isCancelled = event.isCancelled;
+  const defaultReminderText = `Reminder: ${event.title} is happening on ${d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })} at ${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}, ${event.locationText}. See you there! 🎉`;
 
   const { data: attendeeData } = useQuery<{ attendees: AttendeeData[]; checkedInCount: number; totalRsvps: number }>({
     queryKey: ["/api/events", event.id, "attendees"],
@@ -607,8 +632,47 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
           <div className="flex items-center gap-1.5 flex-wrap">
             <button onClick={()=>setShowEditForm(!showEditForm)} className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-[var(--cream)] text-muted-foreground" data-testid={`button-edit-event-${event.id}`}><Pencil className="w-2.5 h-2.5"/>Edit</button>
             <button onClick={()=>onDuplicate(event)} className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-[var(--cream)] text-muted-foreground" data-testid={`button-duplicate-${event.id}`}><Copy className="w-2.5 h-2.5"/>Duplicate</button>
+            <button
+              disabled={reminderSent}
+              onClick={() => { setShowReminderForm(p => !p); if (!showReminderForm) setReminderText(""); }}
+              className={`flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md transition-colors ${reminderSent ? "bg-green-100 text-green-700 opacity-70 cursor-default" : "bg-[var(--terra-pale)] text-[var(--terra)]"}`}
+              data-testid={`button-send-reminder-${event.id}`}
+            >
+              {reminderSent ? <Check className="w-2.5 h-2.5"/> : <Bell className="w-2.5 h-2.5"/>}
+              {reminderSent ? "Reminder Sent" : "Send Reminder"}
+            </button>
             <button onClick={()=>setShowCancelConfirm(true)} className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-[var(--cream)] text-destructive/70" data-testid={`button-cancel-event-${event.id}`}><Ban className="w-2.5 h-2.5"/>Cancel</button>
           </div>
+          {showReminderForm && (
+            <div className="mt-3 p-3 rounded-xl bg-[var(--cream)] border border-[var(--warm-border)] space-y-2.5" data-testid={`section-reminder-form-${event.id}`}>
+              <p className="text-[11px] font-semibold text-foreground flex items-center gap-1.5"><Bell className="w-3 h-3 text-[var(--terra)]"/>Reminder message (sent to all members)</p>
+              <textarea
+                rows={4}
+                value={reminderText}
+                onChange={e => setReminderText(e.target.value)}
+                placeholder={defaultReminderText}
+                className="w-full rounded-lg bg-[var(--warm-white)] border border-[var(--warm-border)] px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:ring-1 focus:ring-[var(--terra)]"
+                data-testid={`textarea-reminder-${event.id}`}
+              />
+              <p className="text-[10px] text-muted-foreground">Leave blank to send the pre-filled message above.</p>
+              <div className="flex gap-2">
+                <button
+                  disabled={reminderMutation.isPending}
+                  onClick={() => reminderMutation.mutate()}
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold bg-[var(--terra)] text-white disabled:opacity-50"
+                  data-testid={`button-confirm-reminder-${event.id}`}
+                >
+                  {reminderMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <Send className="w-3.5 h-3.5"/>}
+                  {reminderMutation.isPending ? "Sending…" : "Send to All Members"}
+                </button>
+                <button
+                  onClick={() => setShowReminderForm(false)}
+                  className="px-3 py-2 rounded-lg text-xs font-medium text-muted-foreground bg-[var(--warm-white)] border border-[var(--warm-border)]"
+                  data-testid={`button-cancel-reminder-${event.id}`}
+                >Cancel</button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
