@@ -633,8 +633,8 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
             <button onClick={()=>setShowEditForm(!showEditForm)} className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-[var(--cream)] text-muted-foreground" data-testid={`button-edit-event-${event.id}`}><Pencil className="w-2.5 h-2.5"/>Edit</button>
             <button onClick={()=>onDuplicate(event)} className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-[var(--cream)] text-muted-foreground" data-testid={`button-duplicate-${event.id}`}><Copy className="w-2.5 h-2.5"/>Duplicate</button>
             <button
-              disabled={reminderSent}
-              onClick={() => { setShowReminderForm(p => !p); if (!showReminderForm) setReminderText(""); }}
+              disabled={reminderSent || reminderMutation.isPending}
+              onClick={() => { if (!showReminderForm) setReminderText(defaultReminderText); setShowReminderForm(p => !p); }}
               className={`flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md transition-colors ${reminderSent ? "bg-green-100 text-green-700 opacity-70 cursor-default" : "bg-[var(--terra-pale)] text-[var(--terra)]"}`}
               data-testid={`button-send-reminder-${event.id}`}
             >
@@ -650,11 +650,10 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
                 rows={4}
                 value={reminderText}
                 onChange={e => setReminderText(e.target.value)}
-                placeholder={defaultReminderText}
-                className="w-full rounded-lg bg-[var(--warm-white)] border border-[var(--warm-border)] px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:ring-1 focus:ring-[var(--terra)]"
+                className="w-full rounded-lg bg-[var(--warm-white)] border border-[var(--warm-border)] px-3 py-2 text-xs text-foreground resize-none focus:outline-none focus:ring-1 focus:ring-[var(--terra)]"
                 data-testid={`textarea-reminder-${event.id}`}
               />
-              <p className="text-[10px] text-muted-foreground">Leave blank to send the pre-filled message above.</p>
+              <p className="text-[10px] text-muted-foreground">Edit the message above before sending — all members will be notified.</p>
               <div className="flex gap-2">
                 <button
                   disabled={reminderMutation.isPending}
