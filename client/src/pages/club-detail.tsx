@@ -376,18 +376,24 @@ function ClubDetailContent({ club }: { club: Club }) {
         </div>
       </div>
 
-      <div className="mx-6 mt-3 rounded-2xl p-4 flex items-center justify-between" style={{ background: 'linear-gradient(135deg, var(--terra-pale), rgba(139,92,246,0.05))', border: '1.5px solid rgba(139,92,246,0.25)' }} data-testid="card-founding">
-        <div>
+      <div className="mx-6 mt-3 rounded-2xl p-4" style={{ background: 'linear-gradient(135deg, var(--terra-pale), rgba(139,92,246,0.05))', border: '1.5px solid rgba(139,92,246,0.25)' }} data-testid="card-founding">
+        <div className="flex items-center justify-between mb-2.5">
           <div className="font-display text-[15px] font-bold text-foreground flex items-center gap-1.5">
             <Star className="w-4 h-4 text-[var(--terra)]" />
             Founding Member Spots
           </div>
-          <div className="text-xs text-[var(--muted-warm)] mt-0.5">
-            {allFoundingTaken ? "All founding spots taken" : "Join now \u00b7 Get founding badge forever"}
+          <div className="font-mono text-[20px] text-[var(--terra)] tracking-wide leading-none font-bold">
+            {allFoundingTaken ? "Full" : `${club.foundingTaken ?? 0}/${club.foundingTotal ?? 20}`}
           </div>
         </div>
-        <div className="font-mono text-[28px] text-[var(--terra)] tracking-wide leading-none">
-          {allFoundingTaken ? "Full" : `${club.foundingTaken ?? 0}/${club.foundingTotal ?? 20}`}
+        <div className="w-full rounded-full overflow-hidden" style={{ height: 6, background: 'rgba(139,92,246,0.15)' }} data-testid="progress-founding">
+          <div
+            className="h-full rounded-full transition-all"
+            style={{ width: `${Math.min(100, foundingProgress)}%`, background: allFoundingTaken ? 'var(--terra)' : 'linear-gradient(90deg, var(--terra), #C4B5FD)' }}
+          />
+        </div>
+        <div className="text-xs text-[var(--muted-warm)] mt-1.5">
+          {allFoundingTaken ? "All founding spots taken — you can still join!" : `${foundingSpotsLeft} spot${foundingSpotsLeft === 1 ? "" : "s"} left · Get your founding badge forever`}
         </div>
       </div>
 
@@ -628,35 +634,36 @@ function ClubDetailContent({ club }: { club: Club }) {
       )}
 
       {activeTab === "about" && (
-        <div className="px-6 py-4 space-y-4">
+        <div className="px-6 py-5 space-y-5">
           {club.organizerName && (
-            <div className="flex justify-between items-center gap-4" data-testid="section-leader">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: 'var(--terra-pale)', border: '2px solid var(--terra)' }}>
-                  <span className="text-[var(--terra)] font-bold text-lg">
-                    {club.organizerName.charAt(0).toUpperCase()}
-                  </span>
-                </div>
-                <div>
-                  <div className="text-[11px] text-[var(--muted-warm)] uppercase tracking-wider font-semibold">Leader</div>
-                  <div className="font-display font-bold text-foreground">{club.organizerName}</div>
-                </div>
+            <div className="rounded-2xl p-4 flex items-center gap-3" style={{ background: 'var(--warm-white)', border: '1.5px solid var(--warm-border)' }} data-testid="section-leader">
+              <div className="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style={{ background: 'var(--terra-pale)', border: '2px solid var(--terra)' }}>
+                <span className="text-[var(--terra)] font-bold text-lg">
+                  {club.organizerName.charAt(0).toUpperCase()}
+                </span>
+              </div>
+              <div>
+                <div className="text-[10px] text-[var(--terra)] uppercase tracking-widest font-bold">Club Leader</div>
+                <div className="font-display font-bold text-foreground text-[15px]">{club.organizerName}</div>
               </div>
             </div>
           )}
 
-          <div>
-            <h2 className="text-xs font-bold text-[var(--muted-warm)] uppercase tracking-wider mb-2">About</h2>
-            <p className="text-sm text-[var(--muted-warm)] leading-relaxed" data-testid="text-club-description">
-              {club.fullDesc}
-            </p>
-          </div>
+          {club.fullDesc && (
+            <div className="rounded-2xl p-4" style={{ background: 'var(--warm-white)', border: '1.5px solid var(--warm-border)' }}>
+              <h2 className="text-[10px] font-bold text-[var(--terra)] uppercase tracking-widest mb-2">About</h2>
+              <p className="text-sm text-foreground leading-relaxed" data-testid="text-club-description">
+                {club.fullDesc}
+              </p>
+            </div>
+          )}
 
           {tags.length > 0 && (
             <div data-testid="section-tags">
+              <h2 className="text-[10px] font-bold text-[var(--muted-warm)] uppercase tracking-widest mb-2">Tags</h2>
               <div className="flex flex-wrap gap-2">
                 {tags.map((tag, i) => (
-                  <span key={i} className="rounded-full px-3 py-1.5 text-xs text-[var(--muted-warm)]" style={{ background: 'var(--warm-white)', border: '1.5px solid var(--warm-border)' }} data-testid={`tag-${i}`}>
+                  <span key={i} className="rounded-full px-3 py-1.5 text-xs font-medium text-[var(--terra)]" style={{ background: 'var(--terra-pale)', border: '1.5px solid rgba(139,92,246,0.2)' }} data-testid={`tag-${i}`}>
                     {tag}
                   </span>
                 ))}
@@ -664,21 +671,23 @@ function ClubDetailContent({ club }: { club: Club }) {
             </div>
           )}
 
-          <div className="flex items-center gap-4 flex-wrap" data-testid="section-health">
-            {club.healthLabel && (
-              <span className={`flex items-center gap-1.5 text-xs font-semibold ${
-                club.healthStatus === "green" ? "text-[var(--green-accent)]" : club.healthStatus === "yellow" ? "text-chart-4" : "text-destructive"
-              }`}>
-                <span className={`w-2 h-2 rounded-full ${
-                  club.healthStatus === "green" ? "bg-[var(--green-accent)]" : club.healthStatus === "yellow" ? "bg-chart-4" : "bg-destructive"
-                }`} />
-                {club.healthLabel}
-              </span>
-            )}
-            {club.activeSince && (
-              <span className="text-xs text-[var(--muted-warm)]">Active since {club.activeSince}</span>
-            )}
-          </div>
+          {(club.healthLabel || club.activeSince) && (
+            <div className="flex items-center gap-4 flex-wrap" data-testid="section-health">
+              {club.healthLabel && (
+                <span className={`flex items-center gap-1.5 text-xs font-semibold ${
+                  club.healthStatus === "green" ? "text-[var(--green-accent)]" : club.healthStatus === "yellow" ? "text-chart-4" : "text-destructive"
+                }`}>
+                  <span className={`w-2 h-2 rounded-full ${
+                    club.healthStatus === "green" ? "bg-[var(--green-accent)]" : club.healthStatus === "yellow" ? "bg-chart-4" : "bg-destructive"
+                  }`} />
+                  {club.healthLabel}
+                </span>
+              )}
+              {club.activeSince && (
+                <span className="text-xs text-[var(--muted-warm)]">Active since {club.activeSince}</span>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -961,30 +970,35 @@ function ClubDetailContent({ club }: { club: Club }) {
           </Card>
         </div>
       ) : (
-        <div className="fixed bottom-0 left-0 right-0 z-40 px-6 py-3.5 flex items-center gap-3" style={{ background: 'var(--cream)', borderTop: '1.5px solid var(--warm-border)' }} data-testid="sticky-join-cta">
+        <div className="fixed bottom-0 left-0 right-0 z-40 px-5 py-4" style={{ background: 'var(--cream)', borderTop: '1.5px solid var(--warm-border)', boxShadow: '0 -8px 32px rgba(0,0,0,0.18)' }} data-testid="sticky-join-cta">
           {!isAuthenticated ? (
             <a
               href="/login"
-              className="block w-full text-center rounded-2xl py-4 font-display font-bold italic text-lg tracking-tight transition-all"
-              style={{ background: 'var(--terra)', color: 'white' }}
+              className="flex items-center justify-center gap-2 w-full text-center rounded-2xl py-4 font-display font-bold italic text-lg tracking-tight transition-all active:scale-[0.98]"
+              style={{ background: 'var(--terra)', color: 'white', boxShadow: '0 4px 20px rgba(139,92,246,0.45)' }}
               data-testid="button-signin-to-join"
             >
-              Sign In to Join
+              Sign In to Join Free
             </a>
           ) : (
             <>
-              <div className="flex-1">
-                <div className="font-mono text-[32px] leading-none tracking-wide text-[var(--terra)]">FREE</div>
-                <div className="text-[11px] font-semibold text-[var(--muted-warm)] tracking-wider">FOUNDING MEMBER</div>
-              </div>
+              <div className="flex items-center gap-3">
+                <div className="flex-1">
+                  <div className="flex items-baseline gap-1.5">
+                    <div className="font-mono text-[28px] leading-none tracking-wide text-[var(--terra)] font-black">FREE</div>
+                    {!allFoundingTaken && <div className="text-[10px] font-bold text-[var(--terra)] uppercase tracking-wider opacity-80">founding</div>}
+                  </div>
+                  <div className="text-[11px] font-semibold text-[var(--muted-warm)] mt-0.5">{foundingSpotsLeft > 0 ? `${foundingSpotsLeft} founding spots left` : "Open membership"}</div>
+                </div>
               <button
                 onClick={() => setShowJoinForm(true)}
-                className="flex-[2] rounded-2xl py-4 font-display font-bold italic text-base tracking-tight flex items-center justify-center gap-2 transition-all"
-                style={{ background: 'var(--terra)', color: 'white' }}
+                className="flex-[2] rounded-2xl py-4 font-display font-bold italic text-base tracking-tight flex items-center justify-center gap-2 transition-all active:scale-[0.97]"
+                style={{ background: 'var(--terra)', color: 'white', boxShadow: '0 4px 20px rgba(139,92,246,0.45)' }}
                 data-testid="button-join"
               >
                 Join the Tribe <ArrowRight className="w-4 h-4" />
               </button>
+              </div>
             </>
           )}
         </div>
@@ -1156,42 +1170,59 @@ function ClubEvents({ clubId, clubName, isAuthenticated }: { clubId: string; clu
     <div className="px-6 py-4" data-testid="section-club-events">
       <h2 className="text-xs font-bold text-[var(--muted-warm)] uppercase tracking-wider mb-3">Upcoming Events</h2>
       {upcomingEvents.length === 0 ? (
-        <p className="text-sm text-[var(--muted-warm)]">No upcoming events</p>
+        <div className="rounded-2xl p-6 flex flex-col items-center text-center gap-2" style={{ background: 'var(--warm-white)', border: '1.5px dashed var(--warm-border)' }} data-testid="empty-state-events">
+          <Calendar className="w-8 h-8 text-[var(--muted-warm2)] mb-1" />
+          <p className="text-sm font-semibold text-foreground">No upcoming events yet</p>
+          <p className="text-xs text-[var(--muted-warm)] leading-relaxed max-w-[220px]">Check back soon — events are added regularly. Join the club to get notified first.</p>
+        </div>
       ) : (
         <div className="space-y-3">
           {upcomingEvents.slice(0, 5).map((event) => {
             const d = new Date(event.startsAt);
             const month = d.toLocaleDateString("en-IN", { month: "short" });
             const day = d.getDate();
+            const spotsLeft = event.maxCapacity > 0 ? event.maxCapacity - event.rsvpCount : null;
+            const isFull = spotsLeft !== null && spotsLeft <= 0;
+            const isAlmostFull = spotsLeft !== null && spotsLeft > 0 && spotsLeft <= 5;
             return (
               <div
                 key={event.id}
-                className="rounded-xl overflow-hidden cursor-pointer hover-elevate"
-                style={{ background: 'var(--warm-white)', borderRadius: '20px' }}
+                className="rounded-2xl overflow-hidden cursor-pointer hover-elevate"
+                style={{ background: 'var(--warm-white)', border: '1.5px solid var(--warm-border)' }}
                 onClick={() => navigate(`/event/${event.id}`)}
                 data-testid={`club-event-${event.id}`}
               >
                 <div className="p-4 flex items-center gap-3">
-                  <div className="rounded-lg p-2 flex flex-col items-center justify-center shrink-0 min-w-[3rem]" style={{ background: 'var(--terra-pale)' }}>
-                    <span className="text-xs text-[var(--terra-light)] font-medium">{month}</span>
-                    <span className="font-bold text-white text-lg leading-tight">{day}</span>
+                  <div className="rounded-xl flex flex-col items-center justify-center shrink-0 w-14 h-14" style={{ background: 'var(--terra-pale)' }}>
+                    <span className="text-[10px] text-[var(--terra)] font-bold uppercase tracking-wider">{month}</span>
+                    <span className="font-mono font-black text-[var(--terra)] text-xl leading-tight">{day}</span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="font-display font-semibold text-white text-sm truncate">{event.title}</span>
+                    <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
+                      <span className="font-display font-bold text-foreground text-sm truncate">{event.title}</span>
                       {event.recurrenceRule && (
-                        <span className="inline-flex items-center gap-0.5 text-[11px] font-bold px-1.5 py-0.5 rounded-md" style={{ background: 'rgba(139,92,246,0.2)', color: 'var(--terra)' }} data-testid={`badge-recurring-${event.id}`}>
+                        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0" style={{ background: 'rgba(139,92,246,0.15)', color: 'var(--terra)' }} data-testid={`badge-recurring-${event.id}`}>
                           <Repeat className="w-2.5 h-2.5" />
                           {event.recurrenceRule === "weekly" ? "Weekly" : event.recurrenceRule === "biweekly" ? "Bi-weekly" : "Monthly"}
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-1 text-xs text-[var(--muted-warm2)] mt-0.5">
-                      <MapPin className="w-3 h-3 shrink-0" />
-                      <span className="truncate">{event.locationText}</span>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center gap-1 text-xs text-[var(--muted-warm)]">
+                        <MapPin className="w-3 h-3 shrink-0" />
+                        <span className="truncate max-w-[120px]">{event.locationText}</span>
+                      </div>
+                      {event.rsvpCount > 0 && (
+                        <div className="flex items-center gap-1 text-xs shrink-0" data-testid={`badge-rsvp-${event.id}`}>
+                          <Users className="w-3 h-3 shrink-0" style={{ color: isFull ? 'var(--muted-warm)' : isAlmostFull ? '#D97706' : 'var(--terra)' }} />
+                          <span className="font-semibold" style={{ color: isFull ? 'var(--muted-warm)' : isAlmostFull ? '#D97706' : 'var(--terra)' }}>
+                            {isFull ? "Full" : isAlmostFull ? `${spotsLeft} left` : `${event.rsvpCount} going`}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[var(--terra-light)] shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-[var(--terra)] shrink-0" />
                 </div>
               </div>
             );
@@ -1469,10 +1500,10 @@ function MomentsTab({
   if (moments.length === 0 && !canPost) {
     return (
       <div className="px-6 py-6">
-        <div className="text-center py-4">
-          <Activity className="w-8 h-8 mx-auto mb-2" style={{ color: "var(--muted-warm2)" }} />
-          <p className="text-sm font-semibold" style={{ color: "var(--muted-warm)" }}>No moments yet</p>
-          <p className="text-xs mt-1" style={{ color: "var(--muted-warm)" }}>Join this club to be part of the conversation</p>
+        <div className="rounded-2xl p-8 flex flex-col items-center text-center gap-2" style={{ background: 'var(--warm-white)', border: '1.5px dashed var(--warm-border)' }}>
+          <Camera className="w-9 h-9 mb-1" style={{ color: "var(--muted-warm2)" }} />
+          <p className="text-sm font-semibold text-foreground">No moments yet</p>
+          <p className="text-xs leading-relaxed max-w-[200px]" style={{ color: "var(--muted-warm)" }}>Join this club to be part of the community and see shared moments.</p>
         </div>
       </div>
     );
@@ -1983,9 +2014,10 @@ function GalleryTab({ clubId }: { clubId: string }) {
   return (
     <div className="px-6 py-4" data-testid="tab-gallery">
       {images.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 text-center">
-          <ImageIcon className="w-10 h-10 text-[var(--warm-border)] mb-3" />
-          <p className="text-sm text-muted-foreground">No photos yet</p>
+        <div className="rounded-2xl p-10 flex flex-col items-center text-center gap-2" style={{ background: 'var(--warm-white)', border: '1.5px dashed var(--warm-border)' }}>
+          <ImageIcon className="w-9 h-9 mb-1" style={{ color: 'var(--muted-warm2)' }} />
+          <p className="text-sm font-semibold text-foreground">No photos yet</p>
+          <p className="text-xs leading-relaxed max-w-[200px]" style={{ color: 'var(--muted-warm)' }}>Photos from club events and moments will appear here.</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2">
