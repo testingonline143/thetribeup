@@ -96,7 +96,7 @@ function ProfileContent({ user }: { user: User }) {
 
   const stats = [
     { label: "Clubs",    value: approvedClubs, icon: "🏕️" },
-    { label: "RSVPs",    value: totalEvents,   icon: "📅" },
+    { label: "Events",   value: totalEvents,   icon: "📅" },
     { label: "Check-ins",value: totalCheckin,  icon: "✅" },
     { label: "Proposed", value: proposals.length, icon: "💡" },
   ];
@@ -690,7 +690,7 @@ function EventTicketCard({ rsvp, isPast }: { rsvp: UserRsvp; isPast: boolean }) 
               if (!tok) return (
                 <div className="w-[200px] h-[200px] mx-auto mb-3 flex flex-col items-center justify-center gap-2 text-muted-foreground" data-testid={`div-qr-unavailable-${rsvp.eventId}`}>
                   <Ticket className="w-8 h-8 opacity-40" />
-                  <p className="text-xs">Ticket QR only available on the device used to RSVP</p>
+                  <p className="text-xs">Ticket QR only available on the device used to register</p>
                 </div>
               );
               return <img src={`/api/rsvps/${rsvp.id}/qr?token=${encodeURIComponent(tok)}`} alt="QR Ticket" className="w-[200px] h-[200px] mx-auto mb-3 rounded-lg" style={{ imageRendering: "pixelated" }} data-testid={`img-qr-${rsvp.eventId}`} />;

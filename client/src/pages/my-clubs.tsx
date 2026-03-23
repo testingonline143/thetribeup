@@ -152,7 +152,7 @@ export default function MyClubs() {
                   <div className="text-4xl mb-3">📅</div>
                   <h3 className="text-base font-semibold mb-1 text-foreground">No upcoming events</h3>
                   <p className="text-sm mb-4" style={{ color: "var(--muted-warm)" }}>
-                    Browse events from your clubs and RSVP to join in.
+                    Browse events from your clubs and sign up to join in.
                   </p>
                   <Link
                     href="/events"
@@ -254,7 +254,7 @@ function MiniEventCard({ rsvp }: { rsvp: UserRsvp }) {
                 return (
                   <div className="w-[180px] h-[180px] mx-auto mb-3 flex flex-col items-center justify-center text-center gap-2 text-muted-foreground">
                     <Ticket className="w-8 h-8 opacity-40" />
-                    <p className="text-xs">Ticket QR only available on the device used to RSVP</p>
+                    <p className="text-xs">Ticket QR only available on the device used to register</p>
                   </div>
                 );
               }

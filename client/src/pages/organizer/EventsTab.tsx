@@ -52,7 +52,7 @@ function EventTodayBanner({ event }: { event: Event & { rsvpCount: number } }) {
         <div className="flex items-center gap-3 text-xs text-white/60 mt-2 flex-wrap">
           <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>
           <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{event.locationText}</span>
-          <span className="flex items-center gap-1"><Users className="w-3 h-3" />{event.rsvpCount}/{event.maxCapacity} RSVPs</span>
+          <span className="flex items-center gap-1"><Users className="w-3 h-3" />{event.rsvpCount}/{event.maxCapacity} sign-ups</span>
         </div>
       </div>
       <div className="flex gap-2">
@@ -572,7 +572,7 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
   const handleDownloadCsv = () => {
     if (!reportData) return;
     const rows = reportData.attendees.map(a => [`"${a.userName??""}"`, `"${a.phone??""}"`, a.status==="going"?"Going":"Waitlisted", a.checkedIn?"Yes":"No", a.checkedInAt?new Date(a.checkedInAt).toLocaleString("en-IN"):"—"].join(","));
-    const csv = [["Name","Phone","RSVP","Checked In","Time"].join(","), ...rows].join("\n");
+    const csv = [["Name","Phone","Joined","Checked In","Time"].join(","), ...rows].join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     Object.assign(document.createElement("a"), { href: url, download: `${event.title.replace(/\s+/g,"_")}_attendance.csv` }).click();
     URL.revokeObjectURL(url);
@@ -702,7 +702,7 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
                         <tbody>{reportData!.attendees.map((a,i)=>(<tr key={i} className="border-b border-[var(--warm-border)] last:border-0" data-testid={`report-row-${event.id}-${i}`}><td className="py-1.5 pr-3 font-medium">{a.userName??"—"}</td><td className="py-1.5 pr-3"><span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${a.status==="going"?"bg-green-100 text-green-700":"bg-orange-100 text-orange-700"}`}>{a.status==="going"?"Going":"Waitlisted"}</span></td><td className="py-1.5">{a.checkedIn?<span className="text-[var(--terra)] font-semibold">{a.checkedInAt?new Date(a.checkedInAt).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"Yes"}</span>:<span className="text-muted-foreground">—</span>}</td></tr>))}</tbody>
                       </table>
                     </div>
-                  ) : <p className="text-[11px] text-muted-foreground text-center py-2">No RSVPs for this event</p>}
+                  ) : <p className="text-[11px] text-muted-foreground text-center py-2">No sign-ups for this event</p>}
                   <button onClick={handleDownloadCsv} disabled={!reportData||reportData.attendees.length===0} className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold bg-[var(--warm-white)] border border-[var(--warm-border)] disabled:opacity-40" data-testid={`button-download-csv-${event.id}`}><Download className="w-3.5 h-3.5"/>Download CSV</button>
                 </>
               )}
@@ -833,7 +833,7 @@ export default function EventsTab({ clubId, autoOpenCreate, onAutoOpenConsumed }
           </div>
           <div>
             <p className="font-semibold text-sm text-foreground">No events yet</p>
-            <p className="text-xs text-muted-foreground mt-1">Tap "Create Event" to schedule your first meetup and let members RSVP</p>
+            <p className="text-xs text-muted-foreground mt-1">Tap "Create Event" to schedule your first meetup and let members sign up</p>
           </div>
         </div>
       ) : events.length > 0 ? (

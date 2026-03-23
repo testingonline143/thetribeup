@@ -593,10 +593,10 @@ function UserDetailDrawer({ userId, user: userRow, onClose }: { userId: string; 
             {/* Events */}
             <div>
               <h3 className="text-[11px] font-black tracking-wider uppercase mb-3 flex items-center gap-1.5" style={{ color: "var(--terra)" }}>
-                <Calendar className="w-3.5 h-3.5" /> Events RSVPed ({detail.events.length})
+                <Calendar className="w-3.5 h-3.5" /> Events Joined ({detail.events.length})
               </h3>
               {detail.events.length === 0 ? (
-                <p className="text-xs" style={{ color: "var(--muted-warm)" }}>No RSVPs yet</p>
+                <p className="text-xs" style={{ color: "var(--muted-warm)" }}>No sign-ups yet</p>
               ) : (
                 <div className="space-y-2">
                   {detail.events.map((e) => (
@@ -706,7 +706,7 @@ function AnalyticsTab() {
     { label: "Total Users", value: analytics.totalUsers, icon: <Users className="w-6 h-6" /> },
     { label: "Active Clubs", value: analytics.activeClubs, icon: <Building2 className="w-6 h-6" />, color: "#16a34a" },
     { label: "Total Events", value: analytics.totalEvents, icon: <Calendar className="w-6 h-6" /> },
-    { label: "Total RSVPs", value: analytics.totalRsvps, icon: <CheckCircle2 className="w-6 h-6" /> },
+    { label: "Total Sign-ups", value: analytics.totalRsvps, icon: <CheckCircle2 className="w-6 h-6" /> },
     { label: "Check-ins", value: analytics.totalCheckins, icon: <Zap className="w-6 h-6" />, color: "#C9A84C" },
     { label: "Moments", value: analytics.totalMoments, icon: <Camera className="w-6 h-6" /> },
     { label: "Comments", value: analytics.totalComments, icon: <MessageSquare className="w-6 h-6" /> },
@@ -1377,7 +1377,7 @@ function EventsTab() {
       <div className="grid grid-cols-2 gap-3">
         <StatCard icon={<Calendar className="w-6 h-6" />} label="Total Events" value={allEvents.length} />
         <StatCard icon={<Activity className="w-6 h-6" />} label="Upcoming" value={allEvents.filter(e => new Date(e.startsAt) > now && !e.isCancelled).length} color="#16a34a" />
-        <StatCard icon={<CheckCircle2 className="w-6 h-6" />} label="Total RSVPs" value={allEvents.reduce((sum, e) => sum + e.rsvpCount, 0)} />
+        <StatCard icon={<CheckCircle2 className="w-6 h-6" />} label="Total Sign-ups" value={allEvents.reduce((sum, e) => sum + e.rsvpCount, 0)} />
       </div>
 
       <div className="flex items-center gap-2">

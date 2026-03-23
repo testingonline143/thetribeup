@@ -286,7 +286,7 @@ export default function ScanEvent() {
               <span className="text-3xl font-bold text-[var(--terra)] font-mono leading-none" data-testid="text-checked-in-count">
                 {attendance.checkedIn}
               </span>
-              <span className="text-sm text-muted-foreground mb-0.5">/ {attendance.totalRsvps} RSVPs</span>
+              <span className="text-sm text-muted-foreground mb-0.5">/ {attendance.totalRsvps} sign-ups</span>
               <span className="ml-auto text-sm font-semibold text-[var(--terra)]">{fillPct}%</span>
             </div>
             <div className="h-2.5 bg-[var(--cream)] rounded-full overflow-hidden">
@@ -514,7 +514,7 @@ export default function ScanEvent() {
         {attendance && attendance.attendees.length === 0 && (
           <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] rounded-2xl p-6 text-center" style={{ borderRadius: 18 }} data-testid="card-no-rsvps">
             <Users className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-            <p className="text-sm text-muted-foreground">No RSVPs yet</p>
+            <p className="text-sm text-muted-foreground">No sign-ups yet</p>
           </div>
         )}
       </div>

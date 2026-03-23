@@ -171,8 +171,8 @@ export default function EventDetail() {
       if (formResponses && formResponses.length > 0) body.formResponses = formResponses;
       const res = await apiRequest("POST", `/api/events/${id}/rsvp`, Object.keys(body).length > 0 ? body : undefined);
       if (!res.ok) {
-        const data = await res.json().catch(() => ({ message: "RSVP failed" }));
-        throw new Error(data.message || "RSVP failed");
+        const data = await res.json().catch(() => ({ message: "Sign-up failed" }));
+        throw new Error(data.message || "Sign-up failed");
       }
       return res.json();
     },
@@ -381,7 +381,7 @@ export default function EventDetail() {
   const cancelRsvpMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("DELETE", `/api/events/${id}/rsvp`);
-      if (!res.ok) throw new Error("Failed to cancel RSVP");
+      if (!res.ok) throw new Error("Failed to cancel sign-up");
       return res.json();
     },
     onSuccess: () => {
@@ -502,7 +502,7 @@ export default function EventDetail() {
             <Ban className="w-4 h-4 text-destructive shrink-0" />
             <div>
               <div className="text-sm font-bold text-destructive">This event has been cancelled</div>
-              <div className="text-xs text-destructive/70">The organiser cancelled this event. RSVPs are no longer active.</div>
+              <div className="text-xs text-destructive/70">The organiser cancelled this event. Sign-ups are no longer active.</div>
             </div>
           </div>
         )}
@@ -869,7 +869,7 @@ export default function EventDetail() {
                     return (
                       <div className="w-[200px] h-[200px] flex flex-col items-center justify-center text-center gap-2 text-[var(--muted-warm)]" data-testid="div-ticket-qr-unavailable">
                         <Ticket className="w-8 h-8 opacity-40" />
-                        <p className="text-xs">Ticket QR only available on the device used to RSVP</p>
+                        <p className="text-xs">Ticket QR only available on the device used to register</p>
                       </div>
                     );
                   }
@@ -1011,7 +1011,7 @@ export default function EventDetail() {
                 style={{ background: 'var(--terra)', color: 'white', letterSpacing: '-0.3px' }}
                 data-testid="button-join-club-to-rsvp"
               >
-                Join Club to RSVP
+                Join Club to Sign Up
               </Link>
             ) : spotsLeft > 0 ? (
               <button
@@ -1140,7 +1140,7 @@ export default function EventDetail() {
                 <ClipboardList className="w-4 h-4 text-[var(--terra)]" />
                 <h3 className="text-sm font-bold text-foreground">Quick Registration</h3>
                 <span className="ml-auto text-[11px] px-2 py-0.5 rounded-full font-semibold" style={{ background: pendingFormMandatory ? 'var(--terra-pale)' : 'var(--cream)', color: pendingFormMandatory ? 'var(--terra)' : 'var(--muted-warm)' }}>
-                  {pendingFormMandatory ? "Required to RSVP" : "Optional"}
+                  {pendingFormMandatory ? "Required to sign up" : "Optional"}
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">

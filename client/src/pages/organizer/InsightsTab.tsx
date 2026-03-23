@@ -99,7 +99,7 @@ export default function InsightsTab({ clubId, setActiveTab }: { clubId: string; 
               <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Engagement</span>
             </div>
             <div className="text-2xl font-bold text-[var(--terra)] font-mono" data-testid="text-engagement-rate">{analytics.engagementRate}%</div>
-            <div className="text-[10px] text-muted-foreground mt-1 leading-relaxed">members who've RSVPd to at least one event</div>
+            <div className="text-[10px] text-muted-foreground mt-1 leading-relaxed">members who've joined at least one event</div>
           </div>
           <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] p-4" style={{ borderRadius: 18 }}>
             <div className="flex items-center gap-1.5 mb-2">
@@ -107,7 +107,7 @@ export default function InsightsTab({ clubId, setActiveTab }: { clubId: string; 
               <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">No-Shows</span>
             </div>
             <div className="text-2xl font-bold text-destructive font-mono" data-testid="text-noshow-rate">{analytics.noShowRate}%</div>
-            <div className="text-[10px] text-muted-foreground mt-1 leading-relaxed">avg RSVPs that didn't check in</div>
+            <div className="text-[10px] text-muted-foreground mt-1 leading-relaxed">avg sign-ups that didn't check in</div>
           </div>
         </div>
       )}
@@ -201,7 +201,7 @@ export default function InsightsTab({ clubId, setActiveTab }: { clubId: string; 
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Top Members</span>
           </div>
           {analytics.mostActiveMembers.length === 0 ? (
-            <div className="text-xs text-muted-foreground py-2" data-testid="text-no-top-members">No event RSVPs yet.</div>
+            <div className="text-xs text-muted-foreground py-2" data-testid="text-no-top-members">No event sign-ups yet.</div>
           ) : (
             <div className="space-y-2">
               {analytics.mostActiveMembers.map((member, i) => (
@@ -216,7 +216,7 @@ export default function InsightsTab({ clubId, setActiveTab }: { clubId: string; 
                     <span className="text-sm font-medium text-foreground">{member.name}</span>
                   </div>
                   <div className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold font-mono" style={{ background: "var(--terra)", color: "white" }} data-testid={`badge-member-rsvps-${i}`}>
-                    {member.rsvpCount} RSVPs
+                    {member.rsvpCount} events
                   </div>
                 </div>
               ))}
@@ -234,7 +234,7 @@ export default function InsightsTab({ clubId, setActiveTab }: { clubId: string; 
           </div>
           <div className="font-semibold text-sm text-foreground" data-testid="text-top-event-title">{insights.topEvent.title}</div>
           <div className="text-xs text-muted-foreground mt-0.5" data-testid="text-top-event-stats">
-            {insights.topEvent.attended} attended out of {insights.topEvent.total} RSVPs
+            {insights.topEvent.attended} attended out of {insights.topEvent.total} sign-ups
           </div>
         </div>
       )}
@@ -263,10 +263,10 @@ export default function InsightsTab({ clubId, setActiveTab }: { clubId: string; 
       <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] p-4" style={{ borderRadius: 18 }} data-testid="card-recent-rsvps">
         <div className="flex items-center gap-2 mb-3">
           <Calendar className="w-4 h-4 text-[var(--terra)]" />
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Recent RSVPs</span>
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Recent Sign-ups</span>
         </div>
         {insights.recentRsvps.length === 0 ? (
-          <div className="text-xs text-muted-foreground">No recent RSVPs</div>
+          <div className="text-xs text-muted-foreground">No recent sign-ups</div>
         ) : (
           <div className="space-y-2">
             {insights.recentRsvps.map((rsvp, i) => (

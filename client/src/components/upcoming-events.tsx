@@ -36,7 +36,7 @@ export function UpcomingEvents() {
   const rsvpMutation = useMutation({
     mutationFn: async (eventId: string) => {
       const res = await apiRequest("POST", `/api/events/${eventId}/rsvp`);
-      if (!res.ok) throw new Error("Failed to RSVP");
+      if (!res.ok) throw new Error("Failed to sign up");
       return res.json();
     },
     onSuccess: (_data, eventId) => {
@@ -135,7 +135,7 @@ export function UpcomingEvents() {
                     Count Me In
                   </button>
                 ) : !isAuthenticated ? (
-                  <p className="text-[11px] text-center italic" style={{ color: "var(--muted-warm2)" }}>Sign in to RSVP</p>
+                  <p className="text-[11px] text-center italic" style={{ color: "var(--muted-warm2)" }}>Sign in to join events</p>
                 ) : null}
               </div>
             </motion.div>
