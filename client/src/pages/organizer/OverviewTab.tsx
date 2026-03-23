@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useLocation } from "wouter";
-import { Calendar, Check, Copy, Clock3, Camera, Link2, Globe, Pencil, IndianRupee, CheckCircle2, AlertCircle, Plus, Megaphone, Users, Share2, ChevronRight, Timer } from "lucide-react";
+import { Calendar, Check, Copy, Clock3, Image, Link2, Globe, Pencil, IndianRupee, CheckCircle2, AlertCircle, Plus, Megaphone, Users, Share2, ChevronRight, Timer, PartyPopper, AlignLeft, X } from "lucide-react";
 import type { Club, Event } from "@shared/schema";
 
 type TabKey = "overview" | "requests" | "insights" | "events" | "content" | "edit" | "announcements" | "earnings";
@@ -17,6 +17,173 @@ export default function OverviewTab({ club, user, setActiveTab, setContentInitia
   return (
     <div className="space-y-4" data-testid="section-club-overview">
       <ClubOverview club={club} user={user} setActiveTab={setActiveTab} setContentInitialSection={setContentInitialSection} />
+    </div>
+  );
+}
+
+function SetupChecklist({ club, events, setActiveTab }: {
+  club: Club;
+  events: (Event & { rsvpCount: number })[];
+  setActiveTab: (tab: TabKey) => void;
+}) {
+  const { toast } = useToast();
+  const lsKey = `cultfam_share_dismissed_${club.id}`;
+  const [shareDismissed, setShareDismissed] = useState(() => {
+    try { return localStorage.getItem(lsKey) === "1"; } catch { return false; }
+  });
+  const dismissShare = useCallback(() => {
+    try { localStorage.setItem(lsKey, "1"); } catch { /* noop */ }
+    setShareDismissed(true);
+  }, [lsKey]);
+
+  const clubLink = club.slug
+    ? `${window.location.origin}/c/${club.slug}`
+    : `${window.location.origin}/club/${club.id}`;
+
+  const copyLink = () => {
+    navigator.clipboard.writeText(clubLink)
+      .then(() => toast({ description: "Club link copied!" }))
+      .catch(() => toast({ description: "Could not copy — copy the link manually.", variant: "destructive" }));
+  };
+
+  const hasCoverPhoto = !!club.coverImageUrl;
+  const hasDescription = !!(club.fullDesc && club.fullDesc.trim().length > 0);
+  const hasEvent = events.length > 0;
+  const steps = [
+    {
+      id: "cover",
+      done: hasCoverPhoto,
+      icon: Image,
+      label: "Add a cover photo",
+      action: () => setActiveTab("edit"),
+      actionLabel: "Add photo →",
+      testId: "checklist-add-cover",
+    },
+    {
+      id: "description",
+      done: hasDescription,
+      icon: AlignLeft,
+      label: "Write a club description",
+      action: () => setActiveTab("edit"),
+      actionLabel: "Write now →",
+      testId: "checklist-add-description",
+    },
+    {
+      id: "event",
+      done: hasEvent,
+      icon: Calendar,
+      label: "Schedule your first event",
+      action: () => setActiveTab("events"),
+      actionLabel: "Create event →",
+      testId: "checklist-create-event",
+    },
+    {
+      id: "share",
+      done: shareDismissed,
+      icon: Share2,
+      label: "Share your club link",
+      action: copyLink,
+      actionLabel: "Copy link →",
+      testId: "checklist-share-link",
+    },
+  ];
+
+  const doneCount = steps.filter(s => s.done).length;
+  const allDone = doneCount === steps.length;
+
+  if (allDone) {
+    return (
+      <div
+        className="flex items-center gap-2.5 px-4 py-3 rounded-[14px]"
+        style={{ background: "rgba(34,197,94,0.08)", border: "1.5px solid rgba(34,197,94,0.25)" }}
+        data-testid="card-setup-complete"
+      >
+        <PartyPopper className="w-4 h-4 text-green-600 shrink-0" />
+        <span className="text-sm font-semibold text-green-700">Setup complete — your club is ready to go!</span>
+      </div>
+    );
+  }
+
+  const progressPct = Math.round((doneCount / steps.length) * 100);
+
+  return (
+    <div
+      className="rounded-[18px] p-5 space-y-4"
+      style={{ background: "var(--ink)" }}
+      data-testid="card-setup-checklist"
+    >
+      <div>
+        <p className="text-[10px] font-bold tracking-[2px] uppercase mb-1" style={{ color: "var(--terra-light)" }}>Your club is live!</p>
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="font-display text-base font-bold text-white leading-tight">Get your club ready</h3>
+          <span className="text-[11px] font-semibold shrink-0 mt-0.5" style={{ color: "var(--terra-light)" }}>{doneCount}/{steps.length}</span>
+        </div>
+        <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.12)" }}>
+          <div
+            className="h-full rounded-full transition-all duration-500"
+            style={{ width: `${progressPct}%`, background: "var(--terra)" }}
+          />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        {steps.map(step => {
+          const Icon = step.icon;
+          return (
+            <div
+              key={step.id}
+              className="flex items-center gap-3"
+              data-testid={`checklist-row-${step.id}`}
+            >
+              <div
+                className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors"
+                style={{ background: step.done ? "var(--terra)" : "rgba(255,255,255,0.12)" }}
+              >
+                {step.done
+                  ? <Check className="w-3.5 h-3.5 text-white" />
+                  : <Icon className="w-3.5 h-3.5 text-white/50" />
+                }
+              </div>
+              {step.done ? (
+                <span className="text-sm text-white/40 line-through">{step.label}</span>
+              ) : (
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <button
+                    onClick={step.action}
+                    className="text-sm font-semibold text-white underline underline-offset-2 text-left"
+                    data-testid={step.testId}
+                  >
+                    {step.label}
+                  </button>
+                  {step.id !== "share" && (
+                    <span className="text-[11px] text-white/40 shrink-0">{step.actionLabel}</span>
+                  )}
+                  {step.id === "share" && (
+                    <div className="flex items-center gap-1.5 ml-auto shrink-0">
+                      <button
+                        onClick={copyLink}
+                        className="text-[11px] font-semibold px-2 py-0.5 rounded-md"
+                        style={{ background: "rgba(139,92,246,0.25)", color: "var(--terra-light)" }}
+                        data-testid="checklist-copy-club-link"
+                      >
+                        Copy
+                      </button>
+                      <button
+                        onClick={dismissShare}
+                        className="text-white/30 hover:text-white/60 transition-colors"
+                        title="Mark as done"
+                        data-testid="checklist-dismiss-share"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -46,24 +213,11 @@ function ClubOverview({ club, user, setActiveTab, setContentInitialSection }: { 
     },
   });
 
-  const { data: clubMomentsData = [] } = useQuery<{ id: string }[]>({
-    queryKey: ["/api/clubs", club.id, "moments"],
-    queryFn: async () => {
-      const res = await fetch(`/api/clubs/${club.id}/moments`);
-      if (!res.ok) return [];
-      return res.json();
-    },
-  });
-
   const pendingCount = pendingData?.count ?? 0;
   const now = new Date();
   const nextEvent = clubEvents
     .filter(e => !e.isCancelled && new Date(e.startsAt) > now)
     .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())[0] || null;
-
-  const hasEvent = clubEvents.length > 0;
-  const hasMoment = clubMomentsData.length > 0;
-  const showChecklist = !hasEvent || !hasMoment;
 
   const clubLink = club.slug
     ? `${window.location.origin}/c/${club.slug}`
@@ -122,6 +276,9 @@ function ClubOverview({ club, user, setActiveTab, setContentInitialSection }: { 
         </div>
       </div>
 
+      {/* ── Setup Checklist (above Quick Actions) ── */}
+      <SetupChecklist club={club} events={clubEvents} setActiveTab={setActiveTab} />
+
       {/* ── Quick Actions ── */}
       <div className="grid grid-cols-4 gap-2" data-testid="section-quick-actions">
         {[
@@ -172,91 +329,6 @@ function ClubOverview({ club, user, setActiveTab, setContentInitialSection }: { 
           </div>
           <ChevronRight className="w-4 h-4 opacity-60 shrink-0" />
         </button>
-      )}
-
-      {showChecklist && (
-        <div
-          className="rounded-md p-5 space-y-4"
-          style={{ background: "var(--ink)", borderRadius: 18 }}
-          data-testid="card-getting-started"
-        >
-          <div>
-            <p className="text-[10px] font-bold tracking-[2px] uppercase mb-1" style={{ color: "var(--terra-light)" }}>Your club is live!</p>
-            <h3 className="font-display text-lg font-bold text-white leading-tight">Get Your Club Going</h3>
-            <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>Complete these steps to launch properly</p>
-          </div>
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-3">
-              <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--terra)" }}>
-                <Check className="w-3.5 h-3.5 text-white" />
-              </div>
-              <span className="text-sm text-white/70 line-through">Club created</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <div
-                className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
-                style={{ background: hasEvent ? "var(--terra)" : "rgba(255,255,255,0.15)" }}
-              >
-                {hasEvent ? <Check className="w-3.5 h-3.5 text-white" /> : <Calendar className="w-3.5 h-3.5 text-white/60" />}
-              </div>
-              {hasEvent ? (
-                <span className="text-sm text-white/50 line-through">Create your first event</span>
-              ) : (
-                <button
-                  onClick={() => setActiveTab("events")}
-                  className="text-sm font-semibold text-white underline underline-offset-2"
-                  data-testid="checklist-create-event"
-                >
-                  Create your first event →
-                </button>
-              )}
-            </div>
-            <div className="flex items-center gap-3">
-              <div
-                className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
-                style={{ background: hasMoment ? "var(--terra)" : "rgba(255,255,255,0.15)" }}
-              >
-                {hasMoment ? <Check className="w-3.5 h-3.5 text-white" /> : <Camera className="w-3.5 h-3.5 text-white/60" />}
-              </div>
-              {hasMoment ? (
-                <span className="text-sm text-white/50 line-through">Post your first moment</span>
-              ) : (
-                <button
-                  onClick={() => { setContentInitialSection?.("moments"); setActiveTab("content"); }}
-                  className="text-sm font-semibold text-white underline underline-offset-2"
-                  data-testid="checklist-post-moment"
-                >
-                  Post your first moment →
-                </button>
-              )}
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0" style={{ background: "rgba(255,255,255,0.15)" }}>
-                <Link2 className="w-3.5 h-3.5 text-white/60" />
-              </div>
-              <button
-                onClick={copyClubLink}
-                className="text-sm font-semibold text-white underline underline-offset-2"
-                data-testid="checklist-copy-link"
-              >
-                Share your club link
-              </button>
-            </div>
-          </div>
-          <div className="rounded-lg px-3 py-2 flex items-center gap-2" style={{ background: "rgba(255,255,255,0.08)" }}>
-            <span className="text-[10px] font-mono truncate flex-1" style={{ color: "rgba(255,255,255,0.5)" }}>
-              {clubLink}
-            </span>
-            <button
-              onClick={copyClubLink}
-              className="text-[10px] font-bold shrink-0"
-              style={{ color: "var(--terra-light)" }}
-              data-testid="button-copy-club-link"
-            >
-              <Copy className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
       )}
 
       <PublicPageCard club={club} />
