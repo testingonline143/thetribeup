@@ -1,10 +1,12 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation, useSearch } from "wouter";
 import { LayoutDashboard, Users, Loader2, ShieldCheck, Eye, Users2, FileText, IndianRupee, Settings } from "lucide-react";
 import type { Club, JoinRequest } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
+
+const ORG_CLUB_KEY = "organizer_selected_club_id";
 
 // ── Lazy-loaded tab components ──────────────────────────────────────────────
 const OverviewTab      = lazy(() => import("./organizer/OverviewTab"));
@@ -262,7 +264,9 @@ export default function Organizer() {
   const searchString = useSearch();
   const rawTab = new URLSearchParams(searchString).get("tab");
   const [activeTab, setActiveTab] = useState<TabKey>(normalizeTab(rawTab));
-  const [selectedClubIndex, setSelectedClubIndex] = useState(0);
+  const [selectedClubId, setSelectedClubId] = useState<string | null>(() => {
+    try { return localStorage.getItem(ORG_CLUB_KEY); } catch { return null; }
+  });
   const [contentSection, setContentSection] = useState<ContentSection>("events");
   const [autoOpenCreateEvent, setAutoOpenCreateEvent] = useState(false);
 
@@ -276,7 +280,34 @@ export default function Organizer() {
     retry: false,
   });
 
+  const { data: pendingCounts = [] } = useQuery<{ clubId: string; pendingCount: number }[]>({
+    queryKey: ["/api/organizer/my-clubs-pending"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/organizer/my-clubs-pending");
+      return res.json();
+    },
+    enabled: isAuthenticated && clubs.length > 1,
+    refetchInterval: 30000,
+  });
+
+  const pendingMap = Object.fromEntries(pendingCounts.map(p => [p.clubId, p.pendingCount]));
+
+  const selectedClubIndex = Math.max(0, clubs.findIndex(c => c.id === selectedClubId));
   const club = clubs.length > 0 ? clubs[selectedClubIndex] || clubs[0] : null;
+
+  useEffect(() => {
+    if (clubs.length > 0 && !selectedClubId) {
+      const first = clubs[0];
+      setSelectedClubId(first.id);
+      try { localStorage.setItem(ORG_CLUB_KEY, first.id); } catch {}
+    }
+  }, [clubs, selectedClubId]);
+
+  function switchClub(c: Club) {
+    setSelectedClubId(c.id);
+    try { localStorage.setItem(ORG_CLUB_KEY, c.id); } catch {}
+    setActiveTab("overview");
+  }
 
   if (!isAuthenticated) {
     return (
@@ -351,15 +382,26 @@ export default function Organizer() {
 
         {clubs.length > 1 && (
           <div className="mb-6" data-testid="section-club-switcher">
-            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">Switch Club</label>
-            <div className="flex gap-2 overflow-x-auto flex-wrap">
-              {clubs.map((c, index) => (
-                <button key={c.id} onClick={() => { setSelectedClubIndex(index); setActiveTab("overview"); }}
-                  className={`px-4 py-2 rounded-md text-sm font-semibold transition-all whitespace-nowrap ${selectedClubIndex === index ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
-                  style={{ borderRadius: 18 }} data-testid={`button-switch-club-${c.id}`}>
-                  {c.emoji} {c.name}
-                </button>
-              ))}
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">My Clubs</label>
+            <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
+              {clubs.map((c) => {
+                const isActive = c.id === (club?.id);
+                const pending = pendingMap[c.id] ?? 0;
+                return (
+                  <button key={c.id} onClick={() => switchClub(c)}
+                    className={`relative flex-shrink-0 flex items-center gap-1.5 px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${isActive ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
+                    style={{ borderRadius: 18 }} data-testid={`button-switch-club-${c.id}`}>
+                    <span>{c.emoji} {c.name}</span>
+                    {pending > 0 && (
+                      <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black"
+                        style={{ background: isActive ? "#000" : "var(--terra)", color: isActive ? "#fff" : "#000" }}
+                        data-testid={`badge-pending-${c.id}`}>
+                        {pending}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

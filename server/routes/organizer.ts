@@ -33,6 +33,21 @@ export function registerOrganizerRoutes(
     }
   });
 
+  app.get("/api/organizer/my-clubs-pending", isAuthenticated, requireRole("organiser", "admin"), async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const clubs = await storage.getClubsForOrganiser(userId);
+      const counts = await Promise.all(clubs.map(async (c) => {
+        const requests = await storage.getJoinRequestsByClub(c.id);
+        return { clubId: c.id, pendingCount: requests.filter((r) => r.status === "pending").length };
+      }));
+      res.json(counts);
+    } catch (err) {
+      console.error("Error fetching club pending counts:", err);
+      res.status(500).json({ message: "Failed to fetch pending counts" });
+    }
+  });
+
   app.get("/api/organizer/pending-requests-count", isAuthenticated, requireRole("organiser", "admin"), async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
