@@ -3,6 +3,8 @@ import { motion } from "framer-motion";
 import { useLocation } from "wouter";
 import { Mountain, BookOpen, Bike, Camera, Dumbbell, Palette, Music, Gamepad2, ChefHat, MapPin } from "lucide-react";
 import { CITIES } from "@shared/schema";
+import { useQuery } from "@tanstack/react-query";
+import type { PlatformCity } from "@shared/schema";
 import { useAuth } from "@/hooks/use-auth";
 import { useLogin } from "@/hooks/use-login";
 
@@ -36,12 +38,16 @@ export function HeroSection() {
   const { user } = useAuth();
   const { login } = useLogin();
 
+  const { data: cityData } = useQuery<PlatformCity[]>({ queryKey: ["/api/cities"] });
+  const cityNames: string[] = cityData?.map(c => c.name) ?? [...CITIES];
+
   useEffect(() => {
+    if (cityNames.length === 0) return;
     const interval = setInterval(() => {
-      setCityIndex((prev) => (prev + 1) % CITIES.length);
+      setCityIndex((prev) => (prev + 1) % cityNames.length);
     }, 2000);
     return () => clearInterval(interval);
-  }, []);
+  }, [cityNames.length]);
 
   function handleExploreClubs() {
     if (user) {
@@ -197,7 +203,7 @@ export function HeroSection() {
           transition={{ duration: 0.5, delay: 0.7 }}
           className="flex flex-wrap items-center justify-center gap-2"
         >
-          {CITIES.slice(0, 6).map((city, i) => (
+          {cityNames.slice(0, 6).map((city, i) => (
             <span
               key={city}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium tracking-wide"

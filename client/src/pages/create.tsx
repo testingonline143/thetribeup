@@ -4,7 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation, useSearch } from "wouter";
 import { CATEGORIES, CITIES } from "@shared/schema";
-import type { Club } from "@shared/schema";
+import type { Club, PlatformCity } from "@shared/schema";
 import { LogIn, Loader2, Type, AlignLeft, Tag, Repeat, Link, PartyPopper, CalendarPlus, LayoutDashboard, Image, Send, Info } from "lucide-react";
 import { ImageUpload } from "@/components/image-upload";
 import { Input } from "@/components/ui/input";
@@ -144,6 +144,9 @@ function ProposalForm() {
   const [city, setCity] = useState("Tirupati");
   const [motivation, setMotivation] = useState("");
   const [submitted, setSubmitted] = useState(false);
+
+  const { data: cityData } = useQuery<PlatformCity[]>({ queryKey: ["/api/cities"] });
+  const cityNames: string[] = cityData?.map(c => c.name) ?? [...CITIES];
 
   const proposalMutation = useMutation({
     mutationFn: async () => {
@@ -303,7 +306,7 @@ function ProposalForm() {
             <SelectValue placeholder="Select City" />
           </SelectTrigger>
           <SelectContent>
-            {CITIES.map((c) => (
+            {cityNames.map((c) => (
               <SelectItem key={c} value={c}>{c}</SelectItem>
             ))}
           </SelectContent>
@@ -361,6 +364,9 @@ function OrganizerClubForm({ onSuccess }: { onSuccess: (name: string, id: string
   const [city, setCity] = useState("Tirupati");
   const [shortDesc, setShortDesc] = useState("");
   const [coverImageUrl, setCoverImageUrl] = useState<string | null>(null);
+
+  const { data: cityData } = useQuery<PlatformCity[]>({ queryKey: ["/api/cities"] });
+  const cityNames: string[] = cityData?.map(c => c.name) ?? [...CITIES];
 
   const createMutation = useMutation({
     mutationFn: async () => {
@@ -523,7 +529,7 @@ function OrganizerClubForm({ onSuccess }: { onSuccess: (name: string, id: string
               <SelectValue placeholder="Select City" />
             </SelectTrigger>
             <SelectContent>
-              {CITIES.map((c) => (
+              {cityNames.map((c) => (
                 <SelectItem key={c} value={c}>{c}</SelectItem>
               ))}
             </SelectContent>

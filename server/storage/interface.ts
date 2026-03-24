@@ -14,6 +14,7 @@ import {
   type SectionEvent,
   type ClubProposal, type InsertClubProposal,
   type PlatformTransaction, type InsertPlatformTransaction,
+  type PlatformCity,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -232,5 +233,11 @@ export interface IStorage {
   updateClubCommission(clubId: string, data: { commissionType: string; commissionValue: number; commissionSetByAdmin: boolean; commissionNote?: string }): Promise<Club | undefined>;
   updateClubPayoutSetup(clubId: string, data: { razorpayContactId?: string; razorpayFundAccountId?: string; bankAccountName?: string; bankAccountNumber?: string; bankIfsc?: string; upiId?: string; payoutMethod?: string; payoutsEnabled?: boolean }): Promise<Club | undefined>;
   getUserPaymentHistory(userId: string): Promise<(PlatformTransaction & { eventTitle: string; clubName: string; ticketTypeName: string | null })[]>;
+  getCities(): Promise<PlatformCity[]>;
+  getAllCitiesAdmin(): Promise<PlatformCity[]>;
+  addCity(name: string): Promise<PlatformCity>;
+  updateCity(id: number, patch: { isActive?: boolean; displayOrder?: number; name?: string }): Promise<PlatformCity | undefined>;
+  deleteCity(id: number): Promise<{ ok: boolean; error?: string }>;
+  seedCitiesIfEmpty(): Promise<void>;
 }
 

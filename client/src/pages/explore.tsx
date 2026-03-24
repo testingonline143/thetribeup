@@ -6,7 +6,7 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { apiRequest } from "@/lib/queryClient";
 import { CATEGORIES, CITIES, CATEGORY_EMOJI } from "@shared/schema";
-import type { Club } from "@shared/schema";
+import type { Club, PlatformCity } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 
 const PAGE_SIZE = 20;
@@ -67,6 +67,8 @@ function ProposeClubModal({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState(1);
   const [form, setForm] = useState({ clubName: "", category: "", vibe: "casual", shortDesc: "", city: "Tirupati", schedule: "", motivation: "" });
   const [submitted, setSubmitted] = useState(false);
+  const { data: cityData } = useQuery<PlatformCity[]>({ queryKey: ["/api/cities"] });
+  const cityNames: string[] = cityData?.map(c => c.name) ?? [...CITIES];
 
   const mutation = useMutation({
     mutationFn: () => apiRequest("POST", "/api/club-proposals", form),
@@ -472,6 +474,9 @@ export default function Explore() {
   const [page, setPage] = useState(1);
   const [allClubs, setAllClubs] = useState<ClubWithEvents[]>([]);
   const [scrolled, setScrolled] = useState(false);
+
+  const { data: cityData } = useQuery<PlatformCity[]>({ queryKey: ["/api/cities"] });
+  const cityNames: string[] = cityData?.map(c => c.name) ?? [...CITIES];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);

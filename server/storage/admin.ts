@@ -2,7 +2,8 @@ import { eq, desc, asc, and, sql, gte, ne } from "drizzle-orm";
 import { db } from "../db";
 import {
   users, clubs, events, eventRsvps, joinRequests, clubMoments, momentComments,
-  clubPolls, pollVotes, notifications,
+  clubPolls, pollVotes, notifications, platformCities, type PlatformCity,
+  CITIES,
 } from "@shared/schema";
 
 export const adminStorage = {
@@ -413,5 +414,48 @@ export const adminStorage = {
       .where(eq(events.clubId, clubId))
       .groupBy(events.id, events.title, events.startsAt)
       .orderBy(desc(events.startsAt));
+  },
+
+  async getCities(): Promise<PlatformCity[]> {
+    return db.select().from(platformCities)
+      .where(eq(platformCities.isActive, true))
+      .orderBy(asc(platformCities.displayOrder), asc(platformCities.name));
+  },
+
+  async getAllCitiesAdmin(): Promise<PlatformCity[]> {
+    return db.select().from(platformCities)
+      .orderBy(asc(platformCities.displayOrder), asc(platformCities.name));
+  },
+
+  async addCity(name: string): Promise<PlatformCity> {
+    const [existing] = await db.select().from(platformCities).where(eq(platformCities.name, name));
+    if (existing) throw new Error(`City "${name}" already exists`);
+    const [maxRow] = await db.select({ max: sql<number>`coalesce(max(display_order), -1)::int` }).from(platformCities);
+    const nextOrder = (maxRow?.max ?? -1) + 1;
+    const [created] = await db.insert(platformCities).values({ name, isActive: true, displayOrder: nextOrder }).returning();
+    return created;
+  },
+
+  async updateCity(id: number, patch: { isActive?: boolean; displayOrder?: number; name?: string }): Promise<PlatformCity | undefined> {
+    const [updated] = await db.update(platformCities).set(patch).where(eq(platformCities.id, id)).returning();
+    return updated;
+  },
+
+  async deleteCity(id: number): Promise<{ ok: boolean; error?: string }> {
+    const [city] = await db.select().from(platformCities).where(eq(platformCities.id, id));
+    if (!city) return { ok: false, error: "City not found" };
+    const [clubInCity] = await db.select({ id: clubs.id }).from(clubs).where(eq(clubs.city, city.name));
+    if (clubInCity) return { ok: false, error: `Cannot delete: clubs exist in ${city.name}` };
+    await db.delete(platformCities).where(eq(platformCities.id, id));
+    return { ok: true };
+  },
+
+  async seedCitiesIfEmpty(): Promise<void> {
+    const [count] = await db.select({ c: sql<number>`count(*)::int` }).from(platformCities);
+    if ((count?.c ?? 0) > 0) return;
+    const seedNames = [...CITIES];
+    for (let i = 0; i < seedNames.length; i++) {
+      await db.insert(platformCities).values({ name: seedNames[i], isActive: true, displayOrder: i }).onConflictDoNothing();
+    }
   },
 };

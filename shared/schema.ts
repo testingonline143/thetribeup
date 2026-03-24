@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, boolean, timestamp, uniqueIndex, index } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, timestamp, uniqueIndex, index, serial } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -447,6 +447,17 @@ export const CATEGORY_EMOJI: Record<string, string> = {
   Cooking: "🍳",
   Yoga: "🧘",
 };
+
+export const platformCities = pgTable("platform_cities", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  isActive: boolean("is_active").notNull().default(true),
+  displayOrder: integer("display_order").notNull().default(0),
+});
+
+export const insertPlatformCitySchema = createInsertSchema(platformCities).omit({ id: true });
+export type InsertPlatformCity = z.infer<typeof insertPlatformCitySchema>;
+export type PlatformCity = typeof platformCities.$inferSelect;
 
 export const CITIES = [
   "Tirupati",

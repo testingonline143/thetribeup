@@ -461,4 +461,69 @@ export function registerAdminRoutes(
     }
   });
 
+  app.get("/api/cities", async (_req, res) => {
+    try {
+      const cities = await storage.getCities();
+      res.json(cities);
+    } catch (err) {
+      console.error("Error fetching cities:", err);
+      res.status(500).json({ message: "Failed to fetch cities" });
+    }
+  });
+
+  app.get("/api/admin/cities", isAuthenticated, isAdmin, async (_req, res) => {
+    try {
+      const cities = await storage.getAllCitiesAdmin();
+      res.json(cities);
+    } catch (err) {
+      console.error("Error fetching admin cities:", err);
+      res.status(500).json({ message: "Failed to fetch cities" });
+    }
+  });
+
+  app.post("/api/admin/cities", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const { name } = req.body;
+      if (!name || typeof name !== "string" || !name.trim()) {
+        return res.status(400).json({ message: "City name is required" });
+      }
+      const city = await storage.addCity(name.trim());
+      res.json(city);
+    } catch (err: any) {
+      console.error("Error adding city:", err);
+      res.status(400).json({ message: err.message || "Failed to add city" });
+    }
+  });
+
+  app.patch("/api/admin/cities/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid city id" });
+      const { isActive, displayOrder, name } = req.body;
+      const patch: { isActive?: boolean; displayOrder?: number; name?: string } = {};
+      if (typeof isActive === "boolean") patch.isActive = isActive;
+      if (typeof displayOrder === "number") patch.displayOrder = displayOrder;
+      if (typeof name === "string" && name.trim()) patch.name = name.trim();
+      const updated = await storage.updateCity(id, patch);
+      if (!updated) return res.status(404).json({ message: "City not found" });
+      res.json(updated);
+    } catch (err) {
+      console.error("Error updating city:", err);
+      res.status(500).json({ message: "Failed to update city" });
+    }
+  });
+
+  app.delete("/api/admin/cities/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid city id" });
+      const result = await storage.deleteCity(id);
+      if (!result.ok) return res.status(400).json({ message: result.error });
+      res.json({ ok: true });
+    } catch (err) {
+      console.error("Error deleting city:", err);
+      res.status(500).json({ message: "Failed to delete city" });
+    }
+  });
+
 }

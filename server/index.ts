@@ -100,6 +100,10 @@ app.use((req, res, next) => {
     .then(results => console.log(`[startup] Reconciled memberCount for ${results.length} clubs`))
     .catch(err => console.error("[startup] memberCount reconciliation failed:", err));
 
+  storage.seedCitiesIfEmpty()
+    .then(() => console.log("[startup] Cities seeded (or already present)"))
+    .catch(err => console.error("[startup] City seeding failed:", err));
+
   await registerRoutes(httpServer, app);
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
