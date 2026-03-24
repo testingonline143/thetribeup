@@ -140,7 +140,7 @@ function ProposeClubModal({ onClose }: { onClose: () => void }) {
               <div>
                 <label className="block text-xs font-bold mb-1.5 uppercase tracking-wider" style={{ color: "var(--muted-warm)" }}>City</label>
                 <select value={form.city} onChange={e => set("city", e.target.value)} className="w-full px-4 py-3 rounded-xl text-sm focus:outline-none" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: "#FAFAFA" }} data-testid="select-proposal-city">
-                  {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
+                  {cityNames.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
             </>
@@ -583,7 +583,7 @@ export default function Explore() {
             data-testid="select-explore-city"
           >
             <option value="All Cities">All Cities</option>
-            {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            {cityNames.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
 
           <div className="flex rounded-full overflow-hidden" style={{ background: "var(--warm-white)" }} data-testid="toggle-vibe">
