@@ -309,7 +309,7 @@ function ClubBlock({
 
   return (
     <div data-testid={`card-club-${club.id}`}>
-      <Link href={`/club/${club.id}`} className="flex items-center gap-3 py-3 px-4">
+      <Link href={`/club/${club.id}`} className="flex items-center gap-3 pt-3 pb-4 px-4">
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 text-xl select-none"
           style={{ background: "var(--terra-pale)" }}
@@ -348,7 +348,7 @@ function ClubBlock({
       </Link>
 
       {hasEvents && (
-        <div className="relative px-4">
+        <div className="relative">
           <div
             ref={scrollRef}
             onScroll={handleScroll}
