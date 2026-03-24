@@ -470,15 +470,15 @@ export default function Organizer() {
       <div className="max-w-2xl mx-auto px-4 py-5">
 
         {/* ── Compact identity bar ── */}
-        <div className="flex items-center justify-between gap-2 mb-4" data-testid="section-identity-bar">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="mb-4" data-testid="section-identity-bar">
+          <div className="flex items-center gap-2.5">
             <div
               className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
               style={{ background: club.bgColor || "var(--warm-white)", border: "1.5px solid var(--warm-border)", borderRadius: 12 }}
             >
               {club.emoji}
             </div>
-            <div className="min-w-0">
+            <div className="flex-1 min-w-0 overflow-hidden">
               <h1
                 className="font-display text-base font-bold leading-tight truncate"
                 style={{ color: "var(--terra)" }}
@@ -500,7 +500,7 @@ export default function Organizer() {
           </div>
 
           {clubs.length > 1 && (
-            <div className="flex gap-1.5 overflow-x-auto shrink-0" style={{ scrollbarWidth: "none" }}>
+            <div className="flex gap-1.5 overflow-x-auto mt-3 -mx-4 px-4" style={{ scrollbarWidth: "none" }}>
               {clubs.map((c) => {
                 const isActive = c.id === club.id;
                 const pending = pendingMap[c.id] ?? 0;
