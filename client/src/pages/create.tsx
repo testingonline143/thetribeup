@@ -87,37 +87,8 @@ export default function Create() {
     <div className="min-h-screen bg-background pb-24 px-4 pt-6">
       <div className="max-w-lg mx-auto">
         <h1 className="font-display italic text-3xl font-bold text-foreground mb-6" data-testid="text-create-title">
-          {isOrganiser ? "Create" : "Propose a Club"}
+          {!isOrganiser ? "Propose a Club" : activeTab === "event" ? "Create Event" : "Create Club"}
         </h1>
-
-        {isOrganiser && (
-          <div className="flex gap-2 mb-6 flex-wrap">
-            <button
-              onClick={() => setActiveTab("club")}
-              className={`rounded-full px-6 py-2 font-semibold transition-colors ${
-                activeTab === "club"
-                  ? "text-white"
-                  : "glass-card text-muted-foreground"
-              }`}
-              style={activeTab === "club" ? { background: 'var(--terra)' } : undefined}
-              data-testid="tab-new-club"
-            >
-              New Club
-            </button>
-            <button
-              onClick={() => setActiveTab("event")}
-              className={`rounded-full px-6 py-2 font-semibold transition-colors ${
-                activeTab === "event"
-                  ? "text-white"
-                  : "glass-card text-muted-foreground"
-              }`}
-              style={activeTab === "event" ? { background: 'var(--terra)' } : undefined}
-              data-testid="tab-new-event"
-            >
-              New Event
-            </button>
-          </div>
-        )}
 
         {activeTab === "club" ? (
           isAuthenticated ? (
