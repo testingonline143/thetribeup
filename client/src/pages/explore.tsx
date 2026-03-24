@@ -218,7 +218,22 @@ function EventSlide({ event, club }: { event: UpcomingEvent; club: ClubWithEvent
     <Link href={`/event/${event.id}`} className="block" data-testid={`card-event-${event.id}`}>
       <div className="relative w-full overflow-hidden" style={{ height: 220, borderRadius: "12px 12px 0 0" }}>
         {event.coverImageUrl ? (
-          <img src={event.coverImageUrl} alt={event.title} className="w-full h-full object-cover" />
+          <>
+            <img src={event.coverImageUrl} alt={event.title} className="w-full h-full object-cover" />
+            <div
+              className="absolute inset-0"
+              style={{ background: "linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.4) 45%, transparent 72%)" }}
+            />
+            <div className="absolute bottom-0 left-0 right-0 px-4 pb-4 pt-8">
+              <p
+                className="text-white font-bold leading-snug line-clamp-2"
+                style={{ fontSize: 18, textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}
+                data-testid={`text-event-overlay-${event.id}`}
+              >
+                {event.title}
+              </p>
+            </div>
+          </>
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-3" style={{ background: bg }}>
             <span className="text-5xl">{club.emoji}</span>
