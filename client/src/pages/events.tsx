@@ -89,7 +89,7 @@ export default function Events() {
             className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition-all"
             style={
               activeFilter === filter
-                ? { background: "var(--terra)", color: "white", border: "1.5px solid var(--terra)" }
+                ? { background: "var(--terra)", color: "#000", border: "1.5px solid var(--terra)" }
                 : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }
             }
           >
@@ -116,7 +116,7 @@ export default function Events() {
           {isOrganiser && (
             <Link
               href="/create?tab=event"
-              className="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold text-white"
+              className="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold text-black"
               style={{ background: "var(--terra)" }}
               data-testid="link-create-event"
             >
@@ -180,11 +180,11 @@ export default function Events() {
                 </div>
 
                 <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full" style={{ background: "var(--terra-pale)", color: "var(--terra)", border: "1px solid rgba(139,92,246,0.2)" }} data-testid={`badge-free-${event.id}`}>
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-full" style={{ background: "var(--terra-pale)", color: "var(--terra)", border: "1px solid rgba(255,255,255,0.1)" }} data-testid={`badge-free-${event.id}`}>
                     FREE
                   </span>
                   {event.recurrenceRule && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(139,92,246,0.1)", color: "var(--terra)" }} data-testid={`badge-recurring-${event.id}`}>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(255,255,255,0.06)", color: "var(--terra)" }} data-testid={`badge-recurring-${event.id}`}>
                       <Repeat className="w-2.5 h-2.5" />
                       {event.recurrenceRule === "weekly" ? "Weekly" : event.recurrenceRule === "biweekly" ? "Bi-weekly" : "Monthly"}
                     </span>

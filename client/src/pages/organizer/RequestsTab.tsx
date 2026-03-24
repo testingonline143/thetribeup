@@ -100,7 +100,7 @@ export default function RequestsTab({ clubId, club }: { clubId: string; club: Cl
             onClick={() => setViewFilter(opt.key)}
             className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 ${
               viewFilter === opt.key
-                ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(139,92,246,0.3)]"
+                ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(255,255,255,0.15)]"
                 : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"
             }`}
             style={{ borderRadius: 14 }}
@@ -108,7 +108,7 @@ export default function RequestsTab({ clubId, club }: { clubId: string; club: Cl
           >
             {opt.label}
             <span className={`inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-bold ${
-              viewFilter === opt.key ? "bg-[var(--terra)] text-white" : "bg-muted text-muted-foreground"
+              viewFilter === opt.key ? "bg-[var(--terra)] text-black" : "bg-muted text-muted-foreground"
             }`}>
               {opt.count}
             </span>
@@ -117,7 +117,7 @@ export default function RequestsTab({ clubId, club }: { clubId: string; club: Cl
         {viewFilter === "approved" && approved.length > 0 && (
           <button
             onClick={handleDownloadMembers}
-            className="px-3 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 bg-[var(--terra)] text-white ml-auto"
+            className="px-3 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 bg-[var(--terra)] text-black ml-auto"
             style={{ borderRadius: 14 }}
             data-testid="button-download-members"
           >
@@ -140,7 +140,7 @@ export default function RequestsTab({ clubId, club }: { clubId: string; club: Cl
               </div>
               <button
                 onClick={() => navigator.clipboard.writeText(`${window.location.origin}/club/${clubId}`)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-black"
                 style={{ background: "var(--terra)" }}
                 data-testid="button-share-club-requests"
               >
@@ -202,7 +202,7 @@ export default function RequestsTab({ clubId, club }: { clubId: string; club: Cl
                         {expandedAnswers.has(req.id) ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                       </button>
                       {expandedAnswers.has(req.id) && (
-                        <div className="mt-2 space-y-2 p-2.5 rounded-lg" style={{ background: "var(--terra-pale)", border: "1px solid rgba(139,92,246,0.2)" }}>
+                        <div className="mt-2 space-y-2 p-2.5 rounded-lg" style={{ background: "var(--terra-pale)", border: "1px solid rgba(255,255,255,0.1)" }}>
                           {club.joinQuestion1 && (
                             <div>
                               <div className="text-[10px] font-bold text-[var(--terra)] uppercase tracking-wider">{club.joinQuestion1}</div>

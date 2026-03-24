@@ -93,7 +93,7 @@ export default function MembersTab({ clubId }: { clubId: string }) {
         {members.length > 0 && (
           <button
             onClick={handleDownloadCsv}
-            className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-[var(--terra)] text-white shrink-0"
+            className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-[var(--terra)] text-black shrink-0"
             data-testid="button-download-members-csv"
           >
             <Download className="w-3.5 h-3.5" />
@@ -121,7 +121,7 @@ export default function MembersTab({ clubId }: { clubId: string }) {
               </div>
               <button
                 onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/club/${clubId}`); }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-black"
                 style={{ background: "var(--terra)" }}
                 data-testid="button-share-club-empty"
               >
@@ -151,7 +151,7 @@ export default function MembersTab({ clubId }: { clubId: string }) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-sm text-foreground" data-testid={`text-member-name-${member.id}`}>{member.name}</span>
                     {member.isFoundingMember && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md" style={{ background: "rgba(139,92,246,0.12)", color: "var(--terra)" }} data-testid={`badge-founding-${member.id}`}>
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md" style={{ background: "rgba(255,255,255,0.07)", color: "var(--terra)" }} data-testid={`badge-founding-${member.id}`}>
                         <Medal className="w-2.5 h-2.5" />
                         Founding
                       </span>

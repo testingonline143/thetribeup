@@ -415,7 +415,7 @@ export default function EarningsTab({ club }: { club: Club }) {
           {/* Platform coming-soon notice */}
           <div
             className="flex items-start gap-2.5 p-3 rounded-xl mb-4"
-            style={{ background: "rgba(139,92,246,0.06)", border: "1.5px solid rgba(139,92,246,0.15)" }}
+            style={{ background: "rgba(255,255,255,0.04)", border: "1.5px solid rgba(255,255,255,0.08)" }}
           >
             <Sparkles className="w-3.5 h-3.5 text-[var(--terra)] shrink-0 mt-0.5" />
             <div>
@@ -469,7 +469,7 @@ export default function EarningsTab({ club }: { club: Club }) {
                   onClick={() => setPayoutMethod("bank")}
                   className="flex-1 py-2.5 text-xs font-bold transition-all flex items-center justify-center gap-1.5"
                   style={payoutMethod === "bank"
-                    ? { background: "var(--terra)", color: "white" }
+                    ? { background: "var(--terra)", color: "#000" }
                     : { background: "var(--cream)", color: "var(--muted-warm)" }}
                   data-testid="button-payout-bank"
                 >
@@ -480,7 +480,7 @@ export default function EarningsTab({ club }: { club: Club }) {
                   onClick={() => setPayoutMethod("upi")}
                   className="flex-1 py-2.5 text-xs font-bold transition-all flex items-center justify-center gap-1.5"
                   style={payoutMethod === "upi"
-                    ? { background: "var(--terra)", color: "white" }
+                    ? { background: "var(--terra)", color: "#000" }
                     : { background: "var(--cream)", color: "var(--muted-warm)" }}
                   data-testid="button-payout-upi"
                 >
@@ -537,7 +537,7 @@ export default function EarningsTab({ club }: { club: Club }) {
                   onClick={() => savePayoutMutation.mutate()}
                   disabled={savePayoutMutation.isPending}
                   className="flex-1 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-all"
-                  style={{ background: "var(--terra)", color: "white" }}
+                  style={{ background: "var(--terra)", color: "#000" }}
                   data-testid="button-save-payout"
                 >
                   {savePayoutMutation.isPending
@@ -555,7 +555,7 @@ export default function EarningsTab({ club }: { club: Club }) {
                   setPayoutSkipped(false);
                 }}
                 className="w-full py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all"
-                style={{ background: "var(--terra)", color: "white" }}
+                style={{ background: "var(--terra)", color: "#000" }}
                 data-testid="button-edit-payout"
               >
                 {payoutSetup?.payoutConfigured ? (
@@ -637,7 +637,7 @@ export default function EarningsTab({ club }: { club: Club }) {
                   onClick={() => setStatusFilter(s)}
                   className="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all"
                   style={statusFilter === s
-                    ? { background: "var(--terra)", color: "white" }
+                    ? { background: "var(--terra)", color: "#000" }
                     : { background: "var(--cream)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }}
                   data-testid={`filter-${s}`}
                 >

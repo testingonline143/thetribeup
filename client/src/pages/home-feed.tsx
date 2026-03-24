@@ -377,7 +377,7 @@ export default function HomeFeed() {
             />
           ) : (
             <div
-              className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0"
+              className="w-10 h-10 rounded-full flex items-center justify-center text-black font-bold text-sm shrink-0"
               style={{ background: "var(--terra)" }}
             >
               {initials}
@@ -398,7 +398,7 @@ export default function HomeFeed() {
           <Bell className="w-5 h-5" style={{ color: "#FAFAFA" }} />
           {unreadCount > 0 && (
             <span
-              className="absolute -top-1 -right-1 min-w-[16px] h-4 flex items-center justify-center rounded-full text-white font-bold px-1"
+              className="absolute -top-1 -right-1 min-w-[16px] h-4 flex items-center justify-center rounded-full text-black font-bold px-1"
               style={{ fontSize: "11px", background: "var(--terra)" }}
               data-testid="badge-notification-count"
             >
@@ -521,7 +521,7 @@ export default function HomeFeed() {
           <div data-testid="empty-state-no-clubs">
             <div
               className="rounded-[24px] overflow-hidden mb-4"
-              style={{ background: "var(--warm-white)", border: "1.5px solid rgba(139,92,246,0.2)" }}
+              style={{ background: "var(--warm-white)", border: "1.5px solid rgba(255,255,255,0.1)" }}
             >
               <div
                 className="px-6 pt-8 pb-5 flex flex-col items-center text-center gap-1"
@@ -529,7 +529,7 @@ export default function HomeFeed() {
               >
                 <div
                   className="w-16 h-16 rounded-full flex items-center justify-center text-3xl mb-2"
-                  style={{ background: "rgba(139,92,246,0.12)", border: "2px solid rgba(139,92,246,0.2)" }}
+                  style={{ background: "rgba(255,255,255,0.07)", border: "2px solid rgba(255,255,255,0.1)" }}
                 >
                   🌱
                 </div>
@@ -543,8 +543,8 @@ export default function HomeFeed() {
               <div className="px-5 py-4 flex flex-col gap-2.5">
                 <Link
                   href="/explore"
-                  className="rounded-full px-5 py-3 text-[14px] font-bold text-white text-center transition-all active:scale-[0.98]"
-                  style={{ background: "var(--terra)", boxShadow: "0 4px 14px rgba(139,92,246,0.35)" }}
+                  className="rounded-full px-5 py-3 text-[14px] font-bold text-black text-center transition-all active:scale-[0.98]"
+                  style={{ background: "var(--terra)", boxShadow: "0 4px 14px rgba(0,0,0,0.4)" }}
                   data-testid="button-explore-clubs"
                 >
                   Explore Clubs →
@@ -619,7 +619,7 @@ export default function HomeFeed() {
                 />
               ) : (
                 <div
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-black font-bold text-sm shrink-0"
                   style={{ background: "var(--terra)" }}
                 >
                   {initials}
@@ -674,7 +674,7 @@ export default function HomeFeed() {
                   <button
                     onClick={handlePostSubmit}
                     disabled={!postContent.trim() || createPostMutation.isPending}
-                    className="rounded-full px-4 py-1.5 text-[12px] font-bold text-white disabled:opacity-40 transition-all active:scale-[0.97]"
+                    className="rounded-full px-4 py-1.5 text-[12px] font-bold text-black disabled:opacity-40 transition-all active:scale-[0.97]"
                     style={{ background: "var(--terra)" }}
                     data-testid="button-submit-post"
                   >
@@ -736,7 +736,7 @@ export default function HomeFeed() {
         {showKudoPrompt && kudoPromptEvent && (
           <div
             className="rounded-[20px] p-5"
-            style={{ background: "linear-gradient(135deg, var(--terra-pale), rgba(139,92,246,0.05))", border: "1.5px solid rgba(139,92,246,0.25)" }}
+            style={{ background: "linear-gradient(135deg, var(--terra-pale), rgba(255,255,255,0.03))", border: "1.5px solid rgba(255,255,255,0.12)" }}
             data-testid="card-kudo-prompt"
           >
             <div className="flex items-center gap-2 mb-1">
@@ -753,7 +753,7 @@ export default function HomeFeed() {
             </p>
             <button
               onClick={() => setKudoSheetOpen(true)}
-              className="rounded-full px-5 py-2 text-[13px] font-bold text-white transition-all active:scale-[0.97]"
+              className="rounded-full px-5 py-2 text-[13px] font-bold text-black transition-all active:scale-[0.97]"
               style={{ background: "var(--terra)" }}
               data-testid="button-give-kudo"
             >
@@ -795,7 +795,7 @@ export default function HomeFeed() {
                             className="flex items-center gap-2 px-3 py-2 rounded-full text-sm font-semibold transition-all"
                             style={{
                               background: selectedKudoReceiver === a.userId ? "var(--terra)" : "var(--warm-white)",
-                              color: selectedKudoReceiver === a.userId ? "white" : "#FAFAFA",
+                              color: selectedKudoReceiver === a.userId ? "#000" : "#FAFAFA",
                               border: selectedKudoReceiver === a.userId ? "1.5px solid var(--terra)" : "1.5px solid var(--warm-border)",
                             }}
                             data-testid={`button-kudo-receiver-${a.userId}`}
@@ -819,7 +819,7 @@ export default function HomeFeed() {
                             className="px-3 py-2.5 rounded-2xl text-sm font-semibold text-left transition-all"
                             style={{
                               background: selectedKudoType === type ? "var(--terra)" : "var(--warm-white)",
-                              color: selectedKudoType === type ? "white" : "#FAFAFA",
+                              color: selectedKudoType === type ? "#000" : "#FAFAFA",
                               border: selectedKudoType === type ? "1.5px solid var(--terra)" : "1.5px solid var(--warm-border)",
                             }}
                             data-testid={`button-kudo-type-${type.replace(/\s+/g, "-").toLowerCase()}`}
@@ -841,7 +841,7 @@ export default function HomeFeed() {
                       }
                     }}
                     disabled={!selectedKudoReceiver || !selectedKudoType || sendKudoMutation.isPending}
-                    className="w-full py-3.5 rounded-2xl font-bold text-white text-sm disabled:opacity-40 transition-all active:scale-[0.98]"
+                    className="w-full py-3.5 rounded-2xl font-bold text-black text-sm disabled:opacity-40 transition-all active:scale-[0.98]"
                     style={{ background: "var(--terra)" }}
                     data-testid="button-send-kudo"
                   >
@@ -870,7 +870,7 @@ export default function HomeFeed() {
           ) : filteredMoments.length === 0 ? (
             <div
               className="rounded-[20px] p-6 flex flex-col items-center text-center gap-3"
-              style={{ background: "var(--warm-white)", border: "1.5px dashed rgba(139,92,246,0.35)" }}
+              style={{ background: "var(--warm-white)", border: "1.5px dashed rgba(0,0,0,0.4)" }}
               data-testid="empty-state-feed"
             >
               <span className="text-4xl">📸</span>

@@ -139,7 +139,7 @@ function SetupChecklist({ club, events, setActiveTab }: {
                 className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-all duration-300"
                 style={{
                   background: step.done ? "var(--terra)" : "rgba(255,255,255,0.12)",
-                  boxShadow: step.done ? "0 0 0 3px rgba(139,92,246,0.25)" : "none",
+                  boxShadow: step.done ? "0 0 0 3px rgba(255,255,255,0.12)" : "none",
                 }}
               >
                 {step.done
@@ -166,7 +166,7 @@ function SetupChecklist({ club, events, setActiveTab }: {
                       <button
                         onClick={copyLink}
                         className="text-[11px] font-semibold px-2 py-0.5 rounded-md"
-                        style={{ background: "rgba(139,92,246,0.25)", color: "var(--terra-light)" }}
+                        style={{ background: "rgba(255,255,255,0.12)", color: "var(--terra-light)" }}
                         data-testid="checklist-copy-club-link"
                       >
                         Copy
@@ -298,7 +298,7 @@ function ClubOverview({ club, user, setActiveTab, setContentInitialSection }: { 
             data-testid={`quick-action-${label.toLowerCase()}`}
           >
             {badge != null && badge > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full text-[9px] font-bold text-white flex items-center justify-center" style={{ background: "var(--terra)" }}>
+              <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full text-[9px] font-bold text-black flex items-center justify-center" style={{ background: "var(--terra)" }}>
                 {badge}
               </span>
             )}
@@ -315,7 +315,7 @@ function ClubOverview({ club, user, setActiveTab, setContentInitialSection }: { 
         <button
           onClick={() => setActiveTab("events")}
           className="w-full text-left rounded-[18px] p-4 flex items-center gap-3"
-          style={{ background: "linear-gradient(135deg, var(--terra), #6d28d9)", color: "white" }}
+          style={{ background: "var(--terra)", color: "#000" }}
           data-testid="card-next-event"
         >
           <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(255,255,255,0.15)" }}>
@@ -356,9 +356,9 @@ function PublicPageCard({ club }: { club: Club }) {
   };
 
   return (
-    <div className="rounded-md p-4 space-y-3" style={{ borderRadius: 18, background: "linear-gradient(135deg, var(--terra-pale), rgba(139,92,246,0.05))", border: "1.5px solid rgba(139,92,246,0.2)" }} data-testid="card-public-page">
+    <div className="rounded-md p-4 space-y-3" style={{ borderRadius: 18, background: "linear-gradient(135deg, var(--terra-pale), rgba(255,255,255,0.03))", border: "1.5px solid rgba(255,255,255,0.1)" }} data-testid="card-public-page">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: "var(--terra)", color: "white" }}>
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: "var(--terra)", color: "#000" }}>
           <Globe className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">
@@ -384,7 +384,7 @@ function PublicPageCard({ club }: { club: Club }) {
             <Globe className="w-3.5 h-3.5" /> View Page
           </a>
         )}
-        <Link href={`/organizer/page-builder?club=${club.id}`} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-white" style={{ background: "var(--terra)", textDecoration: "none" }} data-testid="link-edit-page">
+        <Link href={`/organizer/page-builder?club=${club.id}`} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-black" style={{ background: "var(--terra)", textDecoration: "none" }} data-testid="link-edit-page">
           <Pencil className="w-3.5 h-3.5" /> Edit Page
         </Link>
       </div>

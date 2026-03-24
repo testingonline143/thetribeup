@@ -87,7 +87,7 @@ export default function MemberProfile() {
           </p>
           <button
             onClick={() => navigate(-1 as any)}
-            className="rounded-xl px-6 py-2.5 text-sm font-semibold text-white"
+            className="rounded-xl px-6 py-2.5 text-sm font-semibold text-black"
             style={{ background: "var(--terra)" }}
             data-testid="button-back-not-found"
           >

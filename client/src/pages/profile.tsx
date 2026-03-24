@@ -52,7 +52,7 @@ export default function Profile() {
           <p className="text-sm text-muted-foreground" data-testid="text-sign-in-message">Sign in to view your profile, joined clubs, and upcoming events.</p>
           <button
             onClick={() => { window.location.href = "/login"; }}
-            className="rounded-xl px-8 py-3 text-sm font-semibold inline-flex items-center gap-2 text-white"
+            className="rounded-xl px-8 py-3 text-sm font-semibold inline-flex items-center gap-2 text-black"
             style={{ background: "var(--terra)" }}
             data-testid="button-sign-in-profile"
           >
@@ -155,7 +155,7 @@ function CoverBanner() {
     <div
       className="w-full h-36 flex items-center justify-center text-xs font-medium select-none relative overflow-hidden"
       style={{
-        background: "linear-gradient(135deg, #18181B 0%, #27272A 50%, rgba(139,92,246,0.18) 100%)",
+        background: "linear-gradient(135deg, #0A0A0A 0%, #141414 60%, #1A1A1A 100%)",
         borderBottom: "1px solid rgba(255,255,255,0.06)",
       }}
       data-testid="div-cover-banner"
@@ -309,7 +309,7 @@ function ProfileHero({ user, totalAttended, isAnyFoundingMember }: { user: User;
           {error && <p className="text-xs text-destructive">{error}</p>}
           <div className="flex gap-2">
             <button onClick={handleSave} disabled={updateMutation.isPending}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold disabled:opacity-50 text-white"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold disabled:opacity-50 text-black"
               style={{ background: "var(--terra)" }} data-testid="button-save-profile">
               <Check className="w-3.5 h-3.5" />{updateMutation.isPending ? "Saving…" : "Save"}
             </button>
@@ -341,7 +341,7 @@ function ProfileHero({ user, totalAttended, isAnyFoundingMember }: { user: User;
           )}
           {totalAttended > 0 && (
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full"
-              style={{ background: "var(--terra-pale)", color: "var(--terra)", border: "1px solid rgba(139,92,246,0.25)" }}
+              style={{ background: "var(--terra-pale)", color: "var(--terra)", border: "1px solid rgba(255,255,255,0.12)" }}
               data-testid="badge-attended-total">
               <CheckCircle2 className="w-3 h-3" />{totalAttended} attended
             </span>
@@ -561,7 +561,7 @@ function QuickActions({ user }: { user: User }) {
           <p className="text-xs text-muted-foreground mt-0.5">{sub}</p>
         </div>
         {badge != null && badge > 0 && (
-          <span className="flex items-center justify-center rounded-full text-white font-bold shrink-0 text-[11px] px-1.5 h-5 min-w-5" style={{ background: "var(--terra)" }} data-testid="badge-admin-pending">
+          <span className="flex items-center justify-center rounded-full text-black font-bold shrink-0 text-[11px] px-1.5 h-5 min-w-5" style={{ background: "var(--terra)" }} data-testid="badge-admin-pending">
             {badge > 99 ? "99+" : badge}
           </span>
         )}
@@ -742,7 +742,7 @@ function JoinedClubs({ userId, joinRequests }: { userId: string; joinRequests: a
           <div className="text-5xl mb-3">🏕️</div>
           <h3 className="text-lg font-semibold mb-1 text-foreground">No clubs yet</h3>
           <p className="text-sm mb-4" style={{ color: "var(--muted-warm)" }}>Find a hobby community and join your first club.</p>
-          <Link href="/explore" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white" style={{ background: "var(--terra)" }} data-testid="link-explore-clubs">
+          <Link href="/explore" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-black" style={{ background: "var(--terra)" }} data-testid="link-explore-clubs">
             Explore Clubs
           </Link>
         </div>

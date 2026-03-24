@@ -25,11 +25,11 @@ export function OrganizerSection() {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
           className="rounded-2xl px-6 py-16 sm:px-12 sm:py-20 text-center relative overflow-hidden"
-          style={{ background: "linear-gradient(135deg, #1e1b4b 0%, #2e1065 100%)", borderRadius: "24px", border: "1px solid rgba(139,92,246,0.2)" }}
+          style={{ background: "linear-gradient(135deg, #1e1b4b 0%, #2e1065 100%)", borderRadius: "24px", border: "1px solid rgba(255,255,255,0.1)" }}
         >
           <div
             className="absolute inset-0 pointer-events-none"
-            style={{ background: "radial-gradient(ellipse 70% 60% at 50% 100%, rgba(139,92,246,0.2) 0%, transparent 70%)" }}
+            style={{ background: "radial-gradient(ellipse 70% 60% at 50% 100%, rgba(255,255,255,0.1) 0%, transparent 70%)" }}
             aria-hidden="true"
           />
           <div className="relative z-10">
@@ -46,7 +46,7 @@ export function OrganizerSection() {
               style={{
                 background: "var(--terra)",
                 color: "white",
-                boxShadow: "0 4px 32px rgba(139,92,246,0.5)",
+                boxShadow: "0 4px 32px rgba(255,255,255,0.25)",
               }}
               data-testid="button-create-club-cta"
             >

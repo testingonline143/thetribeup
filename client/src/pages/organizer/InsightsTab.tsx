@@ -208,14 +208,14 @@ export default function InsightsTab({ clubId, setActiveTab }: { clubId: string; 
                 <div key={i} className="flex items-center justify-between gap-2" data-testid={`top-member-${i}`}>
                   <div className="flex items-center gap-2">
                     <div
-                      className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0"
-                      style={{ background: i === 0 ? "var(--terra)" : i === 1 ? "rgba(139,92,246,0.5)" : "var(--warm-border)", color: i < 2 ? "white" : "var(--ink)" }}
+                      className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-black shrink-0"
+                      style={{ background: i === 0 ? "var(--terra)" : i === 1 ? "#2A2A2A" : "var(--warm-border)", color: i === 0 ? "#000" : "#FFFFFF" }}
                     >
                       {i + 1}
                     </div>
                     <span className="text-sm font-medium text-foreground">{member.name}</span>
                   </div>
-                  <div className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold font-mono" style={{ background: "var(--terra)", color: "white" }} data-testid={`badge-member-rsvps-${i}`}>
+                  <div className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold font-mono" style={{ background: "var(--terra)", color: "#000" }} data-testid={`badge-member-rsvps-${i}`}>
                     {member.rsvpCount} events
                   </div>
                 </div>

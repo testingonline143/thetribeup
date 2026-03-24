@@ -176,14 +176,14 @@ function PayoutSettingsCard({ club }: { club: Club }) {
           <div className="flex rounded-lg overflow-hidden border-[1.5px] border-[var(--warm-border)]">
             <button
               onClick={() => setMethod("bank")}
-              className={`flex-1 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${method === "bank" ? "bg-[var(--terra)] text-white" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
+              className={`flex-1 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${method === "bank" ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
               data-testid="button-payout-method-bank"
             >
               <Banknote className="w-3.5 h-3.5" /> Bank Account
             </button>
             <button
               onClick={() => setMethod("upi")}
-              className={`flex-1 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${method === "upi" ? "bg-[var(--terra)] text-white" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
+              className={`flex-1 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${method === "upi" ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
               data-testid="button-payout-method-upi"
             >
               <Smartphone className="w-3.5 h-3.5" /> UPI
@@ -244,7 +244,7 @@ function PayoutSettingsCard({ club }: { club: Club }) {
           <button
             onClick={() => saveMutation.mutate()}
             disabled={saveMutation.isPending || (method === "bank" && accountNumber !== confirmAccountNumber)}
-            className="w-full py-2.5 rounded-xl text-xs font-bold text-white disabled:opacity-50"
+            className="w-full py-2.5 rounded-xl text-xs font-bold text-black disabled:opacity-50"
             style={{ background: "var(--terra)" }}
             data-testid="button-save-payout"
           >
@@ -293,7 +293,7 @@ export default function EditTab({ club }: { club: Club }) {
           </div>
         </div>
       </div>
-      <button onClick={()=>updateMutation.mutate({shortDesc,fullDesc,organizerName,whatsappNumber,schedule,location,joinQuestion1:joinQuestion1.trim()||null,joinQuestion2:joinQuestion2.trim()||null,coverImageUrl:coverImageUrl??null})} disabled={updateMutation.isPending} className="w-full bg-[var(--terra)] text-white rounded-md py-3 text-sm font-semibold disabled:opacity-50" data-testid="button-save-club">{updateMutation.isPending?"Saving...":saved?"Saved":"Save Changes"}</button>
+      <button onClick={()=>updateMutation.mutate({shortDesc,fullDesc,organizerName,whatsappNumber,schedule,location,joinQuestion1:joinQuestion1.trim()||null,joinQuestion2:joinQuestion2.trim()||null,coverImageUrl:coverImageUrl??null})} disabled={updateMutation.isPending} className="w-full bg-[var(--terra)] text-black rounded-md py-3 text-sm font-semibold disabled:opacity-50" data-testid="button-save-club">{updateMutation.isPending?"Saving...":saved?"Saved":"Save Changes"}</button>
       <PayoutSettingsCard club={club} />
       <CoOrganiserSection club={club}/>
     </div>

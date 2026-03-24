@@ -219,7 +219,7 @@ export default function ScanEvent() {
           <p className="text-sm text-muted-foreground">Sign in as the event organizer to scan tickets</p>
           <button
             onClick={() => { window.location.href = "/login"; }}
-            className="w-full bg-[var(--terra)] text-white rounded-2xl py-3 text-sm font-semibold"
+            className="w-full bg-[var(--terra)] text-black rounded-2xl py-3 text-sm font-semibold"
             data-testid="button-scanner-sign-in"
           >
             Sign In
@@ -251,7 +251,7 @@ export default function ScanEvent() {
 
         {/* Richer event context card */}
         {event && (
-          <div className="bg-[var(--warm-white)] border-[1.5px] border-[rgba(139,92,246,0.25)] rounded-2xl p-4 mb-4" style={{ borderRadius: 18 }} data-testid="card-event-context">
+          <div className="bg-[var(--warm-white)] border-[1.5px] border-[rgba(255,255,255,0.12)] rounded-2xl p-4 mb-4" style={{ borderRadius: 18 }} data-testid="card-event-context">
             <div className="text-sm font-bold text-foreground mb-2" data-testid="text-scanner-event-name">{event.title}</div>
             <div className="flex flex-wrap gap-x-4 gap-y-1">
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -273,11 +273,11 @@ export default function ScanEvent() {
 
         {/* Fill rate progress bar */}
         {attendance && (
-          <div className="bg-[var(--warm-white)] border-[1.5px] border-[rgba(139,92,246,0.25)] rounded-2xl p-4 mb-4" style={{ borderRadius: 18 }} data-testid="card-fill-rate">
+          <div className="bg-[var(--warm-white)] border-[1.5px] border-[rgba(255,255,255,0.12)] rounded-2xl p-4 mb-4" style={{ borderRadius: 18 }} data-testid="card-fill-rate">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Attendance</span>
               {attendance.checkedIn === attendance.totalRsvps && attendance.totalRsvps > 0 && (
-                <span className="text-[11px] font-bold text-[var(--terra)] bg-[rgba(139,92,246,0.1)] px-2 py-0.5 rounded-full uppercase tracking-wider" data-testid="badge-event-full">
+                <span className="text-[11px] font-bold text-[var(--terra)] bg-[rgba(255,255,255,0.06)] px-2 py-0.5 rounded-full uppercase tracking-wider" data-testid="badge-event-full">
                   All In
                 </span>
               )}
@@ -312,7 +312,7 @@ export default function ScanEvent() {
               <Camera className="w-16 h-16 text-muted-foreground" />
               <button
                 onClick={startScanner}
-                className="bg-[var(--terra)] text-white rounded-2xl px-8 py-4 text-sm font-semibold"
+                className="bg-[var(--terra)] text-black rounded-2xl px-8 py-4 text-sm font-semibold"
                 data-testid="button-start-scanner"
               >
                 Start Camera Scanner
@@ -339,7 +339,7 @@ export default function ScanEvent() {
           {scanResult && (
             <div className="absolute inset-0 flex items-center justify-center bg-[var(--ink)]/70 z-10">
               {scanResult.type === "success" && (
-                <div className="bg-[var(--warm-white)] border-[1.5px] border-[rgba(139,92,246,0.3)] rounded-2xl p-6 text-center mx-4" style={{ borderRadius: 18 }} data-testid="card-scan-success">
+                <div className="bg-[var(--warm-white)] border-[1.5px] border-[rgba(255,255,255,0.15)] rounded-2xl p-6 text-center mx-4" style={{ borderRadius: 18 }} data-testid="card-scan-success">
                   <CheckCircle2 className="w-14 h-14 text-[var(--terra)] mx-auto mb-3" />
                   <div className="font-display text-lg font-bold text-foreground mb-1">
                     {scanResult.name || "Attendee"} checked in
@@ -374,7 +374,7 @@ export default function ScanEvent() {
 
         {/* Manual check-in success flash */}
         {manualSuccessName && (
-          <div className="bg-[rgba(139,92,246,0.1)] border-[1.5px] border-[rgba(139,92,246,0.3)] rounded-2xl p-4 mb-4 flex items-center gap-3" style={{ borderRadius: 18 }} data-testid="card-manual-success">
+          <div className="bg-[rgba(255,255,255,0.06)] border-[1.5px] border-[rgba(255,255,255,0.15)] rounded-2xl p-4 mb-4 flex items-center gap-3" style={{ borderRadius: 18 }} data-testid="card-manual-success">
             <CheckCircle2 className="w-6 h-6 text-[var(--terra)] flex-shrink-0" />
             <span className="text-sm font-semibold text-foreground">{manualSuccessName} checked in manually</span>
           </div>
@@ -440,7 +440,7 @@ export default function ScanEvent() {
                         <button
                           onClick={() => manualCheckinMutation.mutate(a.rsvpId)}
                           disabled={manualCheckinMutation.isPending}
-                          className="text-xs font-semibold text-[var(--terra)] bg-[rgba(139,92,246,0.1)] hover:bg-[rgba(139,92,246,0.2)] px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+                          className="text-xs font-semibold text-[var(--terra)] bg-[rgba(255,255,255,0.06)] hover:bg-[rgba(255,255,255,0.1)] px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
                           data-testid={`button-manual-checkin-${a.rsvpId}`}
                         >
                           Check In
@@ -495,7 +495,7 @@ export default function ScanEvent() {
                   {arrived.map((a, i) => (
                     <div
                       key={a.rsvpId}
-                      className="flex items-center justify-between py-2 px-3 rounded-xl bg-[rgba(139,92,246,0.06)]"
+                      className="flex items-center justify-between py-2 px-3 rounded-xl bg-[rgba(255,255,255,0.04)]"
                       data-testid={`attendee-row-arrived-${i}`}
                     >
                       <span className="text-sm text-foreground font-medium">{a.name || "Unknown"}</span>

@@ -3,86 +3,104 @@
 @tailwind utilities;
 
 :root {
-  --button-outline: rgba(255,255,255, .10);
+  --button-outline: rgba(255,255,255, .12);
   --badge-outline: rgba(255,255,255, .06);
   --opaque-button-border-intensity: -8;
   --elevate-1: rgba(255,255,255, .04);
-  --elevate-2: rgba(255,255,255, .08);
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
-  --border: 240 4% 16% / 1;
-  --card: 240 6% 7%;
-  --card-foreground: 0 0% 98%;
-  --card-border: 240 4% 16% / 1;
-  --sidebar: 240 6% 7%;
-  --sidebar-foreground: 0 0% 98%;
-  --sidebar-border: 240 4% 16% / 1;
-  --sidebar-primary: 263 70% 67%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 240 4% 16%;
-  --sidebar-accent-foreground: 0 0% 98%;
-  --sidebar-ring: 263 70% 67%;
-  --popover: 240 6% 7%;
-  --popover-foreground: 0 0% 98%;
-  --popover-border: 240 4% 16% / 1;
-  --primary: 263 70% 67%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 240 4% 16%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 240 4% 16%;
-  --muted-foreground: 240 5% 65%;
-  --accent: 240 4% 20%;
-  --accent-foreground: 0 0% 98%;
+  --elevate-2: rgba(255,255,255, .07);
+
+  /* ── Core palette ─────────────────────────────── */
+  --background: 0 0% 0%;
+  --foreground: 0 0% 97%;
+  --border: 0 0% 14%;
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 97%;
+  --card-border: 0 0% 14%;
+  --sidebar: 0 0% 4%;
+  --sidebar-foreground: 0 0% 97%;
+  --sidebar-border: 0 0% 14%;
+  --sidebar-primary: 0 0% 100%;
+  --sidebar-primary-foreground: 0 0% 0%;
+  --sidebar-accent: 0 0% 11%;
+  --sidebar-accent-foreground: 0 0% 97%;
+  --sidebar-ring: 0 0% 100%;
+  --popover: 0 0% 7%;
+  --popover-foreground: 0 0% 97%;
+  --popover-border: 0 0% 14%;
+  --primary: 0 0% 100%;
+  --primary-foreground: 0 0% 0%;
+  --secondary: 0 0% 11%;
+  --secondary-foreground: 0 0% 97%;
+  --muted: 0 0% 11%;
+  --muted-foreground: 0 0% 42%;
+  --accent: 0 0% 14%;
+  --accent-foreground: 0 0% 97%;
   --destructive: 0 63% 51%;
   --destructive-foreground: 0 0% 98%;
-  --input: 240 4% 16% / 1;
-  --ring: 263 70% 67%;
-  --chart-1: 263 70% 67%;
+  --input: 0 0% 14%;
+  --ring: 0 0% 100%;
+  --chart-1: 0 0% 100%;
   --chart-2: 43 96% 56%;
   --chart-3: 160 84% 39%;
-  --chart-4: 263 50% 78%;
+  --chart-4: 0 0% 70%;
   --chart-5: 0 63% 51%;
-  --neon: 263 70% 67%;
-  --neon-glow: 0 4px 24px rgba(139,92,246,0.3);
-  --glass-bg: #18181B;
-  --glass-border: rgba(255,255,255,0.08);
-  --glass-bg-hover: rgba(255,255,255,0.04);
-  --font-sans: 'Outfit', sans-serif;
-  --font-display: 'Outfit', sans-serif;
-  --font-mono: 'Bebas Neue', sans-serif;
-  --radius: .5rem;
-  --shadow-2xs: 0 1px 2px rgba(0,0,0,0.3);
-  --shadow-xs: 0 1px 3px rgba(0,0,0,0.4);
-  --shadow-sm: 0 2px 6px rgba(0,0,0,0.4);
-  --shadow: 0 4px 12px rgba(0,0,0,0.4);
-  --shadow-md: 0 4px 16px rgba(0,0,0,0.5);
-  --shadow-lg: 0 8px 24px rgba(0,0,0,0.5);
-  --shadow-xl: 0 12px 32px rgba(0,0,0,0.6);
-  --shadow-2xl: 0 16px 48px rgba(0,0,0,0.7);
-  --tracking-normal: 0em;
-  --spacing: 0.25rem;
 
-  --terra: #8B5CF6;
-  --terra2: #6D28D9;
-  --terra-light: #A78BFA;
-  --terra-pale: rgba(139,92,246,0.12);
-  --ink: #09090B;
-  --ink2: #18181B;
-  --ink3: #27272A;
-  --cream: #09090B;
-  --cream2: #18181B;
-  --cream3: #27272A;
-  --warm-white: #18181B;
+  /* ── Custom design tokens ─────────────────────── */
+  --terra: #FFFFFF;
+  --terra2: #D4D4D4;
+  --terra-light: #FFFFFF;
+  --terra-pale: rgba(255,255,255,0.09);
+  --neon: #FFFFFF;
+  --neon-glow: 0 4px 24px rgba(255,255,255,0.12);
+
+  --ink: #000000;
+  --ink2: #0A0A0A;
+  --ink3: #141414;
+
+  --cream: #000000;
+  --cream2: #0A0A0A;
+  --cream3: #141414;
+
+  --warm-white: #111111;
+  --warm-border: #232323;
+  --warm-border2: #1A1A1A;
+  --warm-shadow: 0 4px 24px rgba(0,0,0,0.7);
+  --warm-shadow2: 0 2px 12px rgba(0,0,0,0.5);
+
   --gold: #F59E0B;
   --gold-pale: rgba(245,158,11,0.15);
   --green-accent: #10B981;
-  --muted-warm: #A1A1AA;
-  --muted-warm2: #71717A;
-  --warm-border: rgba(255,255,255,0.08);
-  --warm-border2: rgba(255,255,255,0.05);
-  --warm-shadow: 0 4px 24px rgba(0,0,0,0.5);
-  --warm-shadow2: 0 2px 12px rgba(0,0,0,0.4);
 
+  --muted-warm: #6B6B6B;
+  --muted-warm2: #4A4A4A;
+
+  /* ── Glassmorphism ────────────────────────────── */
+  --glass-bg: #111111;
+  --glass-border: #232323;
+  --glass-bg-hover: rgba(255,255,255,0.04);
+
+  /* ── Typography ───────────────────────────────── */
+  --font-sans: 'Outfit', sans-serif;
+  --font-display: 'Outfit', sans-serif;
+  --font-mono: 'Bebas Neue', sans-serif;
+
+  /* ── Radius & spacing ─────────────────────────── */
+  --radius: .5rem;
+  --spacing: 0.25rem;
+
+  /* ── Shadows ──────────────────────────────────── */
+  --shadow-2xs: 0 1px 2px rgba(0,0,0,0.5);
+  --shadow-xs:  0 1px 3px rgba(0,0,0,0.6);
+  --shadow-sm:  0 2px 6px  rgba(0,0,0,0.6);
+  --shadow:     0 4px 12px rgba(0,0,0,0.6);
+  --shadow-md:  0 4px 16px rgba(0,0,0,0.7);
+  --shadow-lg:  0 8px 24px rgba(0,0,0,0.7);
+  --shadow-xl:  0 12px 32px rgba(0,0,0,0.8);
+  --shadow-2xl: 0 16px 48px rgba(0,0,0,0.9);
+
+  --tracking-normal: 0em;
+
+  /* ── Computed borders (keep existing mechanism) ─ */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
   --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
   --sidebar-accent-border: hsl(var(--sidebar-accent));
@@ -113,31 +131,31 @@
   body {
     @apply font-sans antialiased;
     background: var(--cream);
-    color: #FAFAFA;
+    color: #F5F5F5;
   }
 }
 
 @layer components {
+  /* Native solid card — replaces glassmorphism */
   .glass-card {
     background: var(--warm-white);
-    border: 1.5px solid var(--warm-border);
-    border-radius: 18px;
+    border: 1px solid var(--warm-border);
+    border-radius: 16px;
   }
 
   .card-native {
     background: var(--warm-white);
-    border-radius: 18px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.4), 0 1px 3px rgba(0,0,0,0.3);
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.5), 0 0 0 1px var(--warm-border);
   }
 
   .card-native:active {
-    box-shadow: 0 1px 6px rgba(0,0,0,0.3);
+    opacity: 0.85;
   }
 
   .glass-card-hover:hover {
-    background: var(--warm-white);
-    border-color: var(--terra);
-    box-shadow: var(--warm-shadow2);
+    background: #1A1A1A;
+    border-color: #383838;
   }
 
   .neon-text {
@@ -145,15 +163,15 @@
   }
 
   .neon-glow {
-    box-shadow: var(--warm-shadow);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.6);
   }
 
   .neon-border {
-    border-color: rgba(139,92,246,0.3);
+    border-color: rgba(255,255,255,0.2);
   }
 
   .neon-text-glow {
-    text-shadow: 0 0 20px rgba(139,92,246,0.4);
+    text-shadow: 0 0 20px rgba(255,255,255,0.2);
   }
 }
 

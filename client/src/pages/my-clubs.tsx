@@ -105,7 +105,7 @@ export default function MyClubs() {
                   </p>
                   <Link
                     href="/explore"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-black"
                     style={{ background: "var(--terra)" }}
                     data-testid="link-explore-clubs"
                   >
@@ -156,7 +156,7 @@ export default function MyClubs() {
                   </p>
                   <Link
                     href="/events"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-black"
                     style={{ background: "var(--terra)" }}
                     data-testid="link-browse-events"
                   >

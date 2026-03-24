@@ -331,7 +331,7 @@ export default function Onboarding() {
           <button
             onClick={handleNext}
             disabled={!canProceed() || saveMutation.isPending}
-            className="flex items-center gap-1 text-white px-6 py-3 rounded-xl text-sm font-semibold disabled:opacity-50"
+            className="flex items-center gap-1 text-black px-6 py-3 rounded-xl text-sm font-semibold disabled:opacity-50"
             style={{ background: 'var(--terra)', boxShadow: 'var(--warm-shadow)' }}
             data-testid="button-quiz-next"
           >

@@ -46,7 +46,7 @@ export function Navbar() {
     : "transparent";
   const textColor = "#FFFFFF";
   const mutedColor = scrolled ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.6)";
-  const pillBg = scrolled ? "rgba(139,92,246,0.12)" : "rgba(255,255,255,0.07)";
+  const pillBg = scrolled ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.07)";
   const pillColor = "rgba(255,255,255,0.6)";
 
   return (
@@ -124,7 +124,7 @@ export function Navbar() {
             <Button
               size="sm"
               className="rounded-full hidden sm:inline-flex font-semibold"
-              style={{ background: "var(--terra)", color: "white", boxShadow: "0 2px 16px rgba(139,92,246,0.35)" }}
+              style={{ background: "var(--terra)", color: "#000", boxShadow: "0 2px 16px rgba(0,0,0,0.4)" }}
               onClick={handleListClub}
               data-testid="button-list-club-nav"
             >
@@ -185,7 +185,7 @@ export function Navbar() {
               <Button
                 size="sm"
                 className="mt-2 rounded-full font-semibold"
-                style={{ background: "var(--terra)", color: "white" }}
+                style={{ background: "var(--terra)", color: "#000" }}
                 onClick={() => { handleListClub(); setMobileOpen(false); }}
                 data-testid="button-list-club-mobile"
               >

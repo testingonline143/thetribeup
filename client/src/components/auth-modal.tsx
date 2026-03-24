@@ -145,8 +145,8 @@ export function AuthModal({ onClose, onSignIn, onSignUp }: AuthModalProps) {
           <button
             type="submit"
             disabled={isLoading}
-            className="mt-1 w-full rounded-xl py-3 text-sm font-bold text-white transition-opacity disabled:opacity-50"
-            style={{ background: "var(--terra)", boxShadow: "0 4px 20px rgba(139,92,246,0.4)" }}
+            className="mt-1 w-full rounded-xl py-3 text-sm font-bold text-black transition-opacity disabled:opacity-50"
+            style={{ background: "var(--terra)", boxShadow: "0 4px 20px rgba(0,0,0,0.5)" }}
           >
             {isLoading ? "Please wait..." : mode === "signin" ? "Sign In" : "Create Account"}
           </button>

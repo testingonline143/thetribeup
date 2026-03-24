@@ -91,7 +91,7 @@ function OrganizerTabBar({ activeTab, setActiveTab, clubId, isCreator }: TabBarP
           <Icon className="w-3.5 h-3.5" />
           {label}
           {key === "people" && pendingCount > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold bg-[var(--terra)] text-white" data-testid="badge-pending-requests">
+            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold bg-[var(--terra)] text-black" data-testid="badge-pending-requests">
               {pendingCount}
             </span>
           )}
@@ -144,7 +144,7 @@ function OverviewGroupTab({ club, user, setActiveTab, setContentSection, onCreat
           <button
             key={key}
             onClick={() => setSection(key)}
-            className={`px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${section === key ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(139,92,246,0.3)]" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
+            className={`px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${section === key ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(255,255,255,0.15)]" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
             style={{ borderRadius: 18 }}
             data-testid={`tab-overview-${key}`}
           >
@@ -195,7 +195,7 @@ function PeopleTab({ clubId, club }: { clubId: string; club: Club }) {
           <button
             key={key}
             onClick={() => setSection(key)}
-            className={`px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 ${section === key ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(139,92,246,0.3)]" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
+            className={`px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 ${section === key ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(255,255,255,0.15)]" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
             style={{ borderRadius: 18 }}
             data-testid={`tab-people-${key}`}
           >
@@ -238,7 +238,7 @@ function ContentGroupTab({ clubId, section, setSection, autoOpenCreate, onAutoOp
           <button
             key={key}
             onClick={() => setSection(key)}
-            className={`px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${section === key ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(139,92,246,0.3)]" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
+            className={`px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${section === key ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(255,255,255,0.15)]" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
             style={{ borderRadius: 18 }}
             data-testid={`tab-content-group-${key}`}
           >
@@ -287,7 +287,7 @@ export default function Organizer() {
           </div>
           <h1 className="font-display text-2xl font-bold text-[var(--terra)]" data-testid="text-organizer-title">Organizer Dashboard</h1>
           <p className="text-sm text-muted-foreground mt-1">Sign in to access your club dashboard</p>
-          <button onClick={() => { window.location.href = "/login"; }} className="w-full bg-[var(--terra)] text-white rounded-md py-3 text-sm font-semibold" data-testid="button-organizer-sign-in">Sign In</button>
+          <button onClick={() => { window.location.href = "/login"; }} className="w-full bg-[var(--terra)] text-black rounded-md py-3 text-sm font-semibold" data-testid="button-organizer-sign-in">Sign In</button>
         </div>
       </div>
     );
@@ -315,7 +315,7 @@ export default function Organizer() {
           </div>
           <h1 className="font-display text-2xl font-bold text-[var(--terra)]" data-testid="text-no-club-title">No Clubs Yet</h1>
           <p className="text-sm text-muted-foreground mt-1">You aren't managing any clubs yet. Create one or ask a club owner to add you as a co-organizer.</p>
-          <button onClick={() => navigate("/create")} className="w-full bg-[var(--terra)] text-white rounded-md py-3 text-sm font-semibold" data-testid="button-go-create-club">Propose a Club</button>
+          <button onClick={() => navigate("/create")} className="w-full bg-[var(--terra)] text-black rounded-md py-3 text-sm font-semibold" data-testid="button-go-create-club">Propose a Club</button>
         </div>
       </div>
     );
@@ -355,7 +355,7 @@ export default function Organizer() {
             <div className="flex gap-2 overflow-x-auto flex-wrap">
               {clubs.map((c, index) => (
                 <button key={c.id} onClick={() => { setSelectedClubIndex(index); setActiveTab("overview"); }}
-                  className={`px-4 py-2 rounded-md text-sm font-semibold transition-all whitespace-nowrap ${selectedClubIndex === index ? "bg-[var(--terra)] text-white" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
+                  className={`px-4 py-2 rounded-md text-sm font-semibold transition-all whitespace-nowrap ${selectedClubIndex === index ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
                   style={{ borderRadius: 18 }} data-testid={`button-switch-club-${c.id}`}>
                   {c.emoji} {c.name}
                 </button>

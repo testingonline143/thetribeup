@@ -151,7 +151,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full h-12 rounded-xl text-sm font-bold text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-70"
+          className="w-full h-12 rounded-xl text-sm font-bold text-black shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-70"
           style={{ background: "var(--terra)" }}
           data-testid="button-send-reset"
         >
@@ -266,7 +266,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full h-12 rounded-xl text-sm font-bold text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-70 disabled:hover:scale-100"
+            className="w-full h-12 rounded-xl text-sm font-bold text-black shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-70 disabled:hover:scale-100"
             style={{ background: "var(--terra)" }}
           >
             {isLoading ? (
@@ -286,7 +286,7 @@ export default function Login() {
               <button
                 onClick={() => setIsSignUp(false)}
                 className="font-bold underline underline-offset-4 decoration-2 cursor-pointer transition-colors"
-                style={{ color: "var(--terra)", textDecorationColor: "rgba(139,92,246,0.3)" }}
+                style={{ color: "var(--terra)", textDecorationColor: "rgba(255,255,255,0.15)" }}
               >
                 Sign in
               </button>
@@ -297,7 +297,7 @@ export default function Login() {
               <button
                 onClick={() => setIsSignUp(true)}
                 className="font-bold underline underline-offset-4 decoration-2 cursor-pointer transition-colors"
-                style={{ color: "var(--terra)", textDecorationColor: "rgba(139,92,246,0.3)" }}
+                style={{ color: "var(--terra)", textDecorationColor: "rgba(255,255,255,0.15)" }}
               >
                 Sign up
               </button>
@@ -323,7 +323,7 @@ export default function Login() {
           <ArrowLeft className="w-5 h-5 text-foreground" />
         </button>
 
-        <div className="glass-card rounded-[2rem] p-8 md:p-10 shadow-2xl" style={{ borderColor: "rgba(139,92,246,0.1)" }}>
+        <div className="glass-card rounded-[2rem] p-8 md:p-10 shadow-2xl" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
           <div className="mb-8 text-center">
             <h1 className="font-display text-4xl font-black tracking-tight mb-2 text-foreground">
               {isForgot ? "Reset Password" : isSignUp ? "Join the Tribe" : "Welcome Back"}

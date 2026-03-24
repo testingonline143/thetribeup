@@ -90,7 +90,7 @@ export function ImageUpload({ value, onChange, label = "Add cover photo", aspect
       <div
         className={`relative w-full ${heightClass} rounded-2xl overflow-hidden cursor-pointer transition-all`}
         style={{
-          border: value ? "none" : "2px dashed rgba(139,92,246,0.35)",
+          border: value ? "none" : "2px dashed rgba(0,0,0,0.4)",
           background: value ? "transparent" : "var(--cream)",
         }}
         onClick={() => !uploading && inputRef.current?.click()}

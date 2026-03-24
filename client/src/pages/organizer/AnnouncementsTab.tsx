@@ -128,7 +128,7 @@ export default function AnnouncementsTab({ clubId }: { clubId: string }) {
         <button
           onClick={() => postMutation.mutate({ title, body, isPinned, notifyMembers })}
           disabled={postMutation.isPending || !canPost}
-          className="w-full flex items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold text-white disabled:opacity-50 transition-all"
+          className="w-full flex items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold text-black disabled:opacity-50 transition-all"
           style={{ background: "var(--terra)" }}
           data-testid="button-post-announcement"
         >

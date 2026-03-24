@@ -50,7 +50,7 @@ export function ClubCard({ club, index }: ClubCardProps) {
         <div className="p-5 pb-0 flex justify-between items-start">
           <div
             className="w-[52px] h-[52px] rounded-[14px] flex items-center justify-center text-[26px]"
-            style={{ background: CATEGORY_GRADIENTS[club.category] || "rgba(139,92,246,0.15)" }}
+            style={{ background: CATEGORY_GRADIENTS[club.category] || "rgba(255,255,255,0.08)" }}
           >
             {club.emoji}
           </div>

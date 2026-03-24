@@ -61,7 +61,7 @@ export default function ResetPassword() {
       </div>
 
       <div className="w-full max-w-md mx-auto">
-        <div className="glass-card rounded-[2rem] p-8 md:p-10 shadow-2xl" style={{ borderColor: "rgba(139,92,246,0.1)" }}>
+        <div className="glass-card rounded-[2rem] p-8 md:p-10 shadow-2xl" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
           {done ? (
             <div className="text-center space-y-4 py-4">
               <CheckCircle2 className="w-14 h-14 mx-auto" style={{ color: "var(--terra)" }} />
@@ -78,7 +78,7 @@ export default function ResetPassword() {
               </div>
 
               {!token && (
-                <p className="text-xs text-center text-muted-foreground mb-4 px-2 py-2 rounded-lg" style={{ background: "rgba(139,92,246,0.07)" }}>
+                <p className="text-xs text-center text-muted-foreground mb-4 px-2 py-2 rounded-lg" style={{ background: "rgba(255,255,255,0.04)" }}>
                   No reset token found. Please request a new reset link from the login page.
                 </p>
               )}
@@ -130,7 +130,7 @@ export default function ResetPassword() {
                 <button
                   type="submit"
                   disabled={isLoading || !token}
-                  className="w-full h-12 rounded-xl text-sm font-bold text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-70 disabled:hover:scale-100"
+                  className="w-full h-12 rounded-xl text-sm font-bold text-black shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-70 disabled:hover:scale-100"
                   style={{ background: "var(--terra)" }}
                   data-testid="button-update-password"
                 >

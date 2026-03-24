@@ -87,7 +87,7 @@ export default function MatchedClubs() {
             </p>
             <button
               onClick={() => navigate("/explore")}
-              className="text-white px-6 py-2.5 rounded-xl text-sm font-semibold"
+              className="text-black px-6 py-2.5 rounded-xl text-sm font-semibold"
               style={{ background: "var(--terra)" }}
               data-testid="button-browse-all"
             >
@@ -133,7 +133,7 @@ export default function MatchedClubs() {
                         style={{
                           background: "var(--terra-pale)",
                           color: "var(--terra)",
-                          border: "1px solid rgba(139,92,246,0.3)",
+                          border: "1px solid rgba(255,255,255,0.15)",
                         }}
                         data-testid={`badge-match-score-${club.id}`}
                       >
@@ -171,7 +171,7 @@ export default function MatchedClubs() {
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/club/${club.id}`}
-                        className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-bold text-white transition-all active:scale-95"
+                        className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-bold text-black transition-all active:scale-95"
                         style={{ background: "var(--terra)" }}
                         data-testid={`button-join-${club.id}`}
                       >
@@ -202,7 +202,7 @@ export default function MatchedClubs() {
         <div className="mt-8 space-y-3">
           <button
             onClick={() => navigate("/home")}
-            className="w-full py-3.5 rounded-2xl text-white font-bold text-[15px] transition-all active:scale-95"
+            className="w-full py-3.5 rounded-2xl text-black font-bold text-[15px] transition-all active:scale-95"
             style={{ background: "var(--terra)" }}
             data-testid="button-go-to-feed"
           >

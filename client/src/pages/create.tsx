@@ -62,7 +62,7 @@ export default function Create() {
                 setCreatedClub(null);
                 setActiveTab("event");
               }}
-              className="flex-1 flex items-center justify-center gap-2 text-white rounded-xl py-4 font-bold text-sm"
+              className="flex-1 flex items-center justify-center gap-2 text-black rounded-xl py-4 font-bold text-sm"
               style={{ background: 'var(--terra)', boxShadow: 'var(--warm-shadow)' }}
               data-testid="button-create-first-event"
             >
@@ -142,7 +142,7 @@ function SignInPrompt({ message }: { message: string }) {
       <p className="text-sm text-muted-foreground" data-testid="text-sign-in-prompt">{message}</p>
       <button
         onClick={() => { window.location.href = "/login"; }}
-        className="text-white rounded-xl px-8 py-3 text-sm font-semibold"
+        className="text-black rounded-xl px-8 py-3 text-sm font-semibold"
         style={{ background: 'var(--terra)' }}
         data-testid="button-sign-in-create"
       >
@@ -237,7 +237,7 @@ function ProposalForm() {
         </p>
         <button
           onClick={() => navigate("/profile")}
-          className="w-full text-white rounded-xl py-3 font-semibold text-sm"
+          className="w-full text-black rounded-xl py-3 font-semibold text-sm"
           style={{ background: 'var(--terra)' }}
           data-testid="button-view-proposal-status"
         >
@@ -256,7 +256,7 @@ function ProposalForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl text-xs" style={{ background: 'rgba(139,92,246,0.08)', color: 'var(--terra)' }}>
+      <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl text-xs" style={{ background: 'rgba(255,255,255,0.05)', color: 'var(--terra)' }}>
         <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
         <span>Your proposal will be reviewed by our team. Once approved, you'll become the organizer of your club.</span>
       </div>
@@ -357,7 +357,7 @@ function ProposalForm() {
       <button
         type="submit"
         disabled={proposalMutation.isPending}
-        className="w-full text-white rounded-xl py-4 font-bold text-lg transition-all disabled:opacity-60 flex items-center justify-center gap-2"
+        className="w-full text-black rounded-xl py-4 font-bold text-lg transition-all disabled:opacity-60 flex items-center justify-center gap-2"
         style={{ background: 'var(--terra)' }}
         data-testid="button-submit-proposal"
       >
@@ -576,7 +576,7 @@ function OrganizerClubForm({ onSuccess }: { onSuccess: (name: string, id: string
       <button
         type="submit"
         disabled={createMutation.isPending}
-        className="w-full text-white rounded-xl py-4 font-bold text-lg transition-all disabled:opacity-60"
+        className="w-full text-black rounded-xl py-4 font-bold text-lg transition-all disabled:opacity-60"
         style={{ background: 'var(--terra)' }}
         data-testid="button-launch-club"
       >
@@ -844,7 +844,7 @@ function EventForm({ preselectedClubId, fromEventId }: { preselectedClubId?: str
       <button
         type="submit"
         disabled={createEventMutation.isPending}
-        className="w-full text-white rounded-xl py-4 font-bold text-lg transition-all disabled:opacity-60"
+        className="w-full text-black rounded-xl py-4 font-bold text-lg transition-all disabled:opacity-60"
         style={{ background: 'var(--terra)' }}
         data-testid="button-create-event"
       >

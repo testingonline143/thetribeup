@@ -132,7 +132,7 @@ function AdminSetupScreen({ userId }: { userId: string }) {
               <button
                 onClick={handleCopy}
                 className="w-full flex items-center justify-center gap-2 rounded-full py-3 text-sm font-bold transition-all"
-                style={copied ? { background: "#16a34a", color: "white" } : { background: "var(--terra)", color: "white" }}
+                style={copied ? { background: "#16a34a", color: "white" } : { background: "var(--terra)", color: "#000" }}
                 data-testid="button-copy-admin-id"
               >
                 {copied ? <><Check className="w-4 h-4" /> Copied!</> : <><Copy className="w-4 h-4" /> Copy Admin ID</>}
@@ -146,12 +146,12 @@ function AdminSetupScreen({ userId }: { userId: string }) {
           <p className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: "var(--terra)" }}>How to activate</p>
           {steps.map((step) => (
             <div key={step.num} className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[11px] font-black text-white mt-0.5" style={{ background: "var(--terra)" }}>{step.num}</div>
+              <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[11px] font-black text-black mt-0.5" style={{ background: "var(--terra)" }}>{step.num}</div>
               <p className="text-sm leading-snug text-foreground">{step.text}</p>
             </div>
           ))}
         </div>
-        <div className="rounded-[18px] p-4 flex items-center gap-3" style={{ background: "rgba(139,92,246,0.08)", border: "1.5px solid rgba(139,92,246,0.25)" }}>
+        <div className="rounded-[18px] p-4 flex items-center gap-3" style={{ background: "rgba(255,255,255,0.05)", border: "1.5px solid rgba(255,255,255,0.12)" }}>
           <Shield className="w-4 h-4 shrink-0" style={{ color: "var(--terra)" }} />
           <p className="text-xs" style={{ color: "var(--terra)" }}>The secret name must be exactly: <span className="font-bold font-mono">ADMIN_USER_ID</span></p>
         </div>
@@ -222,7 +222,7 @@ export default function Admin() {
           </div>
           <h1 className="font-display text-2xl font-bold" style={{ color: "var(--terra)" }} data-testid="text-admin-title">Admin Dashboard</h1>
           <p className="text-sm" style={{ color: "var(--muted-warm)" }}>Sign in to access the admin dashboard</p>
-          <a href="/api/login?returnTo=/admin" className="inline-block w-full rounded-full py-3 text-sm font-bold text-white text-center" style={{ background: "var(--terra)" }} data-testid="button-admin-login">
+          <a href="/api/login?returnTo=/admin" className="inline-block w-full rounded-full py-3 text-sm font-bold text-black text-center" style={{ background: "var(--terra)" }} data-testid="button-admin-login">
             Sign In
           </a>
         </div>
@@ -271,7 +271,7 @@ export default function Admin() {
               {user?.profileImageUrl ? (
                 <img src={user.profileImageUrl} alt={displayName} className="w-9 h-9 rounded-full object-cover shrink-0" style={{ border: "2px solid var(--terra)" }} />
               ) : (
-                <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-black text-sm shrink-0" style={{ background: "var(--terra)" }}>
+                <div className="w-9 h-9 rounded-full flex items-center justify-center text-black font-black text-sm shrink-0" style={{ background: "var(--terra)" }}>
                   {initials}
                 </div>
               )}
@@ -303,7 +303,7 @@ export default function Admin() {
               onClick={() => setActiveGroupTab(tab.key)}
               className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full text-[12px] font-bold whitespace-nowrap shrink-0 transition-all min-h-[44px]"
               style={isActive
-                ? { background: "var(--terra)", color: "white" }
+                ? { background: "var(--terra)", color: "#000" }
                 : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }
               }
               data-testid={`tab-admin-${tab.key}`}
@@ -315,7 +315,7 @@ export default function Admin() {
                   className="inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-black"
                   style={isActive
                     ? { background: "rgba(255,255,255,0.25)", color: "white" }
-                    : { background: "var(--terra)", color: "white" }
+                    : { background: "var(--terra)", color: "#000" }
                   }
                 >
                   {tab.badge}
@@ -338,7 +338,7 @@ export default function Admin() {
                   onClick={() => setPeopleSection(s)}
                   className="flex-1 min-h-[44px] py-2.5 text-[12px] font-bold inline-flex items-center justify-center gap-1.5 transition-all"
                   style={peopleSection === s
-                    ? { background: "var(--terra)", color: "white" }
+                    ? { background: "var(--terra)", color: "#000" }
                     : { color: "var(--muted-warm)" }}
                   data-testid={`tab-admin-people-${s}`}
                 >
@@ -348,7 +348,7 @@ export default function Admin() {
                       className="inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-black"
                       style={peopleSection === "requests"
                         ? { background: "rgba(255,255,255,0.25)", color: "white" }
-                        : { background: "var(--terra)", color: "white" }}
+                        : { background: "var(--terra)", color: "#000" }}
                     >
                       {pendingCount}
                     </span>
@@ -370,7 +370,7 @@ export default function Admin() {
                   onClick={() => setClubsEventsSection(s)}
                   className="flex-1 min-h-[44px] py-2.5 text-[12px] font-bold inline-flex items-center justify-center gap-1.5 transition-all"
                   style={clubsEventsSection === s
-                    ? { background: "var(--terra)", color: "white" }
+                    ? { background: "var(--terra)", color: "#000" }
                     : { color: "var(--muted-warm)" }}
                   data-testid={`tab-admin-clubs-${s}`}
                 >
@@ -380,7 +380,7 @@ export default function Admin() {
                       className="inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-black"
                       style={clubsEventsSection === "proposals"
                         ? { background: "rgba(255,255,255,0.25)", color: "white" }
-                        : { background: "var(--terra)", color: "white" }}
+                        : { background: "var(--terra)", color: "#000" }}
                     >
                       {pendingProposalCount}
                     </span>
@@ -443,7 +443,7 @@ function BroadcastModal({ onClose }: { onClose: () => void }) {
         <div className="px-6 pt-6 pb-4" style={{ background: "var(--ink)" }}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "rgba(139,92,246,0.25)" }}>
+              <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "rgba(255,255,255,0.12)" }}>
                 <Megaphone className="w-5 h-5" style={{ color: "var(--terra)" }} />
               </div>
               <div>
@@ -497,7 +497,7 @@ function BroadcastModal({ onClose }: { onClose: () => void }) {
           <button
             onClick={() => broadcastMutation.mutate()}
             disabled={broadcastMutation.isPending || title.trim().length < 2 || message.trim().length < 5}
-            className="w-full rounded-full py-3.5 text-sm font-bold text-white flex items-center justify-center gap-2 transition-opacity disabled:opacity-40"
+            className="w-full rounded-full py-3.5 text-sm font-bold text-black flex items-center justify-center gap-2 transition-opacity disabled:opacity-40"
             style={{ background: "var(--terra)" }}
             data-testid="button-send-broadcast"
           >
@@ -537,7 +537,7 @@ function UserDetailDrawer({ userId, user: userRow, onClose }: { userId: string; 
         <div className="px-5 pt-6 pb-5" style={{ background: "var(--ink)" }}>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-black text-lg shrink-0" style={{ background: "var(--terra)" }}>
+              <div className="w-12 h-12 rounded-full flex items-center justify-center text-black font-black text-lg shrink-0" style={{ background: "var(--terra)" }}>
                 {initials}
               </div>
               <div>
@@ -555,7 +555,7 @@ function UserDetailDrawer({ userId, user: userRow, onClose }: { userId: string; 
                 <MapPin className="w-3 h-3" />{userRow.city}
               </span>
             )}
-            <span className="text-[11px] px-2.5 py-1 rounded-full font-semibold" style={{ background: "rgba(139,92,246,0.3)", color: "var(--terra)" }}>
+            <span className="text-[11px] px-2.5 py-1 rounded-full font-semibold" style={{ background: "rgba(255,255,255,0.15)", color: "var(--terra)" }}>
               {userRow.clubCount} club{userRow.clubCount !== 1 ? "s" : ""}
             </span>
             <span className="text-[11px] px-2.5 py-1 rounded-full capitalize" style={{ background: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.7)" }}>
@@ -925,7 +925,7 @@ function BroadcastTab() {
       <div className="rounded-[20px] overflow-hidden shadow-sm" style={{ border: "1.5px solid var(--warm-border)" }}>
         <div className="px-6 pt-5 pb-4" style={{ background: "var(--ink)" }}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "rgba(139,92,246,0.25)" }}>
+            <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "rgba(255,255,255,0.12)" }}>
               <Megaphone className="w-5 h-5" style={{ color: "var(--terra)" }} />
             </div>
             <div>
@@ -975,7 +975,7 @@ function BroadcastTab() {
           <button
             onClick={() => broadcastMutation.mutate()}
             disabled={broadcastMutation.isPending || title.trim().length < 2 || message.trim().length < 5}
-            className="w-full rounded-full py-3.5 text-sm font-bold text-white flex items-center justify-center gap-2 transition-opacity disabled:opacity-40"
+            className="w-full rounded-full py-3.5 text-sm font-bold text-black flex items-center justify-center gap-2 transition-opacity disabled:opacity-40"
             style={{ background: "var(--terra)" }}
             data-testid="button-send-broadcast"
           >
@@ -985,7 +985,7 @@ function BroadcastTab() {
         </div>
       </div>
 
-      <div className="rounded-[18px] p-4" style={{ background: "var(--terra-pale)", border: "1.5px solid rgba(139,92,246,0.2)" }}>
+      <div className="rounded-[18px] p-4" style={{ background: "var(--terra-pale)", border: "1.5px solid rgba(255,255,255,0.1)" }}>
         <p className="text-xs font-semibold" style={{ color: "var(--terra)" }}>
           Broadcasts are delivered as push notifications to all registered users. Use sparingly for important platform-wide announcements.
         </p>
@@ -1147,7 +1147,7 @@ function ClubsMonitorTab() {
                   <button
                     onClick={() => setCommissionPickerId(commissionPickerId === club.id ? null : club.id)}
                     className="text-[10px] font-bold px-2 py-0.5 rounded-full transition-all"
-                    style={{ background: "rgba(139,92,246,0.1)", color: "var(--terra)", border: "1px solid rgba(139,92,246,0.25)" }}
+                    style={{ background: "rgba(255,255,255,0.06)", color: "var(--terra)", border: "1px solid rgba(255,255,255,0.12)" }}
                     data-testid={`button-commission-${club.id}`}
                   >
                     {club.commissionSetByAdmin
@@ -1309,7 +1309,7 @@ function UsersTab() {
                         disabled={roleMutation.isPending}
                         className="text-[10px] font-black px-2 py-1 rounded-full transition-all whitespace-nowrap"
                         style={isActive
-                          ? { background: role === "admin" ? "var(--terra)" : role === "organiser" ? "var(--terra-pale)" : "var(--cream)", color: role === "admin" ? "white" : "var(--terra)", border: `1.5px solid ${role === "admin" ? "var(--terra)" : "rgba(139,92,246,0.3)"}` }
+                          ? { background: role === "admin" ? "var(--terra)" : role === "organiser" ? "var(--terra-pale)" : "var(--cream)", color: role === "admin" ? "white" : "var(--terra)", border: `1.5px solid ${role === "admin" ? "var(--terra)" : "rgba(255,255,255,0.15)"}` }
                           : { background: "transparent", color: "var(--muted-warm2)", border: "1.5px solid transparent" }
                         }
                         data-testid={`button-role-${role}-${u.id}`}
@@ -1547,7 +1547,7 @@ function JoinRequestsTab() {
       >
         <div className="p-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 font-black text-sm text-white" style={{ background: "var(--terra)" }}>
+            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 font-black text-sm text-black" style={{ background: "var(--terra)" }}>
               {(req.name || "?").charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
@@ -1710,12 +1710,12 @@ function CommissionEditPopover({
       <div className="flex rounded-lg overflow-hidden border-[1.5px] border-[var(--warm-border)]">
         <button
           onClick={() => setType("percentage")}
-          className={`flex-1 py-1.5 text-xs font-bold transition-all ${type === "percentage" ? "bg-[var(--terra)] text-white" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
+          className={`flex-1 py-1.5 text-xs font-bold transition-all ${type === "percentage" ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
           data-testid="button-commission-type-percentage"
         >Percentage</button>
         <button
           onClick={() => setType("fixed")}
-          className={`flex-1 py-1.5 text-xs font-bold transition-all ${type === "fixed" ? "bg-[var(--terra)] text-white" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
+          className={`flex-1 py-1.5 text-xs font-bold transition-all ${type === "fixed" ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
           data-testid="button-commission-type-fixed"
         >Fixed</button>
       </div>
@@ -1895,12 +1895,12 @@ function ProposalsTab() {
                     <div className="flex rounded-lg overflow-hidden border-[1.5px] border-[var(--warm-border)]">
                       <button
                         onClick={() => setCommissionStep(prev => ({ ...prev, [p.id]: { ...prev[p.id], type: "percentage" } }))}
-                        className={`flex-1 py-1.5 text-xs font-bold ${commissionStep[p.id].type === "percentage" ? "bg-[var(--terra)] text-white" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
+                        className={`flex-1 py-1.5 text-xs font-bold ${commissionStep[p.id].type === "percentage" ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
                         data-testid={`button-commission-percentage-${p.id}`}
                       >%</button>
                       <button
                         onClick={() => setCommissionStep(prev => ({ ...prev, [p.id]: { ...prev[p.id], type: "fixed" } }))}
-                        className={`flex-1 py-1.5 text-xs font-bold ${commissionStep[p.id].type === "fixed" ? "bg-[var(--terra)] text-white" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
+                        className={`flex-1 py-1.5 text-xs font-bold ${commissionStep[p.id].type === "fixed" ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
                         data-testid={`button-commission-fixed-${p.id}`}
                       >₹ Fixed</button>
                     </div>
@@ -1950,7 +1950,7 @@ function ProposalsTab() {
                       placeholder="Optional note (shown if rejected)..."
                       rows={2}
                       className="w-full px-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-2 resize-none text-foreground"
-                      style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)", "--tw-ring-color": "rgba(139,92,246,0.3)" } as React.CSSProperties}
+                      style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)", "--tw-ring-color": "rgba(255,255,255,0.15)" } as React.CSSProperties}
                       data-testid={`input-reject-note-${p.id}`}
                     />
                     <div className="flex gap-2">
@@ -2252,7 +2252,7 @@ function PaymentsTab() {
             onClick={() => setActiveView(key)}
             className="flex-1 py-2.5 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all"
             style={activeView === key
-              ? { background: "var(--terra)", color: "white" }
+              ? { background: "var(--terra)", color: "#000" }
               : { color: "var(--muted-warm)" }}
             data-testid={`tab-admin-payments-${key}`}
           >
@@ -2273,7 +2273,7 @@ function PaymentsTab() {
                 onClick={() => { setStatusFilter(s); setPage(1); }}
                 className="px-3 py-1.5 rounded-full text-[11px] font-bold transition-all"
                 style={statusFilter === s
-                  ? { background: "var(--terra)", color: "white" }
+                  ? { background: "var(--terra)", color: "#000" }
                   : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }}
                 data-testid={`filter-${s}`}
               >
@@ -2463,9 +2463,9 @@ function CommissionRatesSection({ commissionRates, onUpdated }: {
                 <span
                   className="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0"
                   style={{
-                    background: cr.commissionType ? "rgba(139,92,246,0.1)" : "var(--cream)",
+                    background: cr.commissionType ? "rgba(255,255,255,0.06)" : "var(--cream)",
                     color: "var(--terra)",
-                    border: "1px solid rgba(139,92,246,0.2)",
+                    border: "1px solid rgba(255,255,255,0.1)",
                     opacity: cr.commissionType ? 1 : 0.65,
                   }}
                 >

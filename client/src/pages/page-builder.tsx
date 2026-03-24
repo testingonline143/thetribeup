@@ -307,7 +307,7 @@ export default function PageBuilder() {
             <button
               onClick={() => slug.length >= 2 && slugMutation.mutate(slug)}
               disabled={slug.length < 2 || slugMutation.isPending}
-              className="px-4 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-50"
+              className="px-4 py-2.5 rounded-lg text-sm font-semibold text-black disabled:opacity-50"
               style={{ background: "var(--terra)" }}
               data-testid="button-save-slug"
             >
@@ -401,7 +401,7 @@ export default function PageBuilder() {
           </h2>
           <button
             onClick={() => setShowNewSection(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-black"
             style={{ background: "var(--terra)" }}
             data-testid="button-add-section"
           >
@@ -410,7 +410,7 @@ export default function PageBuilder() {
         </div>
 
         {showNewSection && (
-          <div className="rounded-2xl p-4 mb-3" style={{ background: "var(--warm-white)", border: "1.5px solid rgba(139,92,246,0.3)" }}>
+          <div className="rounded-2xl p-4 mb-3" style={{ background: "var(--warm-white)", border: "1.5px solid rgba(255,255,255,0.15)" }}>
             <div className="flex flex-wrap gap-1 mb-3">
               {SECTION_EMOJIS.map(e => (
                 <button key={e} onClick={() => setNewSectionEmoji(e)} className={`w-8 h-8 rounded-lg text-base flex items-center justify-center transition-all ${newSectionEmoji === e ? "ring-2 ring-[var(--terra)] scale-110" : ""}`} style={{ background: "var(--cream)" }}>
@@ -467,7 +467,7 @@ export default function PageBuilder() {
               <button
                 onClick={() => newSectionTitle.trim() && createSectionMutation.mutate({ title: newSectionTitle.trim(), emoji: newSectionEmoji, description: newSectionDesc.trim() || undefined, layout: newSectionLayout })}
                 disabled={!newSectionTitle.trim() || createSectionMutation.isPending}
-                className="flex-1 py-2 rounded-lg text-sm font-bold text-white disabled:opacity-50"
+                className="flex-1 py-2 rounded-lg text-sm font-bold text-black disabled:opacity-50"
                 style={{ background: "var(--terra)" }}
                 data-testid="button-create-section"
               >
@@ -567,7 +567,7 @@ export default function PageBuilder() {
                     </div>
                     <button
                       onClick={() => saveEditSection(section.id)}
-                      className="w-full py-2 rounded-lg text-xs font-bold text-white"
+                      className="w-full py-2 rounded-lg text-xs font-bold text-black"
                       style={{ background: "var(--terra)" }}
                       data-testid={`button-save-section-${section.id}`}
                     >
@@ -636,7 +636,7 @@ export default function PageBuilder() {
             }
           </div>
           {publicUrl && (
-            <a href={publicUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white" style={{ background: "var(--terra)", textDecoration: "none" }} data-testid="link-view-live">
+            <a href={publicUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-black" style={{ background: "var(--terra)", textDecoration: "none" }} data-testid="link-view-live">
               <Eye className="w-3 h-3" /> View Live
             </a>
           )}

@@ -125,7 +125,7 @@ export default function EarningsPage() {
               onClick={() => { setStatusFilter(s); setPage(1); }}
               className="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all"
               style={statusFilter === s
-                ? { background: "var(--terra)", color: "white" }
+                ? { background: "var(--terra)", color: "#000" }
                 : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }}
               data-testid={`filter-${s}`}
             >
@@ -168,7 +168,7 @@ export default function EarningsPage() {
             </div>
 
             {/* Summary row */}
-            <div className="grid px-3 py-2 text-[10px] font-bold" style={{ gridTemplateColumns: "1fr auto auto auto", background: "rgba(139,92,246,0.05)", borderTop: "1px solid var(--warm-border)", borderBottom: "1px solid var(--warm-border)" }} data-testid="row-summary">
+            <div className="grid px-3 py-2 text-[10px] font-bold" style={{ gridTemplateColumns: "1fr auto auto auto", background: "rgba(255,255,255,0.03)", borderTop: "1px solid var(--warm-border)", borderBottom: "1px solid var(--warm-border)" }} data-testid="row-summary">
               <span style={{ color: "var(--muted-warm)" }}>{transactions.length} transactions shown</span>
               <span className="text-right pr-2" style={{ color: "var(--muted-warm)" }}>{fmt(totalBase + totalFee)}</span>
               <span className="text-right pr-2 font-bold text-foreground">{fmt(totalBase)}</span>

@@ -84,7 +84,7 @@ function ProposeClubModal({ onClose }: { onClose: () => void }) {
           </div>
           <h2 className="font-display text-xl font-bold text-foreground">Proposal Submitted!</h2>
           <p className="text-sm" style={{ color: "var(--muted-warm)" }}>We'll review and get back to you soon.</p>
-          <button onClick={onClose} className="w-full py-3 rounded-xl text-sm font-bold text-white" style={{ background: "var(--terra)" }} data-testid="button-proposal-done">Got it!</button>
+          <button onClick={onClose} className="w-full py-3 rounded-xl text-sm font-bold text-black" style={{ background: "var(--terra)" }} data-testid="button-proposal-done">Got it!</button>
         </div>
       </div>
     );
@@ -114,7 +114,7 @@ function ProposeClubModal({ onClose }: { onClose: () => void }) {
                 <label className="block text-xs font-bold mb-1.5 uppercase tracking-wider" style={{ color: "var(--muted-warm)" }}>Category</label>
                 <div className="flex flex-wrap gap-2">
                   {CATEGORIES.map(cat => (
-                    <button key={cat} onClick={() => set("category", cat)} className="px-3 py-2 rounded-xl text-xs font-semibold" style={form.category === cat ? { background: "var(--terra)", color: "white" } : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }} data-testid={`proposal-cat-${cat.toLowerCase()}`}>
+                    <button key={cat} onClick={() => set("category", cat)} className="px-3 py-2 rounded-xl text-xs font-semibold" style={form.category === cat ? { background: "var(--terra)", color: "#000" } : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }} data-testid={`proposal-cat-${cat.toLowerCase()}`}>
                       {CATEGORY_EMOJI[cat]} {cat}
                     </button>
                   ))}
@@ -124,7 +124,7 @@ function ProposeClubModal({ onClose }: { onClose: () => void }) {
                 <label className="block text-xs font-bold mb-1.5 uppercase tracking-wider" style={{ color: "var(--muted-warm)" }}>Vibe</label>
                 <div className="flex gap-2">
                   {["casual", "competitive"].map(v => (
-                    <button key={v} onClick={() => set("vibe", v)} className="flex-1 px-3 py-2.5 rounded-xl text-xs font-semibold capitalize" style={form.vibe === v ? { background: "var(--terra)", color: "white" } : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }} data-testid={`proposal-vibe-${v}`}>
+                    <button key={v} onClick={() => set("vibe", v)} className="flex-1 px-3 py-2.5 rounded-xl text-xs font-semibold capitalize" style={form.vibe === v ? { background: "var(--terra)", color: "#000" } : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }} data-testid={`proposal-vibe-${v}`}>
                       {v === "casual" ? "😌 Casual" : "🔥 Competitive"}
                     </button>
                   ))}
@@ -157,9 +157,9 @@ function ProposeClubModal({ onClose }: { onClose: () => void }) {
         <div className="flex gap-3 p-4 border-t shrink-0" style={{ borderColor: "var(--warm-border)" }}>
           {step === 2 && <button onClick={() => setStep(1)} className="flex-1 py-3 rounded-xl text-sm font-semibold" style={{ background: "var(--warm-white)", color: "#FAFAFA", border: "1.5px solid var(--warm-border)" }} data-testid="button-proposal-back">Back</button>}
           {step === 1 ? (
-            <button onClick={() => setStep(2)} disabled={!canGoNext} className="flex-1 py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40" style={{ background: "var(--terra)" }} data-testid="button-proposal-next">Next</button>
+            <button onClick={() => setStep(2)} disabled={!canGoNext} className="flex-1 py-3 rounded-xl text-sm font-bold text-black disabled:opacity-40" style={{ background: "var(--terra)" }} data-testid="button-proposal-next">Next</button>
           ) : (
-            <button onClick={() => mutation.mutate()} disabled={!canGoNext || mutation.isPending} className="flex-1 py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40 inline-flex items-center justify-center gap-2" style={{ background: "var(--terra)" }} data-testid="button-proposal-submit">
+            <button onClick={() => mutation.mutate()} disabled={!canGoNext || mutation.isPending} className="flex-1 py-3 rounded-xl text-sm font-bold text-black disabled:opacity-40 inline-flex items-center justify-center gap-2" style={{ background: "var(--terra)" }} data-testid="button-proposal-submit">
               {mutation.isPending ? <><Loader2 className="w-4 h-4 animate-spin" /> Submitting...</> : "Submit Proposal"}
             </button>
           )}
@@ -187,7 +187,7 @@ function JoinButton({ clubId, status, isAuthenticated, onJoin, isPending }: {
   }
   if (status === "pending") {
     return (
-      <div className="px-5 py-1.5 rounded-full text-xs font-bold" style={{ background: "rgba(139,92,246,0.15)", color: "var(--terra)" }} data-testid={`badge-pending-${clubId}`}>
+      <div className="px-5 py-1.5 rounded-full text-xs font-bold" style={{ background: "rgba(255,255,255,0.08)", color: "var(--terra)" }} data-testid={`badge-pending-${clubId}`}>
         Pending
       </div>
     );
@@ -197,7 +197,7 @@ function JoinButton({ clubId, status, isAuthenticated, onJoin, isPending }: {
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (!isAuthenticated) { navigate("/login"); return; } onJoin(); }}
       disabled={isPending}
       className="px-5 py-1.5 rounded-full text-xs font-bold disabled:opacity-60 flex items-center gap-1"
-      style={{ background: "var(--terra)", color: "white" }}
+      style={{ background: "var(--terra)", color: "#000" }}
       data-testid={`button-join-${clubId}`}
     >
       {isPending && <Loader2 className="w-3 h-3 animate-spin" />}
@@ -225,7 +225,7 @@ function EventSlide({ event, club }: { event: UpcomingEvent; club: ClubWithEvent
           </div>
         )}
         {event.ticketPrice !== null && event.ticketPrice > 0 && (
-          <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-bold" style={{ background: "var(--terra)", color: "white" }}>
+          <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-bold" style={{ background: "var(--terra)", color: "#000" }}>
             ₹{event.ticketPrice}
           </div>
         )}
@@ -536,7 +536,7 @@ export default function Explore() {
                 onClick={() => handleFilterChange(() => setActiveCategory(cat))}
                 className="flex-shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition-all"
                 style={activeCategory === cat
-                  ? { background: "var(--terra)", color: "white" }
+                  ? { background: "var(--terra)", color: "#000" }
                   : { background: "var(--warm-white)", color: "var(--muted-warm)" }
                 }
                 data-testid={`filter-cat-${cat.toLowerCase()}`}
@@ -563,7 +563,7 @@ export default function Explore() {
           <div className="flex rounded-full overflow-hidden" style={{ background: "var(--warm-white)" }} data-testid="toggle-vibe">
             {[{ value: "all", label: "All" }, { value: "casual", label: "Casual" }, { value: "competitive", label: "Competitive" }].map((v) => (
               <button key={v.value} onClick={() => handleFilterChange(() => setActiveVibe(v.value))} className="px-3 py-2 text-xs font-medium transition-all"
-                style={activeVibe === v.value ? { background: "var(--terra)", color: "white" } : { color: "var(--muted-warm)" }}
+                style={activeVibe === v.value ? { background: "var(--terra)", color: "#000" } : { color: "var(--muted-warm)" }}
                 data-testid={`vibe-filter-${v.value}`}>{v.label}</button>
             ))}
           </div>
@@ -596,7 +596,7 @@ export default function Explore() {
                 Clear All Filters
               </button>
               {isAuthenticated && (
-                <button onClick={() => setShowProposalModal(true)} className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold text-white" style={{ background: "var(--terra)" }} data-testid="button-propose-empty-state">
+                <button onClick={() => setShowProposalModal(true)} className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold text-black" style={{ background: "var(--terra)" }} data-testid="button-propose-empty-state">
                   <PlusCircle className="w-4 h-4" /> Propose a Club
                 </button>
               )}
@@ -655,8 +655,8 @@ export default function Explore() {
             {isAuthenticated && (
               <div className="px-4 mt-4">
                 <button onClick={() => setShowProposalModal(true)} className="w-full text-left" data-testid="card-propose-club">
-                  <div className="rounded-2xl p-6 text-center space-y-3" style={{ background: "var(--terra-pale)", border: "1.5px dashed rgba(139,92,246,0.4)" }}>
-                    <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto" style={{ background: "rgba(139,92,246,0.15)" }}>
+                  <div className="rounded-2xl p-6 text-center space-y-3" style={{ background: "var(--terra-pale)", border: "1.5px dashed rgba(255,255,255,0.2)" }}>
+                    <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto" style={{ background: "rgba(255,255,255,0.08)" }}>
                       <PlusCircle className="w-6 h-6" style={{ color: "var(--terra)" }} />
                     </div>
                     <h3 className="font-display text-base font-bold" style={{ color: "var(--terra)" }}>Don't see your hobby?</h3>

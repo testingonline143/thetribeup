@@ -118,7 +118,7 @@ export function UpcomingEvents() {
                   <button
                     onClick={(e) => handleShareEvent(event, e)}
                     className="w-full rounded-[10px] py-2 text-xs font-semibold flex items-center justify-center gap-1.5"
-                    style={{ background: "var(--terra-pale)", color: "var(--terra-light)", border: "1px solid rgba(139,92,246,0.3)" }}
+                    style={{ background: "var(--terra-pale)", color: "var(--terra-light)", border: "1px solid rgba(255,255,255,0.15)" }}
                     data-testid={`button-share-rsvp-${event.id}`}
                   >
                     <Share2 className="w-3 h-3" />
@@ -129,7 +129,7 @@ export function UpcomingEvents() {
                     onClick={(e) => { e.stopPropagation(); rsvpMutation.mutate(event.id); }}
                     disabled={rsvpMutation.isPending}
                     className="w-full rounded-[10px] py-2 text-xs font-semibold disabled:opacity-50"
-                    style={{ background: "var(--terra)", color: "white" }}
+                    style={{ background: "var(--terra)", color: "#000" }}
                     data-testid={`button-rsvp-${event.id}`}
                   >
                     Count Me In

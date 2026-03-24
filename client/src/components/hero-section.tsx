@@ -75,7 +75,7 @@ export function HeroSection() {
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: "radial-gradient(ellipse 80% 50% at 50% 60%, rgba(139,92,246,0.15) 0%, transparent 70%)",
+          background: "radial-gradient(ellipse 80% 50% at 50% 60%, rgba(255,255,255,0.08) 0%, transparent 70%)",
         }}
         aria-hidden="true"
       />
@@ -118,12 +118,12 @@ export function HeroSection() {
           transition={{ duration: 0.5, delay: 0.05 }}
           className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-8 text-[11px] font-bold tracking-widest uppercase"
           style={{
-            background: "rgba(139,92,246,0.12)",
-            border: "1px solid rgba(139,92,246,0.25)",
+            background: "rgba(255,255,255,0.07)",
+            border: "1px solid rgba(255,255,255,0.12)",
             color: "var(--terra-light)",
           }}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#8B5CF6] animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
           India's Hobby Club Platform
         </motion.div>
 
@@ -171,7 +171,7 @@ export function HeroSection() {
             style={{
               background: "var(--terra)",
               color: "white",
-              boxShadow: "0 4px 32px rgba(139,92,246,0.45)",
+              boxShadow: "0 4px 32px rgba(0,0,0,0.5)",
             }}
             data-testid="button-explore-clubs"
           >
@@ -202,10 +202,10 @@ export function HeroSection() {
               key={city}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium tracking-wide"
               style={{
-                background: cityIndex === i ? "rgba(139,92,246,0.2)" : "rgba(255,255,255,0.05)",
+                background: cityIndex === i ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.05)",
                 color: cityIndex === i ? "var(--terra-light)" : "rgba(255,255,255,0.35)",
                 border: "1px solid",
-                borderColor: cityIndex === i ? "rgba(139,92,246,0.35)" : "rgba(255,255,255,0.06)",
+                borderColor: cityIndex === i ? "rgba(0,0,0,0.4)" : "rgba(255,255,255,0.06)",
                 transition: "all 0.4s ease",
               }}
               data-testid={`pill-city-${city.toLowerCase()}`}

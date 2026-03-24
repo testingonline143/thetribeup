@@ -353,7 +353,7 @@ function ClubDetailContent({ club }: { club: Club }) {
 
         <div className="absolute bottom-0 left-0 right-0 px-6 pb-5 z-[5]">
           <div className="flex items-center gap-2 flex-wrap mb-1.5">
-            <span className="inline-flex items-center gap-1.5 text-white text-[11px] font-bold uppercase tracking-[1.5px] px-2.5 py-1 rounded-md" style={{ background: 'var(--terra)' }} data-testid="badge-category">
+            <span className="inline-flex items-center gap-1.5 text-black text-[11px] font-bold uppercase tracking-[1.5px] px-2.5 py-1 rounded-md" style={{ background: 'var(--terra)' }} data-testid="badge-category">
               {club.category}
             </span>
             {club.schedule && (
@@ -376,7 +376,7 @@ function ClubDetailContent({ club }: { club: Club }) {
         </div>
       </div>
 
-      <div className="mx-6 mt-3 rounded-2xl p-4" style={{ background: 'linear-gradient(135deg, var(--terra-pale), rgba(139,92,246,0.05))', border: '1.5px solid rgba(139,92,246,0.25)' }} data-testid="card-founding">
+      <div className="mx-6 mt-3 rounded-2xl p-4" style={{ background: 'linear-gradient(135deg, var(--terra-pale), rgba(255,255,255,0.03))', border: '1.5px solid rgba(255,255,255,0.12)' }} data-testid="card-founding">
         <div className="flex items-center justify-between mb-2.5">
           <div className="font-display text-[15px] font-bold text-foreground flex items-center gap-1.5">
             <Star className="w-4 h-4 text-[var(--terra)]" />
@@ -386,7 +386,7 @@ function ClubDetailContent({ club }: { club: Club }) {
             {allFoundingTaken ? "Full" : `${club.foundingTaken ?? 0}/${club.foundingTotal ?? 20}`}
           </div>
         </div>
-        <div className="w-full rounded-full overflow-hidden" style={{ height: 6, background: 'rgba(139,92,246,0.15)' }} data-testid="progress-founding">
+        <div className="w-full rounded-full overflow-hidden" style={{ height: 6, background: 'rgba(255,255,255,0.08)' }} data-testid="progress-founding">
           <div
             className="h-full rounded-full transition-all"
             style={{ width: `${Math.min(100, foundingProgress)}%`, background: allFoundingTaken ? 'var(--terra)' : 'linear-gradient(90deg, var(--terra), #C4B5FD)' }}
@@ -508,7 +508,7 @@ function ClubDetailContent({ club }: { club: Club }) {
       )}
 
       {pinnedAnnouncement && (
-        <div className="mx-6 mt-3 rounded-2xl p-3.5 flex items-start gap-3" style={{ background: "var(--terra-pale)", border: "1.5px solid rgba(139,92,246,0.3)" }} data-testid="banner-pinned-announcement">
+        <div className="mx-6 mt-3 rounded-2xl p-3.5 flex items-start gap-3" style={{ background: "var(--terra-pale)", border: "1.5px solid rgba(255,255,255,0.15)" }} data-testid="banner-pinned-announcement">
           <Megaphone className="w-4 h-4 text-[var(--terra)] shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <div className="font-display font-bold text-sm text-[var(--terra)]">{pinnedAnnouncement.title}</div>
@@ -545,7 +545,7 @@ function ClubDetailContent({ club }: { club: Club }) {
         <>
           {isOwner && (
             <div className="px-6 py-3" data-testid="section-organiser-controls">
-              <div className="rounded-2xl p-4 space-y-3" style={{ background: 'var(--warm-white)', border: '1.5px solid rgba(139,92,246,0.3)' }}>
+              <div className="rounded-2xl p-4 space-y-3" style={{ background: 'var(--warm-white)', border: '1.5px solid rgba(255,255,255,0.15)' }}>
                 <h3 className="text-xs font-bold text-[var(--terra)] uppercase tracking-wider flex items-center gap-2">
                   <Settings className="w-3.5 h-3.5" />
                   Organiser Controls
@@ -609,7 +609,7 @@ function ClubDetailContent({ club }: { club: Club }) {
 
           {activity && (activity.recentJoins > 0 || activity.totalEvents > 0) && (
             <div className="px-6 py-4" data-testid="section-recent-activity">
-              <div className="rounded-2xl p-4 space-y-2" style={{ background: 'var(--warm-white)', border: '1.5px solid rgba(139,92,246,0.25)' }}>
+              <div className="rounded-2xl p-4 space-y-2" style={{ background: 'var(--warm-white)', border: '1.5px solid rgba(255,255,255,0.12)' }}>
                 <h3 className="font-display text-base font-bold text-foreground">Recent Activity</h3>
                 {activity.recentJoins > 0 && (
                   <div className="flex items-center gap-2 text-sm" data-testid="text-recent-joins">
@@ -663,7 +663,7 @@ function ClubDetailContent({ club }: { club: Club }) {
               <h2 className="text-[10px] font-bold text-[var(--muted-warm)] uppercase tracking-widest mb-2">Tags</h2>
               <div className="flex flex-wrap gap-2">
                 {tags.map((tag, i) => (
-                  <span key={i} className="rounded-full px-3 py-1.5 text-xs font-medium text-[var(--terra)]" style={{ background: 'var(--terra-pale)', border: '1.5px solid rgba(139,92,246,0.2)' }} data-testid={`tag-${i}`}>
+                  <span key={i} className="rounded-full px-3 py-1.5 text-xs font-medium text-[var(--terra)]" style={{ background: 'var(--terra-pale)', border: '1.5px solid rgba(255,255,255,0.1)' }} data-testid={`tag-${i}`}>
                     {tag}
                   </span>
                 ))}
@@ -896,7 +896,7 @@ function ClubDetailContent({ club }: { club: Club }) {
             </p>
             <button
               onClick={() => setShowJoinForm(true)}
-              className="rounded-xl px-6 py-3 font-display font-bold text-sm text-white"
+              className="rounded-xl px-6 py-3 font-display font-bold text-sm text-black"
               style={{ background: 'var(--terra)' }}
               data-testid="button-rejoin"
             >
@@ -961,7 +961,7 @@ function ClubDetailContent({ club }: { club: Club }) {
             <button
               onClick={handleJoinSubmit}
               disabled={joinMutation.isPending}
-              className="w-full text-white rounded-xl py-4 font-display font-bold text-lg disabled:opacity-50"
+              className="w-full text-black rounded-xl py-4 font-display font-bold text-lg disabled:opacity-50"
               style={{ background: 'var(--terra)', boxShadow: 'var(--warm-shadow)' }}
               data-testid="button-send-join"
             >
@@ -975,7 +975,7 @@ function ClubDetailContent({ club }: { club: Club }) {
             <a
               href="/login"
               className="flex items-center justify-center gap-2 w-full text-center rounded-2xl py-4 font-display font-bold italic text-lg tracking-tight transition-all active:scale-[0.98]"
-              style={{ background: 'var(--terra)', color: 'white', boxShadow: '0 4px 20px rgba(139,92,246,0.45)' }}
+              style={{ background: 'var(--terra)', color: '#000', boxShadow: '0 4px 20px rgba(0,0,0,0.5)' }}
               data-testid="button-signin-to-join"
             >
               Sign In to Join Free
@@ -993,7 +993,7 @@ function ClubDetailContent({ club }: { club: Club }) {
               <button
                 onClick={() => setShowJoinForm(true)}
                 className="flex-[2] rounded-2xl py-4 font-display font-bold italic text-base tracking-tight flex items-center justify-center gap-2 transition-all active:scale-[0.97]"
-                style={{ background: 'var(--terra)', color: 'white', boxShadow: '0 4px 20px rgba(139,92,246,0.45)' }}
+                style={{ background: 'var(--terra)', color: '#000', boxShadow: '0 4px 20px rgba(0,0,0,0.5)' }}
                 data-testid="button-join"
               >
                 Join the Tribe <ArrowRight className="w-4 h-4" />
@@ -1125,7 +1125,7 @@ function ClubDetailContent({ club }: { club: Club }) {
               </div>
               <button
                 onClick={() => { setShowJoinSuccessSheet(false); navigate("/explore"); }}
-                className="mt-1 rounded-full px-7 py-3 font-bold text-[14px] text-white transition-all active:scale-[0.98]"
+                className="mt-1 rounded-full px-7 py-3 font-bold text-[14px] text-black transition-all active:scale-[0.98]"
                 style={{ background: "var(--terra)" }}
                 data-testid="button-back-to-exploring"
               >
@@ -1201,7 +1201,7 @@ function ClubEvents({ clubId, clubName, isAuthenticated }: { clubId: string; clu
                     <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
                       <span className="font-display font-bold text-foreground text-sm truncate">{event.title}</span>
                       {event.recurrenceRule && (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0" style={{ background: 'rgba(139,92,246,0.15)', color: 'var(--terra)' }} data-testid={`badge-recurring-${event.id}`}>
+                        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0" style={{ background: 'rgba(255,255,255,0.08)', color: 'var(--terra)' }} data-testid={`badge-recurring-${event.id}`}>
                           <Repeat className="w-2.5 h-2.5" />
                           {event.recurrenceRule === "weekly" ? "Weekly" : event.recurrenceRule === "biweekly" ? "Bi-weekly" : "Monthly"}
                         </span>
@@ -1258,7 +1258,7 @@ function RatingSection({
         <button
           onClick={() => setShowRatingForm(true)}
           className="w-full rounded-xl p-3 flex items-center justify-center gap-2 text-sm font-semibold text-[var(--terra)] transition-colors"
-          style={{ background: 'var(--terra-pale)', border: '1.5px solid rgba(139,92,246,0.25)' }}
+          style={{ background: 'var(--terra-pale)', border: '1.5px solid rgba(255,255,255,0.12)' }}
           data-testid="button-rate-club"
         >
           <Star className="w-4 h-4" />
@@ -1328,7 +1328,7 @@ function RatingSection({
               }
             }}
             disabled={selectedRating === 0 || ratingMutation.isPending}
-            className="flex-1 rounded-lg py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            className="flex-1 rounded-lg py-2.5 text-sm font-semibold text-black disabled:opacity-50"
             style={{ background: 'var(--terra)' }}
             data-testid="button-submit-rating"
           >
@@ -1523,7 +1523,7 @@ function MomentsTab({
           {isOrganiser && (
             <span
               className="text-[11px] font-bold px-2 py-0.5 rounded-full"
-              style={{ background: "var(--terra)", color: "white" }}
+              style={{ background: "var(--terra)", color: "#000" }}
             >
               Organiser
             </span>
@@ -1532,7 +1532,7 @@ function MomentsTab({
         {canPost && (
           <button
             onClick={() => setShowPostForm(p => !p)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold text-white transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold text-black transition-all"
             style={{ background: showPostForm ? "var(--warm-white)" : "var(--terra)" }}
             data-testid="button-share-moment"
           >
@@ -1545,7 +1545,7 @@ function MomentsTab({
       {showPostForm && canPost && (
         <div
           className="rounded-xl p-4 space-y-3"
-          style={{ background: "var(--warm-white)", border: "1.5px solid rgba(139,92,246,0.3)" }}
+          style={{ background: "var(--warm-white)", border: "1.5px solid rgba(255,255,255,0.15)" }}
           data-testid="form-post-moment"
         >
           <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--terra)" }}>
@@ -1578,7 +1578,7 @@ function MomentsTab({
           <button
             onClick={() => postMutation.mutate()}
             disabled={postMutation.isPending || !caption.trim()}
-            className="w-full py-2.5 rounded-lg text-sm font-bold text-white disabled:opacity-50 transition-all"
+            className="w-full py-2.5 rounded-lg text-sm font-bold text-black disabled:opacity-50 transition-all"
             style={{ background: "var(--terra)" }}
             data-testid="button-submit-moment"
           >
@@ -1613,7 +1613,7 @@ function MomentsTab({
             {authorDisplay && (
               <div className="px-3.5 pt-3 pb-1 flex items-center gap-2">
                 <div
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0"
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-black shrink-0"
                   style={{ background: isMyMoment ? "var(--terra)" : "var(--ink2)" }}
                 >
                   {authorDisplay.charAt(0).toUpperCase()}

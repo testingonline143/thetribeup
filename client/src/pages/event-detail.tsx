@@ -463,7 +463,7 @@ export default function EventDetail() {
           </>
         ) : (
           <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'linear-gradient(160deg, #1C1028 0%, #2D1B69 40%, #0F0720 100%)' }}>
-            <div className="absolute inset-0" style={{ background: 'radial-gradient(circle at 40% 50%, rgba(139,92,246,0.35) 0%, transparent 60%)' }} />
+            <div className="absolute inset-0" style={{ background: 'radial-gradient(circle at 40% 50%, rgba(0,0,0,0.4) 0%, transparent 60%)' }} />
             <span className="text-[80px] select-none relative z-[2]">{club?.emoji || ""}</span>
             <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 40%, var(--cream) 100%)' }} />
           </div>
@@ -489,7 +489,7 @@ export default function EventDetail() {
       </div>
 
       <div className="relative z-[5] px-6 -mt-8">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[1.5px] px-2.5 py-1.5 rounded-md mb-2" style={{ background: 'var(--terra-pale)', color: 'var(--terra)', border: '1px solid rgba(139,92,246,0.25)' }}>
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[1.5px] px-2.5 py-1.5 rounded-md mb-2" style={{ background: 'var(--terra-pale)', color: 'var(--terra)', border: '1px solid rgba(255,255,255,0.12)' }}>
           {club?.emoji && <span>{club.emoji}</span>} {club?.category || "Event"} {club && <span>&middot; {club.name}</span>}
         </span>
 
@@ -514,7 +514,7 @@ export default function EventDetail() {
         )}
 
         {eventData.recurrenceRule && (
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl mb-4" style={{ background: 'rgba(139,92,246,0.1)', border: '1.5px solid rgba(139,92,246,0.25)' }} data-testid="badge-recurrence-info">
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl mb-4" style={{ background: 'rgba(255,255,255,0.06)', border: '1.5px solid rgba(255,255,255,0.12)' }} data-testid="badge-recurrence-info">
             <Repeat className="w-4 h-4 text-[var(--terra)]" />
             <span className="text-xs font-semibold text-[var(--terra)]">
               Recurring event — every {eventData.recurrenceRule === "weekly" ? "week" : eventData.recurrenceRule === "biweekly" ? "2 weeks" : "month"}
@@ -532,7 +532,7 @@ export default function EventDetail() {
                   return (
                     <div
                       key={rsvp.id}
-                      className="w-[30px] h-[30px] rounded-full flex items-center justify-center text-[13px] font-bold text-white"
+                      className="w-[30px] h-[30px] rounded-full flex items-center justify-center text-[13px] font-bold text-black"
                       style={{ background: ['var(--terra)', 'var(--green-accent)', 'var(--gold)'][colorIdx], border: '2px solid var(--cream)' }}
                     >
                       {letter}
@@ -545,7 +545,7 @@ export default function EventDetail() {
               </span>
             </div>
             {spotsLeft > 0 && (
-              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap" style={{ background: 'rgba(139,92,246,0.15)', color: 'var(--terra)', border: '1px solid rgba(139,92,246,0.3)' }}>
+              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap" style={{ background: 'rgba(255,255,255,0.08)', color: 'var(--terra)', border: '1px solid rgba(255,255,255,0.15)' }}>
                 {spotsLeft} left
               </span>
             )}
@@ -555,7 +555,7 @@ export default function EventDetail() {
         <div className="rounded-2xl p-4 sm:p-5 mb-3" style={{ background: 'var(--warm-white)', border: '1.5px solid var(--warm-border)' }}>
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-[38px] h-[38px] rounded-[11px] flex items-center justify-center shrink-0" style={{ background: 'var(--terra-pale)', border: '1px solid rgba(139,92,246,0.2)' }}>
+              <div className="w-[38px] h-[38px] rounded-[11px] flex items-center justify-center shrink-0" style={{ background: 'var(--terra-pale)', border: '1px solid rgba(255,255,255,0.1)' }}>
                 <Calendar className="w-4 h-4 text-[var(--terra)]" />
               </div>
               <div>
@@ -569,7 +569,7 @@ export default function EventDetail() {
             </div>
 
             <div className="flex items-center gap-3" style={{ borderTop: '1px solid var(--warm-border)', paddingTop: '12px' }}>
-              <div className="w-[38px] h-[38px] rounded-[11px] flex items-center justify-center shrink-0" style={{ background: 'var(--terra-pale)', border: '1px solid rgba(139,92,246,0.2)' }}>
+              <div className="w-[38px] h-[38px] rounded-[11px] flex items-center justify-center shrink-0" style={{ background: 'var(--terra-pale)', border: '1px solid rgba(255,255,255,0.1)' }}>
                 <MapPin className="w-4 h-4 text-[var(--terra)]" />
               </div>
               <div>
@@ -591,7 +591,7 @@ export default function EventDetail() {
 
             {ticketTypes.length > 0 && (
               <div className="flex items-center gap-3" style={{ borderTop: '1px solid var(--warm-border)', paddingTop: '12px' }}>
-                <div className="w-[38px] h-[38px] rounded-[11px] flex items-center justify-center shrink-0" style={{ background: 'var(--terra-pale)', border: '1px solid rgba(139,92,246,0.2)' }}>
+                <div className="w-[38px] h-[38px] rounded-[11px] flex items-center justify-center shrink-0" style={{ background: 'var(--terra-pale)', border: '1px solid rgba(255,255,255,0.1)' }}>
                   <Ticket className="w-4 h-4 text-[var(--terra)]" />
                 </div>
                 <div>
@@ -760,7 +760,7 @@ export default function EventDetail() {
                 onClick={() => { if (commentText.trim()) commentMutation.mutate(commentText); }}
                 disabled={!commentText.trim() || commentMutation.isPending}
                 className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 disabled:opacity-40 transition-opacity"
-                style={{ background: 'var(--terra)', color: 'white' }}
+                style={{ background: 'var(--terra)', color: '#000' }}
                 data-testid="button-send-event-comment"
               >
                 <Send className="w-4 h-4" />
@@ -808,7 +808,7 @@ export default function EventDetail() {
                   proceedWithForm(order);
                 }}
                 disabled={formLoading || paymentLoading}
-                className="w-full py-3.5 rounded-2xl font-bold text-white flex items-center justify-center gap-2 disabled:opacity-60"
+                className="w-full py-3.5 rounded-2xl font-bold text-black flex items-center justify-center gap-2 disabled:opacity-60"
                 style={{ background: "var(--terra)" }}
                 data-testid="button-proceed-to-pay"
               >
@@ -828,7 +828,7 @@ export default function EventDetail() {
         )}
 
         {justRsvpd && !isPast && (
-          <div className="rounded-2xl p-5 mb-3 text-center" style={{ background: 'var(--warm-white)', border: '1.5px solid rgba(139,92,246,0.35)' }} data-testid="card-rsvp-success">
+          <div className="rounded-2xl p-5 mb-3 text-center" style={{ background: 'var(--warm-white)', border: '1.5px solid rgba(0,0,0,0.4)' }} data-testid="card-rsvp-success">
             <CheckCircle2 className="w-10 h-10 text-[var(--terra)] mx-auto mb-2" />
             <h3 className="font-display text-lg font-bold text-foreground mb-1">You're in!</h3>
             <p className="text-sm text-[var(--muted-warm)] mb-3">Bring your friends along — the more the merrier!</p>
@@ -836,7 +836,7 @@ export default function EventDetail() {
               <button
                 onClick={() => downloadCalendarFile(eventData, clubName)}
                 className="w-full rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2"
-                style={{ background: 'var(--terra)', color: 'white' }}
+                style={{ background: 'var(--terra)', color: '#000' }}
                 data-testid="button-add-to-calendar"
               >
                 <CalendarPlus className="w-4 h-4" />
@@ -845,7 +845,7 @@ export default function EventDetail() {
               <button
                 onClick={() => handleShareAfterRsvp(eventData, clubName)}
                 className="w-full rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2"
-                style={{ background: 'var(--terra-pale)', color: 'var(--terra)', border: '1px solid rgba(139,92,246,0.3)' }}
+                style={{ background: 'var(--terra-pale)', color: 'var(--terra)', border: '1px solid rgba(255,255,255,0.15)' }}
                 data-testid="button-share-after-rsvp"
               >
                 <Share2 className="w-4 h-4" />
@@ -856,7 +856,7 @@ export default function EventDetail() {
         )}
 
         {hasRsvp && !isPast && userRsvp && (
-          <div className="rounded-2xl p-5 mb-3" style={{ background: 'var(--warm-white)', border: '1.5px solid rgba(139,92,246,0.35)' }} data-testid="card-my-ticket">
+          <div className="rounded-2xl p-5 mb-3" style={{ background: 'var(--warm-white)', border: '1.5px solid rgba(0,0,0,0.4)' }} data-testid="card-my-ticket">
             <div className="flex items-center gap-2 mb-4">
               <Ticket className="w-5 h-5 text-[var(--terra)]" />
               <h3 className="font-display text-lg font-bold text-foreground">My Ticket</h3>
@@ -899,7 +899,7 @@ export default function EventDetail() {
               <button
                 onClick={() => downloadCalendarFile(eventData, clubName)}
                 className="mt-3 w-full rounded-xl py-2.5 text-sm font-semibold flex items-center justify-center gap-2"
-                style={{ background: 'var(--cream)', color: 'var(--terra)', border: '1.5px solid rgba(139,92,246,0.25)' }}
+                style={{ background: 'var(--cream)', color: 'var(--terra)', border: '1.5px solid rgba(255,255,255,0.12)' }}
                 data-testid="button-add-to-calendar-ticket"
               >
                 <CalendarPlus className="w-4 h-4" />
@@ -958,7 +958,7 @@ export default function EventDetail() {
               <button
                 onClick={() => { window.location.href = "/login"; }}
                 className="flex-[2] rounded-2xl py-4 font-display text-base font-bold italic flex items-center justify-center gap-2 transition-all"
-                style={{ background: 'var(--terra)', color: 'white', letterSpacing: '-0.3px' }}
+                style={{ background: 'var(--terra)', color: '#000', letterSpacing: '-0.3px' }}
                 data-testid="button-sign-in-rsvp"
               >
                 Sign In to Book
@@ -1009,7 +1009,7 @@ export default function EventDetail() {
                 onClick={handleRsvpClick}
                 disabled={rsvpMutation.isPending || formLoading || paymentLoading || verifyPaymentMutation.isPending}
                 className="flex-[2] rounded-2xl py-4 font-display text-base font-bold italic flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-                style={{ background: 'var(--terra)', color: 'white', letterSpacing: '-0.3px' }}
+                style={{ background: 'var(--terra)', color: '#000', letterSpacing: '-0.3px' }}
                 data-testid="button-rsvp-non-member"
               >
                 {(rsvpMutation.isPending || formLoading || verifyPaymentMutation.isPending)
@@ -1033,7 +1033,7 @@ export default function EventDetail() {
                 onClick={handleRsvpClick}
                 disabled={rsvpMutation.isPending || formLoading || paymentLoading || verifyPaymentMutation.isPending}
                 className="flex-[2] rounded-2xl py-4 font-display text-base font-bold italic flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-                style={{ background: 'var(--terra)', color: 'white', letterSpacing: '-0.3px' }}
+                style={{ background: 'var(--terra)', color: '#000', letterSpacing: '-0.3px' }}
                 data-testid="button-rsvp"
               >
                 {(rsvpMutation.isPending || formLoading || verifyPaymentMutation.isPending)
@@ -1104,7 +1104,7 @@ export default function EventDetail() {
                     className="rounded-2xl p-4 transition-all"
                     style={{
                       background: isSelected ? 'var(--terra-pale)' : 'var(--cream)',
-                      border: `1.5px solid ${isSelected ? 'rgba(139,92,246,0.5)' : 'var(--warm-border)'}`,
+                      border: `1.5px solid ${isSelected ? 'rgba(255,255,255,0.25)' : 'var(--warm-border)'}`,
                     }}
                     data-testid={`ticket-option-${tt.id}`}
                   >
@@ -1120,8 +1120,8 @@ export default function EventDetail() {
                         onClick={() => setSelectedTicketTypeId(tt.id)}
                         className="shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all"
                         style={isSelected
-                          ? { background: 'var(--terra)', color: 'white' }
-                          : { background: 'var(--warm-white)', color: 'var(--terra)', border: '1.5px solid rgba(139,92,246,0.35)' }}
+                          ? { background: 'var(--terra)', color: '#000' }
+                          : { background: 'var(--warm-white)', color: 'var(--terra)', border: '1.5px solid rgba(0,0,0,0.4)' }}
                         data-testid={`button-select-ticket-${tt.id}`}
                       >
                         {isSelected ? <><CheckCircle2 className="w-3.5 h-3.5 inline -mt-0.5 mr-0.5" />Selected</> : "Select"}
@@ -1136,7 +1136,7 @@ export default function EventDetail() {
                 onClick={handleTicketContinue}
                 disabled={selectedTicketTypeId === null || formLoading}
                 className="w-full rounded-2xl py-4 font-display text-base font-bold italic flex items-center justify-center gap-2 transition-all disabled:opacity-40"
-                style={{ background: 'var(--terra)', color: 'white', letterSpacing: '-0.3px' }}
+                style={{ background: 'var(--terra)', color: '#000', letterSpacing: '-0.3px' }}
                 data-testid="button-ticket-continue"
               >
                 {formLoading ? <><Loader2 className="w-4 h-4 animate-spin" />Please wait...</> : "Continue \u2192"}
@@ -1204,7 +1204,7 @@ export default function EventDetail() {
               <button
                 onClick={handleSurveySubmit}
                 disabled={rsvpMutation.isPending || paymentLoading || (pendingFormMandatory && pendingFormQuestions.some(q => !(formAnswers[q.id] ?? "").trim()))}
-                className="flex-[2] py-3 rounded-2xl text-sm font-bold text-white disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-[2] py-3 rounded-2xl text-sm font-bold text-black disabled:opacity-50 flex items-center justify-center gap-2"
                 style={{ background: 'var(--terra)' }}
                 data-testid="button-survey-submit"
               >

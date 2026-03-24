@@ -44,18 +44,18 @@ export function BottomNav() {
   const activeTab = getActiveTab(location);
 
   const leftTabsRegular = [
-    { path: "/explore", label: "CLUBS", icon: Users },
-    { path: "/events", label: "EVENTS", icon: Calendar },
+    { path: "/explore", label: "Clubs", icon: Users },
+    { path: "/events", label: "Events", icon: Calendar },
   ];
 
   const leftTabsOrganiser = [
-    { path: "/organizer", label: "MANAGE", icon: LayoutGrid, badge: pendingCount },
-    { path: "/events", label: "EVENTS", icon: Calendar },
+    { path: "/organizer", label: "Manage", icon: LayoutGrid, badge: pendingCount },
+    { path: "/events", label: "Events", icon: Calendar },
   ];
 
   const rightTabs = [
-    { path: "/home", label: "FEED", icon: Home },
-    { path: "/profile", label: "PROFILE", icon: User, navigateTo: isOrganiser ? undefined : "/my-clubs" },
+    { path: "/home", label: "Feed", icon: Home },
+    { path: "/profile", label: "Profile", icon: User, navigateTo: isOrganiser ? undefined : "/my-clubs" },
   ];
 
   const leftTabs = isOrganiser ? leftTabsOrganiser : leftTabsRegular;
@@ -67,42 +67,41 @@ export function BottomNav() {
       <button
         key={key}
         onClick={() => navigate(tab.navigateTo ?? tab.path)}
-        className="flex flex-col items-center gap-1 px-3 py-1 transition-colors relative flex-1"
+        className="flex flex-col items-center justify-center gap-1 flex-1 py-2 transition-all active:scale-95"
         data-testid={`tab-${tab.label.toLowerCase()}`}
       >
-        <div
-          className="flex items-center justify-center rounded-full transition-all relative"
-          style={{
-            width: isActive ? 44 : 28,
-            height: 28,
-            background: isActive ? "rgba(139,92,246,0.15)" : "transparent",
-          }}
-        >
+        <div className="relative">
           <Icon
-            className={isActive ? "w-6 h-6" : "w-5 h-5"}
-            style={{ opacity: isActive ? 1 : 0.4, color: isActive ? "var(--terra)" : "rgba(255,255,255,0.6)" }}
+            style={{
+              width: 24,
+              height: 24,
+              color: isActive ? "#FFFFFF" : "#4A4A4A",
+              strokeWidth: isActive ? 2.2 : 1.8,
+              transition: "color 0.15s ease",
+            }}
           />
           {tab.badge !== undefined && tab.badge > 0 && (
             <span
               className="absolute rounded-full"
               style={{
-                top: -2,
-                right: -2,
+                top: -3,
+                right: -3,
                 width: 8,
                 height: 8,
-                background: "var(--terra)",
-                border: "1.5px solid rgba(9,9,11,0.97)",
+                background: "#FFFFFF",
+                border: "1.5px solid #000",
               }}
               data-testid="badge-manage-pending"
             />
           )}
         </div>
         <span
-          className="font-bold tracking-wider uppercase"
           style={{
-            fontSize: "11px",
-            letterSpacing: "0.6px",
-            color: isActive ? "var(--terra)" : "rgba(255,255,255,0.35)",
+            fontSize: "10px",
+            fontWeight: isActive ? 600 : 400,
+            letterSpacing: "0.2px",
+            color: isActive ? "#FFFFFF" : "#4A4A4A",
+            transition: "color 0.15s ease",
           }}
         >
           {tab.label}
@@ -116,31 +115,27 @@ export function BottomNav() {
       <nav
         className="fixed bottom-0 left-0 right-0 z-50"
         style={{
-          background: "rgba(24,24,27,0.97)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-          borderTop: "1px solid rgba(255,255,255,0.06)",
+          background: "#0A0A0A",
+          borderTop: "1px solid #1E1E1E",
           paddingBottom: "env(safe-area-inset-bottom, 0px)",
         }}
         data-testid="nav-bottom"
       >
-        <div className="flex items-center h-16 max-w-lg mx-auto px-2">
+        <div className="flex items-center h-[60px] max-w-lg mx-auto px-1">
           {leftTabs.map((tab) => renderTab(tab, tab.path))}
 
           {isCreator && (
-            <div className="flex flex-col items-center flex-1 relative" style={{ minWidth: 56 }}>
+            <div className="flex flex-col items-center justify-center flex-1">
               <button
                 onClick={() => setDrawerOpen(true)}
-                className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-transform"
+                className="w-12 h-12 rounded-full flex items-center justify-center active:scale-95 transition-transform"
                 style={{
-                  background: "var(--terra)",
-                  position: "absolute",
-                  bottom: -4,
-                  boxShadow: "0 4px 24px rgba(139,92,246,0.5)",
+                  background: "#FFFFFF",
+                  boxShadow: "0 2px 12px rgba(255,255,255,0.15)",
                 }}
                 data-testid="button-fab"
               >
-                <Plus className="w-6 h-6 text-white" />
+                <Plus className="w-5 h-5" style={{ color: "#000000", strokeWidth: 2.5 }} />
               </button>
             </div>
           )}
@@ -153,7 +148,7 @@ export function BottomNav() {
         <Drawer.Portal>
           <Drawer.Overlay
             className="fixed inset-0 z-50"
-            style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(4px)" }}
+            style={{ background: "rgba(0,0,0,0.8)" }}
           />
           <Drawer.Content
             className="fixed bottom-0 left-0 right-0 z-50 outline-none"
@@ -161,40 +156,40 @@ export function BottomNav() {
             data-testid="drawer-fab-actions"
           >
             <div
-              className="rounded-t-[24px] px-5 pt-3 pb-10"
-              style={{ background: "#18181B", borderTop: "1px solid rgba(255,255,255,0.08)" }}
+              className="rounded-t-[20px] px-4 pt-3 pb-10"
+              style={{ background: "#111111", borderTop: "1px solid #222222" }}
             >
-              <div className="flex justify-center mb-4">
-                <div className="w-10 h-1 rounded-full" style={{ background: "rgba(255,255,255,0.15)" }} />
+              <div className="flex justify-center mb-5">
+                <div className="w-9 h-[3px] rounded-full" style={{ background: "#333333" }} />
               </div>
-              <div className="flex items-center justify-between mb-5">
-                <h3 className="font-display font-bold text-xl" style={{ color: "#FAFAFA" }}>Create</h3>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-lg text-white tracking-tight">Create</h3>
                 <button
                   onClick={() => setDrawerOpen(false)}
                   className="w-8 h-8 rounded-full flex items-center justify-center"
-                  style={{ background: "rgba(255,255,255,0.07)" }}
+                  style={{ background: "#222222" }}
                   data-testid="button-close-drawer"
                 >
-                  <X className="w-4 h-4" style={{ color: "rgba(255,255,255,0.6)" }} />
+                  <X className="w-4 h-4 text-white" />
                 </button>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <Link
                   href="/create?tab=club"
                   onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-4 p-4 rounded-[16px] transition-colors active:scale-[0.98]"
-                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
+                  className="flex items-center gap-4 p-4 rounded-[14px] active:scale-[0.98] transition-transform"
+                  style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
                   data-testid="action-create-club"
                 >
                   <div
                     className="w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0"
-                    style={{ background: "rgba(139,92,246,0.12)" }}
+                    style={{ background: "#2A2A2A" }}
                   >
-                    <Users className="w-5 h-5" style={{ color: "var(--terra)" }} />
+                    <Users className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <p className="font-bold text-[15px]" style={{ color: "#FAFAFA" }}>Create Club</p>
-                    <p className="text-[12px]" style={{ color: "rgba(255,255,255,0.45)" }}>Start your own community</p>
+                    <p className="font-semibold text-[15px] text-white">Create Club</p>
+                    <p className="text-[12px]" style={{ color: "#666666" }}>Start your own community</p>
                   </div>
                 </Link>
 
@@ -202,19 +197,19 @@ export function BottomNav() {
                   <Link
                     href="/create?tab=event"
                     onClick={() => setDrawerOpen(false)}
-                    className="flex items-center gap-4 p-4 rounded-[16px] transition-colors active:scale-[0.98]"
-                    style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
+                    className="flex items-center gap-4 p-4 rounded-[14px] active:scale-[0.98] transition-transform"
+                    style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
                     data-testid="action-create-event"
                   >
                     <div
                       className="w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0"
-                      style={{ background: "rgba(245,158,11,0.12)" }}
+                      style={{ background: "#2A2A2A" }}
                     >
-                      <Calendar className="w-5 h-5" style={{ color: "var(--gold)" }} />
+                      <Calendar className="w-5 h-5" style={{ color: "#F59E0B" }} />
                     </div>
                     <div>
-                      <p className="font-bold text-[15px]" style={{ color: "#FAFAFA" }}>Create Event</p>
-                      <p className="text-[12px]" style={{ color: "rgba(255,255,255,0.45)" }}>Schedule a meetup or activity</p>
+                      <p className="font-semibold text-[15px] text-white">Create Event</p>
+                      <p className="text-[12px]" style={{ color: "#666666" }}>Schedule a meetup or activity</p>
                     </div>
                   </Link>
                 )}
@@ -223,19 +218,19 @@ export function BottomNav() {
                   <Link
                     href="/organizer?tab=content"
                     onClick={() => setDrawerOpen(false)}
-                    className="flex items-center gap-4 p-4 rounded-[16px] transition-colors active:scale-[0.98]"
-                    style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
+                    className="flex items-center gap-4 p-4 rounded-[14px] active:scale-[0.98] transition-transform"
+                    style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
                     data-testid="action-create-post"
                   >
                     <div
                       className="w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0"
-                      style={{ background: "rgba(16,185,129,0.1)" }}
+                      style={{ background: "#2A2A2A" }}
                     >
-                      <PenLine className="w-5 h-5" style={{ color: "var(--green-accent)" }} />
+                      <PenLine className="w-5 h-5" style={{ color: "#10B981" }} />
                     </div>
                     <div>
-                      <p className="font-bold text-[15px]" style={{ color: "#FAFAFA" }}>Create Post</p>
-                      <p className="text-[12px]" style={{ color: "rgba(255,255,255,0.45)" }}>Share a moment with your club</p>
+                      <p className="font-semibold text-[15px] text-white">Create Post</p>
+                      <p className="text-[12px]" style={{ color: "#666666" }}>Share a moment with your club</p>
                     </div>
                   </Link>
                 )}

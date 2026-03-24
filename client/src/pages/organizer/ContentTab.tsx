@@ -32,13 +32,13 @@ function FaqsManager({ clubId }: { clubId: string }) {
     <div className="space-y-3" data-testid="section-faqs-manager">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h3 className="font-display text-base font-bold text-[var(--terra)]">FAQs</h3>
-        <button onClick={() => {if(showForm)resetForm();else setShowForm(true);}} className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--terra)] text-white" data-testid="button-add-faq"><Plus className="w-3 h-3"/>{showForm?"Cancel":"Add FAQ"}</button>
+        <button onClick={() => {if(showForm)resetForm();else setShowForm(true);}} className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--terra)] text-black" data-testid="button-add-faq"><Plus className="w-3 h-3"/>{showForm?"Cancel":"Add FAQ"}</button>
       </div>
       {showForm && (
         <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] p-4 space-y-3" style={{borderRadius:18}} data-testid="form-faq">
           <div><label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">Question</label><input type="text" placeholder="e.g. What should I bring?" value={question} onChange={e=>setQuestion(e.target.value)} className="w-full px-4 py-3 rounded-md border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--terra)]/30" data-testid="input-faq-question"/></div>
           <div><label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">Answer</label><textarea placeholder="Write the answer..." value={answer} onChange={e=>setAnswer(e.target.value)} rows={3} className="w-full px-4 py-3 rounded-md border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--terra)]/30 resize-none" data-testid="input-faq-answer"/></div>
-          <button onClick={handleSubmit} disabled={createMutation.isPending||updateMutation.isPending||!question.trim()||!answer.trim()} className="w-full bg-[var(--terra)] text-white rounded-md py-3 text-sm font-semibold disabled:opacity-50" data-testid="button-submit-faq">{createMutation.isPending||updateMutation.isPending?"Saving...":editingId?"Update FAQ":"Add FAQ"}</button>
+          <button onClick={handleSubmit} disabled={createMutation.isPending||updateMutation.isPending||!question.trim()||!answer.trim()} className="w-full bg-[var(--terra)] text-black rounded-md py-3 text-sm font-semibold disabled:opacity-50" data-testid="button-submit-faq">{createMutation.isPending||updateMutation.isPending?"Saving...":editingId?"Update FAQ":"Add FAQ"}</button>
         </div>
       )}
       {faqs.length===0 ? <div className="text-center py-8 text-muted-foreground text-sm" data-testid="text-no-faqs">No FAQs yet. Add some to help members!</div> : (
@@ -85,7 +85,7 @@ function ScheduleManager({ clubId }: { clubId: string }) {
     <div className="space-y-3" data-testid="section-schedule-manager">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h3 className="font-display text-base font-bold text-[var(--terra)]">Schedule</h3>
-        <button onClick={()=>{if(showForm)resetForm();else setShowForm(true);}} className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--terra)] text-white" data-testid="button-add-schedule"><Plus className="w-3 h-3"/>{showForm?"Cancel":"Add Entry"}</button>
+        <button onClick={()=>{if(showForm)resetForm();else setShowForm(true);}} className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--terra)] text-black" data-testid="button-add-schedule"><Plus className="w-3 h-3"/>{showForm?"Cancel":"Add Entry"}</button>
       </div>
       {showForm && (
         <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] p-4 space-y-3" style={{borderRadius:18}} data-testid="form-schedule">
@@ -96,7 +96,7 @@ function ScheduleManager({ clubId }: { clubId: string }) {
           </div>
           <div><label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">Activity</label><input type="text" placeholder="e.g. Morning Trek" value={activity} onChange={e=>setActivity(e.target.value)} className="w-full px-4 py-3 rounded-md border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--terra)]/30" data-testid="input-schedule-activity"/></div>
           <div><label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">Location</label><input type="text" placeholder="e.g. University Ground" value={location} onChange={e=>setLocation(e.target.value)} className="w-full px-4 py-3 rounded-md border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--terra)]/30" data-testid="input-schedule-location"/></div>
-          <button onClick={handleSubmit} disabled={createMutation.isPending||updateMutation.isPending||!startTime.trim()||!activity.trim()} className="w-full bg-[var(--terra)] text-white rounded-md py-3 text-sm font-semibold disabled:opacity-50" data-testid="button-submit-schedule">{createMutation.isPending||updateMutation.isPending?"Saving...":editingId?"Update Entry":"Add Entry"}</button>
+          <button onClick={handleSubmit} disabled={createMutation.isPending||updateMutation.isPending||!startTime.trim()||!activity.trim()} className="w-full bg-[var(--terra)] text-black rounded-md py-3 text-sm font-semibold disabled:opacity-50" data-testid="button-submit-schedule">{createMutation.isPending||updateMutation.isPending?"Saving...":editingId?"Update Entry":"Add Entry"}</button>
         </div>
       )}
       {entries.length===0 ? <div className="text-center py-8 text-muted-foreground text-sm" data-testid="text-no-schedule">No schedule entries yet. Add your club's weekly schedule!</div> : (
@@ -149,7 +149,7 @@ function MomentsManager({ clubId }: { clubId: string }) {
     <div className="space-y-3" data-testid="section-moments-manager">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h3 className="font-display text-base font-bold text-[var(--terra)]">Moments</h3>
-        <button onClick={()=>{if(showForm)resetForm();else setShowForm(true);}} className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--terra)] text-white" data-testid="button-add-moment"><Plus className="w-3 h-3"/>{showForm?"Cancel":"Add Moment"}</button>
+        <button onClick={()=>{if(showForm)resetForm();else setShowForm(true);}} className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--terra)] text-black" data-testid="button-add-moment"><Plus className="w-3 h-3"/>{showForm?"Cancel":"Add Moment"}</button>
       </div>
       {showForm && (
         <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] p-4 space-y-3" style={{borderRadius:18}} data-testid="form-moment">
@@ -157,9 +157,9 @@ function MomentsManager({ clubId }: { clubId: string }) {
           {!editingId&&<ImageUpload value={momentImageUrl} onChange={setMomentImageUrl} label="Photo (optional)"/>}
           <div>
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">Icon (optional)</label>
-            <div className="flex gap-2 flex-wrap">{MOMENT_ICONS.map(item=><button key={item.icon} onClick={()=>setSelectedIcon(selectedIcon===item.icon?"":item.icon)} className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${selectedIcon===item.icon?"bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(139,92,246,0.3)]":"bg-[var(--cream)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`} data-testid={`button-icon-${item.icon}`}>{item.label}</button>)}</div>
+            <div className="flex gap-2 flex-wrap">{MOMENT_ICONS.map(item=><button key={item.icon} onClick={()=>setSelectedIcon(selectedIcon===item.icon?"":item.icon)} className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${selectedIcon===item.icon?"bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(255,255,255,0.15)]":"bg-[var(--cream)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`} data-testid={`button-icon-${item.icon}`}>{item.label}</button>)}</div>
           </div>
-          <button onClick={handleSubmit} disabled={createMutation.isPending||updateMutation.isPending||!caption.trim()} className="w-full bg-[var(--terra)] text-white rounded-md py-3 text-sm font-semibold disabled:opacity-50" data-testid="button-submit-moment">{createMutation.isPending||updateMutation.isPending?"Saving...":editingId?"Update Moment":"Post Moment"}</button>
+          <button onClick={handleSubmit} disabled={createMutation.isPending||updateMutation.isPending||!caption.trim()} className="w-full bg-[var(--terra)] text-black rounded-md py-3 text-sm font-semibold disabled:opacity-50" data-testid="button-submit-moment">{createMutation.isPending||updateMutation.isPending?"Saving...":editingId?"Update Moment":"Post Moment"}</button>
         </div>
       )}
       {moments.length===0 ? <div className="text-center py-8 text-muted-foreground text-sm" data-testid="text-no-moments">No moments yet. Share highlights from your club!</div> : (
@@ -192,7 +192,7 @@ export default function ContentTab({ clubId, initialSection = "faqs" }: { clubId
     <div className="space-y-4" data-testid="section-content-manager">
       <div className="flex gap-2 flex-wrap">
         {sections.map(({key,label})=>(
-          <button key={key} onClick={()=>setActiveSection(key)} className={`px-4 py-2 rounded-md text-sm font-semibold transition-all whitespace-nowrap ${activeSection===key?"bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(139,92,246,0.3)]":"bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`} style={{borderRadius:18}} data-testid={`tab-content-${key}`}>{label}</button>
+          <button key={key} onClick={()=>setActiveSection(key)} className={`px-4 py-2 rounded-md text-sm font-semibold transition-all whitespace-nowrap ${activeSection===key?"bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(255,255,255,0.15)]":"bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`} style={{borderRadius:18}} data-testid={`tab-content-${key}`}>{label}</button>
         ))}
       </div>
       {activeSection==="faqs"&&<FaqsManager clubId={clubId}/>}

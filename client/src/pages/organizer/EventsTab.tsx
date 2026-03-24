@@ -30,7 +30,7 @@ function RecurringEventGroup({ group, clubId, onDuplicate, onExtend, extendPendi
       </button>
       {allPast && (
         <div className="px-4 pb-4 pt-0">
-          <button onClick={() => onExtend(seedEvent)} disabled={extendPending} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold border-[1.5px] border-dashed border-[rgba(139,92,246,0.4)] text-[var(--terra)] disabled:opacity-50" style={{ background: 'var(--terra-pale)' }} data-testid={`button-extend-series-${group.key}`}>
+          <button onClick={() => onExtend(seedEvent)} disabled={extendPending} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold border-[1.5px] border-dashed border-[rgba(255,255,255,0.2)] text-[var(--terra)] disabled:opacity-50" style={{ background: 'var(--terra-pale)' }} data-testid={`button-extend-series-${group.key}`}>
             {extendPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
             {extendPending ? "Scheduling..." : "Schedule next 4 instances"}
           </button>
@@ -46,7 +46,7 @@ function EventTodayBanner({ event }: { event: Event & { rsvpCount: number } }) {
   const { toast } = useToast();
   return (
     <div className="relative overflow-hidden p-5" style={{ borderRadius: 18, background: "linear-gradient(135deg, #18181B 0%, #1a103a 100%)" }} data-testid={`banner-event-today-${event.id}`}>
-      <div className="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--terra)] text-white text-[10px] font-bold uppercase tracking-wider"><Zap className="w-3 h-3" />Today</div>
+      <div className="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--terra)] text-black text-[10px] font-bold uppercase tracking-wider"><Zap className="w-3 h-3" />Today</div>
       <div className="mb-4">
         <h3 className="font-display text-lg font-bold text-white pr-16" data-testid={`text-today-event-title-${event.id}`}>{event.title}</h3>
         <div className="flex items-center gap-3 text-xs text-white/60 mt-2 flex-wrap">
@@ -56,7 +56,7 @@ function EventTodayBanner({ event }: { event: Event & { rsvpCount: number } }) {
         </div>
       </div>
       <div className="flex gap-2">
-        <Link href={`/scan/${event.id}`} className="flex-1 flex items-center justify-center gap-2 bg-[var(--terra)] text-white rounded-xl py-3.5 text-sm font-bold" data-testid={`button-today-checkin-${event.id}`}><QrCode className="w-5 h-5" />Check In Attendees</Link>
+        <Link href={`/scan/${event.id}`} className="flex-1 flex items-center justify-center gap-2 bg-[var(--terra)] text-black rounded-xl py-3.5 text-sm font-bold" data-testid={`button-today-checkin-${event.id}`}><QrCode className="w-5 h-5" />Check In Attendees</Link>
         <button onClick={() => navigator.clipboard.writeText(`${window.location.origin}/scan/${event.id}`).then(() => toast({ title: "Scanner link copied!" })).catch(() => toast({ title: "Couldn't copy link", description: "Please copy it manually.", variant: "destructive" }))} className="flex items-center justify-center gap-1.5 px-4 rounded-xl text-xs font-semibold bg-white/10 text-white/80" data-testid={`button-today-copy-link-${event.id}`}><Link2 className="w-3.5 h-3.5" />Share</button>
       </div>
     </div>
@@ -199,7 +199,7 @@ function EventTicketEditor({ event }: { event: Event & { rsvpCount: number } }) 
                         <button
                           onClick={() => { if (editName.trim()) updateMutation.mutate(t.id); }}
                           disabled={!editName.trim() || updateMutation.isPending}
-                          className="flex-1 py-1.5 rounded-lg text-xs font-semibold text-white disabled:opacity-50 flex items-center justify-center gap-1"
+                          className="flex-1 py-1.5 rounded-lg text-xs font-semibold text-black disabled:opacity-50 flex items-center justify-center gap-1"
                           style={{ background: "var(--terra)" }}
                           data-testid={`button-save-ticket-${t.id}`}
                         >
@@ -279,7 +279,7 @@ function EventTicketEditor({ event }: { event: Event & { rsvpCount: number } }) 
             <button
               onClick={() => { if (newName.trim()) addMutation.mutate(); }}
               disabled={!newName.trim() || addMutation.isPending}
-              className="w-full py-2 rounded-lg text-xs font-semibold text-white disabled:opacity-50 flex items-center justify-center gap-1.5"
+              className="w-full py-2 rounded-lg text-xs font-semibold text-black disabled:opacity-50 flex items-center justify-center gap-1.5"
               style={{ background: "var(--terra)" }}
               data-testid={`button-add-ticket-${event.id}`}
             >
@@ -442,7 +442,7 @@ function EventSurveyFormEditor({ event }: { event: Event & { rsvpCount: number }
         <button
           onClick={() => { if (customQuestion.trim()) addQuestionMutation.mutate(customQuestion.trim()); }}
           disabled={!customQuestion.trim() || addQuestionMutation.isPending}
-          className="px-3 py-2 rounded-lg text-xs font-semibold text-white disabled:opacity-50"
+          className="px-3 py-2 rounded-lg text-xs font-semibold text-black disabled:opacity-50"
           style={{ background: "var(--terra)" }}
           data-testid={`button-add-custom-question-${event.id}`}
         >
@@ -584,7 +584,7 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
         <span className="font-semibold text-sm text-foreground">{event.title}</span>
         {isCancelled && <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-destructive/15 text-destructive" data-testid={`badge-cancelled-${event.id}`}><Ban className="w-2.5 h-2.5"/>Cancelled</span>}
         {!isCancelled && isPast && <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] rounded-md text-muted-foreground">Past</span>}
-        {event.recurrenceRule && <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md" style={{background:'rgba(139,92,246,0.1)',color:'var(--terra)'}} data-testid={`badge-recurring-${event.id}`}><Repeat className="w-2.5 h-2.5"/>{event.recurrenceRule==="weekly"?"Weekly":event.recurrenceRule==="biweekly"?"Bi-weekly":"Monthly"}</span>}
+        {event.recurrenceRule && <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md" style={{background:'rgba(255,255,255,0.06)',color:'var(--terra)'}} data-testid={`badge-recurring-${event.id}`}><Repeat className="w-2.5 h-2.5"/>{event.recurrenceRule==="weekly"?"Weekly":event.recurrenceRule==="biweekly"?"Bi-weekly":"Monthly"}</span>}
       </div>
 
       {showCancelConfirm && (
@@ -610,7 +610,7 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
           <div><label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">Location</label><input value={editLocationText} onChange={e=>setEditLocationText(e.target.value)} className="w-full px-4 py-3 rounded-md border-[1.5px] border-[var(--warm-border)] bg-[var(--warm-white)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--terra)]/30" data-testid={`input-edit-event-location-${event.id}`}/></div>
           {editError && <p className="text-xs text-destructive font-medium text-center" data-testid={`text-edit-event-error-${event.id}`}>{editError}</p>}
           <div className="flex gap-2">
-            <button onClick={() => editMutation.mutate({title:editTitle.trim(),description:editDescription.trim(),startsAt:editStartsAt,locationText:editLocationText.trim(),maxCapacity:parseInt(editMaxCapacity)||20,coverImageUrl:editCoverImageUrl})} disabled={editMutation.isPending||!editTitle.trim()||!editStartsAt||!editLocationText.trim()} className="flex-1 bg-[var(--terra)] text-white rounded-md py-2.5 text-sm font-semibold disabled:opacity-50" data-testid={`button-submit-edit-event-${event.id}`}>{editMutation.isPending?"Saving...":"Save Changes"}</button>
+            <button onClick={() => editMutation.mutate({title:editTitle.trim(),description:editDescription.trim(),startsAt:editStartsAt,locationText:editLocationText.trim(),maxCapacity:parseInt(editMaxCapacity)||20,coverImageUrl:editCoverImageUrl})} disabled={editMutation.isPending||!editTitle.trim()||!editStartsAt||!editLocationText.trim()} className="flex-1 bg-[var(--terra)] text-black rounded-md py-2.5 text-sm font-semibold disabled:opacity-50" data-testid={`button-submit-edit-event-${event.id}`}>{editMutation.isPending?"Saving...":"Save Changes"}</button>
             <button onClick={() => {setShowEditForm(false);setEditError("");}} className="px-4 py-2.5 rounded-md text-sm font-semibold bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground" data-testid={`button-cancel-edit-event-${event.id}`}>Cancel</button>
           </div>
         </div>
@@ -626,7 +626,7 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
       {!isCancelled && !isPast && (
         <div className="mt-3 pt-3 border-t border-[var(--warm-border)]">
           <div className="flex gap-2 mb-2">
-            <Link href={`/scan/${event.id}`} className="flex-1 flex items-center justify-center gap-2 bg-[var(--terra)] text-white rounded-xl py-2.5 text-sm font-bold" data-testid={`button-scan-attendees-${event.id}`}><QrCode className="w-4 h-4"/>Scan & Check In</Link>
+            <Link href={`/scan/${event.id}`} className="flex-1 flex items-center justify-center gap-2 bg-[var(--terra)] text-black rounded-xl py-2.5 text-sm font-bold" data-testid={`button-scan-attendees-${event.id}`}><QrCode className="w-4 h-4"/>Scan & Check In</Link>
             <button onClick={() => navigator.clipboard.writeText(`${window.location.origin}/scan/${event.id}`).then(()=>toast({title:"Scanner link copied!"})).catch(()=>toast({title:"Could not copy link",variant:"destructive"}))} className="flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-semibold bg-[var(--terra-pale)] text-[var(--terra)]" data-testid={`button-copy-scan-link-${event.id}`}><Link2 className="w-3.5 h-3.5"/></button>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -658,7 +658,7 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
                 <button
                   disabled={reminderMutation.isPending}
                   onClick={() => reminderMutation.mutate()}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold bg-[var(--terra)] text-white disabled:opacity-50"
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold bg-[var(--terra)] text-black disabled:opacity-50"
                   data-testid={`button-confirm-reminder-${event.id}`}
                 >
                   {reminderMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <Send className="w-3.5 h-3.5"/>}
@@ -692,7 +692,7 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
                 <>
                   <div className="flex items-center gap-3 flex-wrap" data-testid={`report-summary-${event.id}`}>
                     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--warm-white)] border border-[var(--warm-border)]"><Users className="w-3 h-3 text-muted-foreground"/><span className="text-[11px] font-semibold">{reportData?.goingCount??0} Going</span></div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--terra-pale)] border border-[rgba(139,92,246,0.2)]"><UserCheck className="w-3 h-3" style={{color:"var(--terra)"}}/><span className="text-[11px] font-semibold" style={{color:"var(--terra)"}}>{reportData?.checkedInCount??0} Checked In</span></div>
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--terra-pale)] border border-[rgba(255,255,255,0.1)]"><UserCheck className="w-3 h-3" style={{color:"var(--terra)"}}/><span className="text-[11px] font-semibold" style={{color:"var(--terra)"}}>{reportData?.checkedInCount??0} Checked In</span></div>
                     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--warm-white)] border border-[var(--warm-border)]"><Clock3 className="w-3 h-3 text-muted-foreground"/><span className="text-[11px] font-semibold text-muted-foreground">{reportData?.waitlistCount??0} Waitlisted</span></div>
                   </div>
                   {(reportData?.attendees.length??0)>0 ? (
@@ -803,11 +803,11 @@ export default function EventsTab({ clubId, autoOpenCreate, onAutoOpenConsumed }
 
   return (
     <div className="space-y-4" data-testid="section-organizer-events">
-      <button onClick={() => { if(showCreate){resetForm();setShowCreate(false);}else{resetForm();setShowCreate(true);} }} className="w-full bg-[var(--terra)] text-white rounded-md py-3 text-sm font-semibold" data-testid="button-create-event">{showCreate?"Cancel":"+ Create Event"}</button>
+      <button onClick={() => { if(showCreate){resetForm();setShowCreate(false);}else{resetForm();setShowCreate(true);} }} className="w-full bg-[var(--terra)] text-black rounded-md py-3 text-sm font-semibold" data-testid="button-create-event">{showCreate?"Cancel":"+ Create Event"}</button>
 
       {showCreate && (
         <div ref={formRef} className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] p-4 space-y-3" style={{ borderRadius: 18 }} data-testid="form-create-event">
-          {duplicatingFrom && <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-md bg-[var(--terra-pale)] border border-[rgba(139,92,246,0.3)]" data-testid="banner-duplicating"><div className="flex items-center gap-2 min-w-0"><Copy className="w-3.5 h-3.5 text-[var(--terra)] shrink-0"/><span className="text-xs font-medium text-[var(--terra)] truncate">Duplicating: {duplicatingFrom}</span></div><button onClick={resetForm} className="text-xs text-muted-foreground hover:text-foreground shrink-0" data-testid="button-clear-duplicate">Clear</button></div>}
+          {duplicatingFrom && <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-md bg-[var(--terra-pale)] border border-[rgba(255,255,255,0.15)]" data-testid="banner-duplicating"><div className="flex items-center gap-2 min-w-0"><Copy className="w-3.5 h-3.5 text-[var(--terra)] shrink-0"/><span className="text-xs font-medium text-[var(--terra)] truncate">Duplicating: {duplicatingFrom}</span></div><button onClick={resetForm} className="text-xs text-muted-foreground hover:text-foreground shrink-0" data-testid="button-clear-duplicate">Clear</button></div>}
           <div><label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">Event Title</label><input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Weekend Trek to Talakona" className="w-full px-4 py-3 rounded-md border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--terra)]/30" data-testid="input-event-title"/></div>
           <div><label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">Description</label><textarea value={description} onChange={e=>setDescription(e.target.value)} rows={2} placeholder="What's this event about?" className="w-full px-4 py-3 rounded-md border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--terra)]/30 resize-none" data-testid="input-event-desc"/></div>
           <div className="grid grid-cols-2 gap-3">
@@ -817,12 +817,12 @@ export default function EventsTab({ clubId, autoOpenCreate, onAutoOpenConsumed }
           <div><label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">Location</label><input value={locationText} onChange={e=>setLocationText(e.target.value)} placeholder="Sri Venkateswara University Ground" className="w-full px-4 py-3 rounded-md border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--terra)]/30" data-testid="input-event-location"/></div>
           <div>
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block flex items-center gap-1.5"><Repeat className="w-3 h-3"/>Repeat</label>
-            <div className="flex gap-2 flex-wrap">{[["none","Once"],["weekly","Weekly"],["biweekly","Bi-weekly"],["monthly","Monthly"]].map(([val,label])=><button key={val} type="button" onClick={()=>setRecurrenceRule(val)} className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-all ${recurrenceRule===val?"bg-[var(--terra-pale)] text-[var(--terra)] border-[rgba(139,92,246,0.4)]":"bg-[var(--warm-white)] border-[var(--warm-border)] text-muted-foreground"}`} data-testid={`button-recurrence-${val}`}>{label}</button>)}</div>
+            <div className="flex gap-2 flex-wrap">{[["none","Once"],["weekly","Weekly"],["biweekly","Bi-weekly"],["monthly","Monthly"]].map(([val,label])=><button key={val} type="button" onClick={()=>setRecurrenceRule(val)} className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-all ${recurrenceRule===val?"bg-[var(--terra-pale)] text-[var(--terra)] border-[rgba(255,255,255,0.2)]":"bg-[var(--warm-white)] border-[var(--warm-border)] text-muted-foreground"}`} data-testid={`button-recurrence-${val}`}>{label}</button>)}</div>
             {recurrenceRule!=="none"&&<p className="text-[11px] text-muted-foreground mt-1.5">We'll create 4 instances automatically</p>}
           </div>
           <ImageUpload value={coverImageUrl} onChange={setCoverImageUrl} label="Cover Photo (optional)"/>
           {createError&&<p className="text-xs text-destructive font-medium text-center" data-testid="text-event-error">{createError}</p>}
-          <button onClick={()=>{if(!title.trim()||!startsAt||!locationText.trim())return;createMutation.mutate({title:title.trim(),description:description.trim(),startsAt,locationText:locationText.trim(),maxCapacity:parseInt(maxCapacity)||20,...(recurrenceRule!=="none"?{recurrenceRule}:{}),...(coverImageUrl?{coverImageUrl}:{})});}} disabled={createMutation.isPending||!title.trim()||!startsAt||!locationText.trim()} className="w-full bg-[var(--terra)] text-white rounded-md py-3 text-sm font-semibold disabled:opacity-50" data-testid="button-submit-event">{createMutation.isPending?"Creating...":"Create Event"}</button>
+          <button onClick={()=>{if(!title.trim()||!startsAt||!locationText.trim())return;createMutation.mutate({title:title.trim(),description:description.trim(),startsAt,locationText:locationText.trim(),maxCapacity:parseInt(maxCapacity)||20,...(recurrenceRule!=="none"?{recurrenceRule}:{}),...(coverImageUrl?{coverImageUrl}:{})});}} disabled={createMutation.isPending||!title.trim()||!startsAt||!locationText.trim()} className="w-full bg-[var(--terra)] text-black rounded-md py-3 text-sm font-semibold disabled:opacity-50" data-testid="button-submit-event">{createMutation.isPending?"Creating...":"Create Event"}</button>
         </div>
       )}
 

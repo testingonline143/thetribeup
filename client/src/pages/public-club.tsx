@@ -57,7 +57,7 @@ export default function PublicClub() {
           <div className="text-5xl mb-4">🔍</div>
           <h1 className="font-display text-2xl font-bold text-foreground mb-2" data-testid="text-page-not-found">Page not found</h1>
           <p className="text-sm text-[var(--muted-warm)] mb-6">This club page doesn't exist or hasn't been set up yet.</p>
-          <Link href="/explore" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white" style={{ background: "var(--terra)" }} data-testid="link-explore">
+          <Link href="/explore" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-black" style={{ background: "var(--terra)" }} data-testid="link-explore">
             Explore Clubs <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -120,7 +120,7 @@ export default function PublicClub() {
           </>
         )}
         <div className="absolute bottom-0 left-0 right-0 px-6 pb-5 z-[5]">
-          <span className="inline-flex items-center gap-1.5 text-white text-[11px] font-bold uppercase tracking-[1.5px] px-2.5 py-1 rounded-md mb-1.5" style={{ background: 'var(--terra)' }} data-testid="badge-category">
+          <span className="inline-flex items-center gap-1.5 text-black text-[11px] font-bold uppercase tracking-[1.5px] px-2.5 py-1 rounded-md mb-1.5" style={{ background: 'var(--terra)' }} data-testid="badge-category">
             {club.category}
           </span>
           <h1 className="font-display text-3xl font-black text-foreground leading-[0.95] tracking-tight" data-testid="text-club-name">
@@ -187,7 +187,7 @@ export default function PublicClub() {
       )}
 
       {pinnedAnnouncement && (
-        <div className="mx-6 mt-3 rounded-2xl p-3.5 flex items-start gap-3" style={{ background: "var(--terra-pale)", border: "1.5px solid rgba(139,92,246,0.25)" }} data-testid="banner-pinned">
+        <div className="mx-6 mt-3 rounded-2xl p-3.5 flex items-start gap-3" style={{ background: "var(--terra-pale)", border: "1.5px solid rgba(255,255,255,0.12)" }} data-testid="banner-pinned">
           <span className="text-lg shrink-0 mt-0.5">📢</span>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-foreground">{pinnedAnnouncement.title}</p>
@@ -277,7 +277,7 @@ export default function PublicClub() {
         <div className="px-6 pb-4 pt-3">
           <button
             onClick={handleJoinClick}
-            className="flex items-center justify-center gap-2.5 w-full py-3.5 rounded-2xl text-sm font-bold text-white transition-all active:scale-[0.98] shadow-lg"
+            className="flex items-center justify-center gap-2.5 w-full py-3.5 rounded-2xl text-sm font-bold text-black transition-all active:scale-[0.98] shadow-lg"
             style={{ background: "var(--terra)" }}
             data-testid="button-join-club"
           >
@@ -371,7 +371,7 @@ export default function PublicClub() {
             </div>
             <a
               href={`/api/login?returnTo=/c/${slug}`}
-              className="flex items-center justify-center gap-2.5 w-full py-3.5 rounded-2xl text-sm font-bold text-white transition-all active:scale-[0.98]"
+              className="flex items-center justify-center gap-2.5 w-full py-3.5 rounded-2xl text-sm font-bold text-black transition-all active:scale-[0.98]"
               style={{ background: "var(--terra)", textDecoration: "none" }}
               data-testid="button-signin-action"
             >

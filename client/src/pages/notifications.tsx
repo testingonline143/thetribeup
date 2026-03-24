@@ -155,7 +155,7 @@ export default function Notifications() {
             </p>
             <a
               href="/explore"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-black"
               style={{ background: "var(--terra)" }}
             >
               Explore Clubs
@@ -189,7 +189,7 @@ export default function Notifications() {
                       style={{
                         background: notification.isRead
                           ? "rgba(255,255,255,0.05)"
-                          : "rgba(139,92,246,0.15)",
+                          : "rgba(255,255,255,0.08)",
                       }}
                     >
                       <Icon
