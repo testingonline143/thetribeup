@@ -497,7 +497,7 @@ export function registerAdminRoutes(
 
   app.patch("/api/admin/cities/:id", isAuthenticated, isAdmin, async (req, res) => {
     try {
-      const id = parseInt(req.params.id);
+      const id = parseInt(req.params.id as string);
       if (isNaN(id)) return res.status(400).json({ message: "Invalid city id" });
       const { isActive, displayOrder, name } = req.body;
       const patch: { isActive?: boolean; displayOrder?: number; name?: string } = {};
@@ -515,7 +515,7 @@ export function registerAdminRoutes(
 
   app.delete("/api/admin/cities/:id", isAuthenticated, isAdmin, async (req, res) => {
     try {
-      const id = parseInt(req.params.id);
+      const id = parseInt(req.params.id as string);
       if (isNaN(id)) return res.status(400).json({ message: "Invalid city id" });
       const result = await storage.deleteCity(id);
       if (!result.ok) return res.status(400).json({ message: result.error });
