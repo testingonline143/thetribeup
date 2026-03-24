@@ -362,12 +362,14 @@ export const eventsStorage = {
     return rows.map(r => ({ userId: r.userId, userName: r.userName }));
   },
 
-  async getEventAttendanceReport(eventId: string, clubId: string): Promise<{ userId: string; userName: string | null; status: string; phone: string | null }[]> {
+  async getEventAttendanceReport(eventId: string, clubId: string): Promise<{ userId: string; userName: string | null; status: string; phone: string | null; ticketTypeName: string | null; paymentStatus: string | null }[]> {
     return db.select({
       userId: eventRsvps.userId,
       userName: users.firstName,
       status: eventRsvps.status,
       phone: joinRequests.phone,
+      ticketTypeName: eventRsvps.ticketTypeName,
+      paymentStatus: eventRsvps.paymentStatus,
     })
       .from(eventRsvps)
       .leftJoin(users, eq(eventRsvps.userId, users.id))

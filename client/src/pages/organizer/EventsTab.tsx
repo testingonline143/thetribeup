@@ -4,9 +4,9 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
 import { ImageUpload } from "@/components/image-upload";
-import { Calendar, MapPin, Users, Check, Copy, Loader2, Pencil, Clock, AlertTriangle, Link2, Zap, BarChart3, Download, Repeat, Clock3, Ban, ChevronDown, ChevronUp, RefreshCw, ClipboardList, Trash2, Plus, FileText, ToggleLeft, ToggleRight, Ticket, IndianRupee, Bell, Send } from "lucide-react";
+import { Calendar, MapPin, Users, Check, Copy, Loader2, Pencil, Clock, AlertTriangle, Link2, Zap, Download, Repeat, Ban, ChevronDown, ChevronUp, RefreshCw, ClipboardList, Trash2, Plus, FileText, ToggleLeft, ToggleRight, Ticket, IndianRupee, Bell, Send } from "lucide-react";
 import { SiWhatsapp } from "react-icons/si";
-import type { Event, EventRsvp, EventFormQuestion, EventTicketType } from "@shared/schema";
+import type { Event, EventFormQuestion, EventTicketType } from "@shared/schema";
 
 function shareEventOnWhatsApp(event: Event) {
   const url = `${window.location.origin}/event/${event.id}`;
@@ -17,8 +17,7 @@ function shareEventOnWhatsApp(event: Event) {
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
 }
 
-type AttendeeData = EventRsvp & { userName: string | null; ticketTypeName: string | null; ticketTypeId: number | null };
-type AttendanceRow = { userId: string; userName: string | null; status: string; phone: string | null };
+type AttendanceRow = { userId: string; userName: string | null; status: string; phone: string | null; ticketTypeName: string | null; paymentStatus: string | null };
 type AttendanceReport = { attendees: AttendanceRow[]; goingCount: number; waitlistCount: number };
 
 function RecurringEventGroup({ group, clubId, onDuplicate, onExtend, extendPending }: { group: { key: string; rule: string; label: string; events: (Event & { rsvpCount: number })[] }; clubId: string; onDuplicate: (event: Event & { rsvpCount: number }) => void; onExtend: (event: Event & { rsvpCount: number }) => void; extendPending: boolean }) {
@@ -503,7 +502,6 @@ function EventSurveyFormEditor({ event }: { event: Event & { rsvpCount: number }
 
 function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount: number }; clubId: string; onDuplicate: (event: Event & { rsvpCount: number }) => void }) {
   const [showAttendees, setShowAttendees] = useState(false);
-  const [showReport, setShowReport] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [showReminderForm, setShowReminderForm] = useState(false);
@@ -547,16 +545,10 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
   const isCancelled = event.isCancelled;
   const defaultReminderText = `Reminder: ${event.title} is happening on ${d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })} at ${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}, ${event.locationText}. See you there! 🎉`;
 
-  const { data: attendeeData } = useQuery<{ attendees: AttendeeData[]; checkedInCount: number; totalRsvps: number }>({
-    queryKey: ["/api/events", event.id, "attendees"],
-    queryFn: async () => { const res = await apiRequest("GET", `/api/events/${event.id}/attendees`); return res.json(); },
-    enabled: showAttendees,
-  });
-
   const { data: reportData, isLoading: reportLoading } = useQuery<AttendanceReport>({
     queryKey: ["/api/organizer/events", event.id, "attendance"],
     queryFn: async () => { const res = await apiRequest("GET", `/api/organizer/events/${event.id}/attendance`); return res.json(); },
-    enabled: showReport,
+    enabled: showAttendees,
   });
 
   const editMutation = useMutation({
@@ -574,15 +566,19 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
     onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
   });
 
-  const totalRsvps = attendeeData?.totalRsvps ?? event.rsvpCount;
-  const attendees = attendeeData?.attendees ?? [];
+  const totalRsvps = (reportData?.goingCount ?? 0) + (reportData?.waitlistCount ?? 0) || event.rsvpCount;
 
   const handleDownloadCsv = () => {
     if (!reportData) return;
-    const rows = reportData.attendees.map(a => [`"${a.userName??""}"`, `"${a.phone??""}"`, a.status==="going"?"Going":"Waitlisted"].join(","));
-    const csv = [["Name","Phone","Status"].join(","), ...rows].join("\n");
+    const rows = reportData.attendees.map(a => [
+      `"${a.userName??""}"`,
+      `"${a.ticketTypeName ?? "Free"}"`,
+      `"${a.phone??""}"`,
+      a.status==="going" ? "Going" : "Waitlisted",
+    ].join(","));
+    const csv = [["Name","Ticket","Phone","Status"].join(","), ...rows].join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    Object.assign(document.createElement("a"), { href: url, download: `${event.title.replace(/\s+/g,"_")}_attendance.csv` }).click();
+    Object.assign(document.createElement("a"), { href: url, download: `${event.title.replace(/\s+/g,"_")}_attendees.csv` }).click();
     URL.revokeObjectURL(url);
   };
 
@@ -682,36 +678,9 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
         </div>
       )}
 
-      {!isCancelled && isPast && (
-        <div className="mt-3 pt-3 border-t border-[var(--warm-border)]">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-foreground" data-testid={`text-attendance-stats-${event.id}`}>{totalRsvps} signed up</span>
-          </div>
-          <div className="flex items-center gap-1.5 flex-wrap mb-2">
-            <button onClick={()=>setShowReport(p=>!p)} className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[var(--terra-pale)] text-[var(--terra)]" data-testid={`button-view-report-${event.id}`}><BarChart3 className="w-2.5 h-2.5"/>{showReport?"Hide Report":"View Report"}</button>
-            <button onClick={()=>onDuplicate(event)} className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-[var(--cream)] text-muted-foreground" data-testid={`button-duplicate-${event.id}`}><Copy className="w-2.5 h-2.5"/>Duplicate</button>
-          </div>
-          {showReport && (
-            <div className="mt-2 p-3 rounded-xl bg-[var(--cream)] border border-[var(--warm-border)] space-y-3" data-testid={`section-report-${event.id}`}>
-              {reportLoading ? <div className="flex items-center justify-center py-4"><Loader2 className="w-4 h-4 animate-spin text-[var(--terra)]"/></div> : (
-                <>
-                  <div className="flex items-center gap-3 flex-wrap" data-testid={`report-summary-${event.id}`}>
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--warm-white)] border border-[var(--warm-border)]"><Users className="w-3 h-3 text-muted-foreground"/><span className="text-[11px] font-semibold">{reportData?.goingCount??0} Going</span></div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--warm-white)] border border-[var(--warm-border)]"><Clock3 className="w-3 h-3 text-muted-foreground"/><span className="text-[11px] font-semibold text-muted-foreground">{reportData?.waitlistCount??0} Waitlisted</span></div>
-                  </div>
-                  {(reportData?.attendees.length??0)>0 ? (
-                    <div className="overflow-x-auto" data-testid={`report-table-${event.id}`}>
-                      <table className="w-full text-[11px]">
-                        <thead><tr className="border-b border-[var(--warm-border)]"><th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground">Name</th><th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground">Phone</th><th className="text-left py-1.5 font-semibold text-muted-foreground">Status</th></tr></thead>
-                        <tbody>{reportData!.attendees.map((a,i)=>(<tr key={i} className="border-b border-[var(--warm-border)] last:border-0" data-testid={`report-row-${event.id}-${i}`}><td className="py-1.5 pr-3 font-medium">{a.userName??"—"}</td><td className="py-1.5 pr-3 text-muted-foreground">{a.phone??"—"}</td><td className="py-1.5"><span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${a.status==="going"?"bg-green-100 text-green-700":"bg-orange-100 text-orange-700"}`}>{a.status==="going"?"Going":"Waitlisted"}</span></td></tr>))}</tbody>
-                      </table>
-                    </div>
-                  ) : <p className="text-[11px] text-muted-foreground text-center py-2">No sign-ups for this event</p>}
-                  <button onClick={handleDownloadCsv} disabled={!reportData||reportData.attendees.length===0} className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold bg-[var(--warm-white)] border border-[var(--warm-border)] disabled:opacity-40" data-testid={`button-download-csv-${event.id}`}><Download className="w-3.5 h-3.5"/>Download CSV</button>
-                </>
-              )}
-            </div>
-          )}
+      {isPast && !isCancelled && (
+        <div className="mt-2 pt-2 border-t border-[var(--warm-border)]">
+          <button onClick={()=>onDuplicate(event)} className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-[var(--cream)] text-muted-foreground" data-testid={`button-duplicate-${event.id}`}><Copy className="w-2.5 h-2.5"/>Duplicate</button>
         </div>
       )}
 
@@ -721,16 +690,56 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
       {!isCancelled && <EventSurveyFormEditor event={event} />}
 
       {!isCancelled && (
-        <div className="mt-2">
-          <button onClick={()=>setShowAttendees(!showAttendees)} className="flex items-center gap-2 text-xs font-semibold text-muted-foreground" data-testid={`button-toggle-attendees-${event.id}`}><Users className="w-3 h-3"/><span>{showAttendees?"Hide":"Show"} attendees ({totalRsvps})</span></button>
+        <div className="mt-3 pt-3 border-t border-[var(--warm-border)]">
+          <button
+            onClick={() => setShowAttendees(p => !p)}
+            className="flex items-center gap-2 text-xs font-semibold text-foreground w-full"
+            data-testid={`button-toggle-attendees-${event.id}`}
+          >
+            <Users className="w-3.5 h-3.5 text-muted-foreground" />
+            <span>{showAttendees ? "Hide" : "View"} Attendees</span>
+            <span className="ml-auto text-muted-foreground font-normal">{event.rsvpCount} signed up</span>
+          </button>
+
           {showAttendees && (
-            <div className="mt-2 space-y-1" data-testid={`list-attendees-${event.id}`}>
-              {attendees.length===0 ? <div className="text-xs text-muted-foreground py-2" data-testid={`text-no-attendees-${event.id}`}>No attendees yet</div> : attendees.map((a)=>(
-                <div key={a.id} className="flex items-center gap-2 py-1.5 px-2 rounded-md" data-testid={`attendee-row-${a.id}`}>
-                  <span className="text-xs text-foreground" data-testid={`text-attendee-name-${a.id}`}>{a.userName||"Anonymous"}</span>
-                  {a.ticketTypeName && <span className="text-[10px] px-1.5 py-0.5 rounded-full ml-1" style={{ background: "var(--terra-pale)", color: "var(--terra)" }} data-testid={`text-attendee-ticket-${a.id}`}>{a.ticketTypeName}</span>}
-                </div>
-              ))}
+            <div className="mt-3 space-y-2" data-testid={`list-attendees-${event.id}`}>
+              {reportLoading ? (
+                <div className="flex items-center justify-center py-6"><Loader2 className="w-4 h-4 animate-spin text-muted-foreground"/></div>
+              ) : (reportData?.attendees.length ?? 0) === 0 ? (
+                <p className="text-xs text-muted-foreground text-center py-4" data-testid={`text-no-attendees-${event.id}`}>No one has signed up yet</p>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-[11px] font-semibold text-foreground">{reportData!.goingCount} Going</span>
+                    {reportData!.waitlistCount > 0 && <span className="text-[11px] text-muted-foreground">· {reportData!.waitlistCount} Waitlisted</span>}
+                  </div>
+                  <div className="rounded-xl border border-[var(--warm-border)] overflow-hidden" data-testid={`report-table-${event.id}`}>
+                    {reportData!.attendees.map((a, i) => (
+                      <div key={i} className="flex items-center gap-3 px-3 py-2.5 border-b border-[var(--warm-border)] last:border-0" data-testid={`attendee-row-${event.id}-${i}`}>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-medium text-foreground truncate" data-testid={`text-attendee-name-${event.id}-${i}`}>{a.userName || "—"}</p>
+                          {a.phone && <p className="text-[11px] text-muted-foreground mt-0.5" data-testid={`text-attendee-phone-${event.id}-${i}`}>{a.phone}</p>}
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-[10px] px-2 py-0.5 rounded-full font-medium border border-[var(--warm-border)] text-foreground" data-testid={`text-attendee-ticket-${event.id}-${i}`}>
+                            {a.ticketTypeName || "Free"}
+                          </span>
+                          <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${a.status === "going" ? "bg-foreground text-background" : "bg-[var(--warm-border)] text-muted-foreground"}`} data-testid={`text-attendee-status-${event.id}-${i}`}>
+                            {a.status === "going" ? "Going" : "Waitlist"}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    onClick={handleDownloadCsv}
+                    className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold border border-[var(--warm-border)] text-muted-foreground"
+                    data-testid={`button-download-csv-${event.id}`}
+                  >
+                    <Download className="w-3.5 h-3.5"/>Download CSV
+                  </button>
+                </>
+              )}
             </div>
           )}
         </div>

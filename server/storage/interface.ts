@@ -185,7 +185,7 @@ export interface IStorage {
   updateClubProposalStatus(id: string, status: string, reviewNote?: string): Promise<ClubProposal | undefined>;
   getClubProposal(id: string): Promise<ClubProposal | undefined>;
   getPendingProposalCount(): Promise<number>;
-  getEventAttendanceReport(eventId: string, clubId: string): Promise<{ userId: string; userName: string | null; status: string; phone: string | null }[]>;
+  getEventAttendanceReport(eventId: string, clubId: string): Promise<{ userId: string; userName: string | null; status: string; phone: string | null; ticketTypeName: string | null; paymentStatus: string | null }[]>;
   getClubMembersEnriched(clubId: string): Promise<{ id: string; userId: string | null; name: string; phone: string; profileImageUrl: string | null; bio: string | null; city: string | null; joinedAt: Date | null; isFoundingMember: boolean | null; eventsAttended: number }[]>;
   getEventFormQuestions(eventId: string): Promise<import("@shared/schema").EventFormQuestion[]>;
   addEventFormQuestion(eventId: string, question: string, sortOrder: number): Promise<import("@shared/schema").EventFormQuestion>;
