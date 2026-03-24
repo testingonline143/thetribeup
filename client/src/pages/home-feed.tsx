@@ -549,14 +549,16 @@ export default function HomeFeed() {
                 >
                   Explore Clubs →
                 </Link>
-                <Link
-                  href="/matched-clubs"
-                  className="rounded-full px-5 py-2.5 text-[13px] font-semibold text-center transition-all active:scale-[0.98]"
-                  style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)", color: "#FAFAFA" }}
-                  data-testid="button-view-matches"
-                >
-                  🎯 See My Matches
-                </Link>
+                {userClubs.length === 0 && (
+                  <Link
+                    href="/matched-clubs"
+                    className="rounded-full px-5 py-2.5 text-[13px] font-semibold text-center transition-all active:scale-[0.98]"
+                    style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)", color: "#FAFAFA" }}
+                    data-testid="button-view-matches"
+                  >
+                    🎯 See My Matches
+                  </Link>
+                )}
               </div>
             </div>
 
