@@ -8,7 +8,7 @@ import type { ClubFaq, ClubScheduleEntry, ClubMoment } from "@shared/schema";
 const DAYS_OF_WEEK = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const MOMENT_ICONS = [{label:"Star",icon:"star"},{label:"Fire",icon:"fire"},{label:"Heart",icon:"heart"},{label:"Trophy",icon:"trophy"},{label:"Camera",icon:"camera"},{label:"Mountain",icon:"mountain"},{label:"Music",icon:"music"},{label:"Book",icon:"book"}];
 
-function FaqsManager({ clubId }: { clubId: string }) {
+export function FaqsManager({ clubId }: { clubId: string }) {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
@@ -58,7 +58,7 @@ function FaqsManager({ clubId }: { clubId: string }) {
   );
 }
 
-function ScheduleManager({ clubId }: { clubId: string }) {
+export function ScheduleManager({ clubId }: { clubId: string }) {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [dayOfWeek, setDayOfWeek] = useState("Monday");
@@ -123,7 +123,7 @@ function ScheduleManager({ clubId }: { clubId: string }) {
   );
 }
 
-function MomentsManager({ clubId }: { clubId: string }) {
+export function MomentsManager({ clubId }: { clubId: string }) {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
@@ -185,19 +185,12 @@ function MomentsManager({ clubId }: { clubId: string }) {
   );
 }
 
-export default function ContentTab({ clubId, initialSection = "faqs" }: { clubId: string; initialSection?: "faqs" | "schedule" | "moments" }) {
-  const [activeSection, setActiveSection] = useState<"faqs" | "schedule" | "moments">(initialSection);
-  const sections: { key: "faqs" | "schedule" | "moments"; label: string }[] = [{ key:"faqs",label:"FAQs"},{key:"schedule",label:"Schedule"},{key:"moments",label:"Moments"}];
+export default function ContentTab({ clubId, section }: { clubId: string; section: "faqs" | "schedule" | "moments" }) {
   return (
-    <div className="space-y-4" data-testid="section-content-manager">
-      <div className="flex gap-2 flex-wrap">
-        {sections.map(({key,label})=>(
-          <button key={key} onClick={()=>setActiveSection(key)} className={`px-4 py-2 rounded-md text-sm font-semibold transition-all whitespace-nowrap ${activeSection===key?"bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(255,255,255,0.15)]":"bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`} style={{borderRadius:18}} data-testid={`tab-content-${key}`}>{label}</button>
-        ))}
-      </div>
-      {activeSection==="faqs"&&<FaqsManager clubId={clubId}/>}
-      {activeSection==="schedule"&&<ScheduleManager clubId={clubId}/>}
-      {activeSection==="moments"&&<MomentsManager clubId={clubId}/>}
+    <div data-testid="section-content-manager">
+      {section === "faqs"     && <FaqsManager clubId={clubId} />}
+      {section === "schedule" && <ScheduleManager clubId={clubId} />}
+      {section === "moments"  && <MomentsManager clubId={clubId} />}
     </div>
   );
 }

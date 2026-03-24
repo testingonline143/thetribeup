@@ -53,7 +53,7 @@ function normalizeTab(raw: string | null): TabKey {
 
 // Sub-section states for grouped tabs
 type PeopleSection = "requests" | "members" | "broadcast";
-type ContentSection = "events" | "posts";
+type ContentSection = "events" | "faqs" | "schedule" | "moments";
 type OverviewSection = "overview" | "insights";
 
 interface TabBarProps {
@@ -136,7 +136,8 @@ function OverviewGroupTab({ club, user, setActiveTab, setContentSection, onCreat
 
   // Maps OverviewTab's content sub-section names to ContentGroupTab's section keys
   const handleContentSubSection = (s: "faqs" | "schedule" | "moments") => {
-    setContentSection(s === "moments" ? "posts" : "events");
+    setContentSection(s);
+    setActiveTab("content");
   };
 
   return (
@@ -220,7 +221,7 @@ function PeopleTab({ clubId, club }: { clubId: string; club: Club }) {
   );
 }
 
-// ── Content tab: Events + Posts (FAQs/Schedule/Moments) grouped ───────────
+// ── Content tab: flat single-level nav ────────────────────────────────────
 function ContentGroupTab({ clubId, section, setSection, autoOpenCreate, onAutoOpenConsumed }: {
   clubId: string;
   section: ContentSection;
@@ -229,18 +230,20 @@ function ContentGroupTab({ clubId, section, setSection, autoOpenCreate, onAutoOp
   onAutoOpenConsumed?: () => void;
 }) {
   const sections: { key: ContentSection; label: string }[] = [
-    { key: "events", label: "Events" },
-    { key: "posts",  label: "Posts & Media" },
+    { key: "events",   label: "Events" },
+    { key: "faqs",     label: "FAQs" },
+    { key: "schedule", label: "Schedule" },
+    { key: "moments",  label: "Moments" },
   ];
 
   return (
     <div className="space-y-4" data-testid="section-content">
-      <div className="flex gap-2 flex-wrap">
+      <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
         {sections.map(({ key, label }) => (
           <button
             key={key}
             onClick={() => setSection(key)}
-            className={`px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${section === key ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(255,255,255,0.15)]" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
+            className={`px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap flex-shrink-0 ${section === key ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(255,255,255,0.15)]" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
             style={{ borderRadius: 18 }}
             data-testid={`tab-content-group-${key}`}
           >
@@ -250,8 +253,10 @@ function ContentGroupTab({ clubId, section, setSection, autoOpenCreate, onAutoOp
       </div>
 
       <Suspense fallback={<TabFallback />}>
-        {section === "events" && <EventsTab clubId={clubId} autoOpenCreate={autoOpenCreate} onAutoOpenConsumed={onAutoOpenConsumed} />}
-        {section === "posts"  && <ContentTab clubId={clubId} />}
+        {section === "events"   && <EventsTab clubId={clubId} autoOpenCreate={autoOpenCreate} onAutoOpenConsumed={onAutoOpenConsumed} />}
+        {section === "faqs"     && <ContentTab clubId={clubId} section="faqs" />}
+        {section === "schedule" && <ContentTab clubId={clubId} section="schedule" />}
+        {section === "moments"  && <ContentTab clubId={clubId} section="moments" />}
       </Suspense>
     </div>
   );
