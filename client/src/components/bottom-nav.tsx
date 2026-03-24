@@ -43,22 +43,15 @@ export function BottomNav() {
 
   const activeTab = getActiveTab(location);
 
-  const leftTabsRegular = [
+  const leftTabs = [
     { path: "/explore", label: "Clubs", icon: Users },
-    { path: "/events", label: "Events", icon: Calendar },
-  ];
-
-  const leftTabsOrganiser = [
-    { path: "/organizer", label: "Manage", icon: LayoutGrid, badge: pendingCount },
     { path: "/events", label: "Events", icon: Calendar },
   ];
 
   const rightTabs = [
     { path: "/home", label: "Feed", icon: Home },
-    { path: "/profile", label: "Profile", icon: User, navigateTo: isOrganiser ? undefined : "/my-clubs" },
+    { path: "/profile", label: "Profile", icon: User },
   ];
-
-  const leftTabs = isOrganiser ? leftTabsOrganiser : leftTabsRegular;
 
   const renderTab = (tab: { path: string; label: string; icon: React.ElementType; badge?: number; navigateTo?: string }, key: string) => {
     const isActive = activeTab === tab.path;
@@ -128,7 +121,7 @@ export function BottomNav() {
             <div className="flex flex-col items-center justify-center flex-1">
               <button
                 onClick={() => setDrawerOpen(true)}
-                className="w-12 h-12 rounded-full flex items-center justify-center active:scale-95 transition-transform"
+                className="w-12 h-12 rounded-full flex items-center justify-center active:scale-95 transition-transform relative"
                 style={{
                   background: "#FFFFFF",
                   boxShadow: "0 2px 12px rgba(255,255,255,0.15)",
@@ -136,6 +129,26 @@ export function BottomNav() {
                 data-testid="button-fab"
               >
                 <Plus className="w-5 h-5" style={{ color: "#000000", strokeWidth: 2.5 }} />
+                {pendingCount > 0 && (
+                  <span
+                    className="absolute rounded-full flex items-center justify-center"
+                    style={{
+                      top: -2,
+                      right: -2,
+                      minWidth: 16,
+                      height: 16,
+                      padding: "0 3px",
+                      background: "#000",
+                      border: "1.5px solid #FFF",
+                      fontSize: 9,
+                      fontWeight: 700,
+                      color: "#FFF",
+                    }}
+                    data-testid="badge-fab-pending"
+                  >
+                    {pendingCount > 9 ? "9+" : pendingCount}
+                  </span>
+                )}
               </button>
             </div>
           )}
@@ -174,6 +187,47 @@ export function BottomNav() {
                 </button>
               </div>
               <div className="space-y-2">
+                {isOrganiser && (
+                  <Link
+                    href="/organizer"
+                    onClick={() => setDrawerOpen(false)}
+                    className="flex items-center gap-4 p-4 rounded-[14px] active:scale-[0.98] transition-transform"
+                    style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
+                    data-testid="action-manage-clubs"
+                  >
+                    <div
+                      className="w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0 relative"
+                      style={{ background: "#2A2A2A" }}
+                    >
+                      <LayoutGrid className="w-5 h-5 text-white" />
+                      {pendingCount > 0 && (
+                        <span
+                          className="absolute rounded-full flex items-center justify-center"
+                          style={{
+                            top: -4,
+                            right: -4,
+                            minWidth: 16,
+                            height: 16,
+                            padding: "0 3px",
+                            background: "#FFFFFF",
+                            fontSize: 9,
+                            fontWeight: 700,
+                            color: "#000",
+                          }}
+                        >
+                          {pendingCount > 9 ? "9+" : pendingCount}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-semibold text-[15px] text-white">Manage Clubs</p>
+                      <p className="text-[12px]" style={{ color: "#666666" }}>
+                        {pendingCount > 0 ? `${pendingCount} pending request${pendingCount > 1 ? "s" : ""}` : "Events, members & revenue"}
+                      </p>
+                    </div>
+                  </Link>
+                )}
+
                 <Link
                   href="/create?tab=club"
                   onClick={() => setDrawerOpen(false)}

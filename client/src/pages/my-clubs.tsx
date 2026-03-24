@@ -74,9 +74,9 @@ export default function MyClubs() {
           </button>
           <div>
             <h1 className="font-display text-2xl font-bold text-foreground" data-testid="text-my-clubs-heading">
-              My Clubs
+              Joined Clubs
             </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">Your communities and upcoming events</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Communities you're a part of</p>
           </div>
         </div>
 

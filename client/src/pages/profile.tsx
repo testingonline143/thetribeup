@@ -575,7 +575,7 @@ function QuickActions({ user }: { user: User }) {
       {isAdmin && linkRow("/admin", <ShieldCheck className="w-5 h-5" style={{ color: "var(--terra)" }} />, "Admin Dashboard", "Manage users, clubs & platform settings", adminPendingCount, "link-admin-dashboard")}
       {isOrganiserOrAdmin && linkRow("/organizer", <LayoutDashboard className="w-5 h-5" style={{ color: "var(--terra)" }} />, "Organiser Dashboard", "Manage your clubs, events & members", undefined, "link-organiser-dashboard")}
       {!isOrganiserOrAdmin && linkRow("/explore", <PlusCircle className="w-5 h-5" style={{ color: "var(--terra)" }} />, "Propose a Club", "Start your own community around a hobby", undefined, "link-propose-club")}
-      {linkRow("/my-clubs", <Users className="w-5 h-5" style={{ color: "var(--terra)" }} />, "My Clubs", "Your communities and upcoming events", undefined, "link-my-clubs")}
+      {linkRow("/my-clubs", <Users className="w-5 h-5" style={{ color: "var(--terra)" }} />, "Joined Clubs", "Communities you're a part of", undefined, "link-my-clubs")}
       {linkRow("/my-payments", <Ticket className="w-5 h-5" style={{ color: "var(--terra)" }} />, "My Payments", "View your ticket purchase history", undefined, "link-my-payments")}
 
       {/* redo quiz + sign out row */}
@@ -734,7 +734,7 @@ function JoinedClubs({ userId, joinRequests }: { userId: string; joinRequests: a
   return (
     <div className="mt-6">
       <h2 className="font-display text-lg font-bold text-foreground mb-4" data-testid="text-joined-clubs-title">
-        Your Clubs ({approvedClubs.length})
+        Clubs You've Joined ({approvedClubs.length})
       </h2>
 
       {approvedClubs.length === 0 && pendingClubs.length === 0 ? (
