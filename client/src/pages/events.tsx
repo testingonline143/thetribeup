@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Calendar, MapPin, Users, Plus, Repeat } from "lucide-react";
+import NotificationBell from "@/components/notification-bell";
 import { format, isToday, isSaturday, isSunday, isThisWeek } from "date-fns";
 import { useLocation, Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
@@ -78,6 +79,7 @@ export default function Events() {
           <h1 className="font-display italic text-3xl font-bold" style={{ color: "#FAFAFA" }} data-testid="text-page-title">
             Event Schedule
           </h1>
+          <NotificationBell />
         </div>
 
         <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar" data-testid="filter-pills">

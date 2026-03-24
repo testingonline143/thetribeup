@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Search, MapPin, Calendar, PlusCircle, X, Loader2, CheckCircle2, Star, Users } from "lucide-react";
+import NotificationBell from "@/components/notification-bell";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { apiRequest } from "@/lib/queryClient";
@@ -511,9 +512,12 @@ export default function Explore() {
           transition: "box-shadow 0.2s ease",
         }}
       >
-        <h1 className="font-display italic text-3xl font-bold mb-4" style={{ color: "#FAFAFA" }} data-testid="text-explore-title">
-          Discover Clubs
-        </h1>
+        <div className="flex items-center justify-between mb-4">
+          <h1 className="font-display italic text-3xl font-bold" style={{ color: "#FAFAFA" }} data-testid="text-explore-title">
+            Discover Clubs
+          </h1>
+          <NotificationBell />
+        </div>
 
         <div className="relative mb-3">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--muted-warm)" }} />
