@@ -11,6 +11,10 @@ import { createServer } from "http";
 import { setupAuth } from "./auth";
 import { validateCheckinSecret } from "./auth/tokenUtils";
 
+if (!process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET environment variable is required but not set.");
+}
+
 validateCheckinSecret();
 
 const app = express();

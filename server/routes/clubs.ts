@@ -16,9 +16,11 @@ export function registerClubRoutes(
 ): void {
   app.get("/api/clubs", async (req, res) => {
     try {
-      const { category, search, city, vibe } = req.query as Record<string, string | undefined>;
+      const rawSearch = req.query.search as string | undefined;
+      const { category, city, vibe } = req.query as Record<string, string | undefined>;
+      const search = rawSearch ? rawSearch.slice(0, 100) : undefined;
       const page = Math.max(1, parseInt((req.query.page as string) || "1", 10));
-      const limit = Math.max(1, Math.min(100, parseInt((req.query.limit as string) || "20", 10)));
+      const limit = Math.max(1, Math.min(50, parseInt((req.query.limit as string) || "20", 10)));
       const offset = (page - 1) * limit;
       if (search || city || vibe || (category && category !== "all")) {
         const [clubs, total] = await Promise.all([
@@ -87,34 +89,42 @@ export function registerClubRoutes(
         finalSlug = `${baseSlug}-${slugAttempt}`;
       }
 
-      const club = await storage.createClub({
-        name,
-        category,
-        emoji,
-        shortDesc: shortDesc || `New ${category.toLowerCase()} club in ${city || "Tirupati"}.`,
-        fullDesc: fullDesc || `${name} is a newly formed ${category.toLowerCase()} community in ${city || "Tirupati"}, organized by ${organizerName}. Join us and be a founding member!`,
-        organizerName,
-        organizerYears: "New organizer",
-        organizerAvatar: "🧑",
-        organizerResponse: "Responds within 24 hrs",
-        memberCount: 1,
-        schedule: schedule || "To be announced",
-        location: location || city || "Tirupati",
-        city: city || "Tirupati",
-        vibe: "casual",
-        activeSince: new Date().getFullYear().toString(),
-        whatsappNumber: whatsappNumber || null,
-        healthStatus: "green",
-        healthLabel: "Very Active",
-        lastActive: "Just started",
-        foundingTaken: 1,
-        foundingTotal: 20,
-        bgColor: "#f0f9f0",
-        timeOfDay: "morning",
-        isActive: true,
-        creatorUserId: userId,
-        slug: finalSlug,
-      });
+      let club;
+      try {
+        club = await storage.createClub({
+          name,
+          category,
+          emoji,
+          shortDesc: shortDesc || `New ${category.toLowerCase()} club in ${city || "Tirupati"}.`,
+          fullDesc: fullDesc || `${name} is a newly formed ${category.toLowerCase()} community in ${city || "Tirupati"}, organized by ${organizerName}. Join us and be a founding member!`,
+          organizerName,
+          organizerYears: "New organizer",
+          organizerAvatar: "🧑",
+          organizerResponse: "Responds within 24 hrs",
+          memberCount: 1,
+          schedule: schedule || "To be announced",
+          location: location || city || "Tirupati",
+          city: city || "Tirupati",
+          vibe: "casual",
+          activeSince: new Date().getFullYear().toString(),
+          whatsappNumber: whatsappNumber || null,
+          healthStatus: "green",
+          healthLabel: "Very Active",
+          lastActive: "Just started",
+          foundingTaken: 1,
+          foundingTotal: 20,
+          bgColor: "#f0f9f0",
+          timeOfDay: "morning",
+          isActive: true,
+          creatorUserId: userId,
+          slug: finalSlug,
+        });
+      } catch (dbErr: any) {
+        if (dbErr?.code === "23505" && dbErr?.constraint?.includes("slug")) {
+          return res.status(409).json({ success: false, message: "A club with a similar name already exists. Please choose a different name." });
+        }
+        throw dbErr;
+      }
 
       const currentUser = await storage.getUser(userId);
       if (currentUser && currentUser.role === "user") {

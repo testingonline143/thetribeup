@@ -390,9 +390,11 @@ export function registerUserRoutes(
 
   app.get("/api/clubs-with-activity", async (req: any, res) => {
     try {
-      const { category, search, city, vibe, timeOfDay, page: pageStr, limit: limitStr } = req.query as Record<string, string | undefined>;
+      const { category, city, vibe, timeOfDay, page: pageStr, limit: limitStr } = req.query as Record<string, string | undefined>;
+      const rawSearch = req.query.search as string | undefined;
+      const search = rawSearch ? rawSearch.slice(0, 100) : undefined;
       const page = Math.max(1, parseInt(pageStr || "1", 10) || 1);
-      const limit = Math.max(1, Math.min(200, parseInt(limitStr || "20", 10) || 20));
+      const limit = Math.max(1, Math.min(50, parseInt(limitStr || "20", 10) || 20));
       const offset = (page - 1) * limit;
       const isFiltered = !!(search || city || vibe || timeOfDay || (category && category !== "all" && category !== "All"));
       let clubsList: import("@shared/schema").Club[];
