@@ -11,7 +11,7 @@ import {
   Edit2, Check, X, Calendar, MapPin, RefreshCw,
   User as UserIcon, Users, LogIn, Camera, Loader2, LayoutDashboard,
   ChevronRight, LogOut, Clock3, CheckCircle2, XCircle, Ticket,
-  ChevronDown, BarChart3, ShieldCheck, Medal, PlusCircle, Link2,
+  ChevronDown, BarChart3, ShieldCheck, Medal, Link2,
 } from "lucide-react";
 
 /* ─── helpers ─────────────────────────────────────────────────── */
@@ -574,7 +574,6 @@ function QuickActions({ user }: { user: User }) {
     <div className="space-y-3" data-testid="section-quick-actions">
       {isAdmin && linkRow("/admin", <ShieldCheck className="w-5 h-5" style={{ color: "var(--terra)" }} />, "Admin Dashboard", "Manage users, clubs & platform settings", adminPendingCount, "link-admin-dashboard")}
       {isOrganiserOrAdmin && linkRow("/organizer", <LayoutDashboard className="w-5 h-5" style={{ color: "var(--terra)" }} />, "Organiser Dashboard", "Manage your clubs, events & members", undefined, "link-organiser-dashboard")}
-      {!isOrganiserOrAdmin && linkRow("/explore", <PlusCircle className="w-5 h-5" style={{ color: "var(--terra)" }} />, "Propose a Club", "Start your own community around a hobby", undefined, "link-propose-club")}
       {linkRow("/my-clubs", <Users className="w-5 h-5" style={{ color: "var(--terra)" }} />, "Joined Clubs", "Communities you're a part of", undefined, "link-my-clubs")}
       {linkRow("/my-payments", <Ticket className="w-5 h-5" style={{ color: "var(--terra)" }} />, "My Payments", "View your ticket purchase history", undefined, "link-my-payments")}
 

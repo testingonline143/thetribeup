@@ -117,41 +117,39 @@ export function BottomNav() {
         <div className="flex items-center h-[60px] max-w-lg mx-auto px-1">
           {leftTabs.map((tab) => renderTab(tab, tab.path))}
 
-          {isCreator && (
-            <div className="flex flex-col items-center justify-center flex-1">
-              <button
-                onClick={() => setDrawerOpen(true)}
-                className="w-12 h-12 rounded-full flex items-center justify-center active:scale-95 transition-transform relative"
-                style={{
-                  background: "#FFFFFF",
-                  boxShadow: "0 2px 12px rgba(255,255,255,0.15)",
-                }}
-                data-testid="button-fab"
-              >
-                <Plus className="w-5 h-5" style={{ color: "#000000", strokeWidth: 2.5 }} />
-                {pendingCount > 0 && (
-                  <span
-                    className="absolute rounded-full flex items-center justify-center"
-                    style={{
-                      top: -2,
-                      right: -2,
-                      minWidth: 16,
-                      height: 16,
-                      padding: "0 3px",
-                      background: "#000",
-                      border: "1.5px solid #FFF",
-                      fontSize: 9,
-                      fontWeight: 700,
-                      color: "#FFF",
-                    }}
-                    data-testid="badge-fab-pending"
-                  >
-                    {pendingCount > 9 ? "9+" : pendingCount}
-                  </span>
-                )}
-              </button>
-            </div>
-          )}
+          <div className="flex flex-col items-center justify-center flex-1">
+            <button
+              onClick={() => setDrawerOpen(true)}
+              className="w-12 h-12 rounded-full flex items-center justify-center active:scale-95 transition-transform relative"
+              style={{
+                background: "#FFFFFF",
+                boxShadow: "0 2px 12px rgba(255,255,255,0.15)",
+              }}
+              data-testid="button-fab"
+            >
+              <Plus className="w-5 h-5" style={{ color: "#000000", strokeWidth: 2.5 }} />
+              {isOrganiser && pendingCount > 0 && (
+                <span
+                  className="absolute rounded-full flex items-center justify-center"
+                  style={{
+                    top: -2,
+                    right: -2,
+                    minWidth: 16,
+                    height: 16,
+                    padding: "0 3px",
+                    background: "#000",
+                    border: "1.5px solid #FFF",
+                    fontSize: 9,
+                    fontWeight: 700,
+                    color: "#FFF",
+                  }}
+                  data-testid="badge-fab-pending"
+                >
+                  {pendingCount > 9 ? "9+" : pendingCount}
+                </span>
+              )}
+            </button>
+          </div>
 
           {rightTabs.map((tab) => renderTab(tab, tab.path))}
         </div>
@@ -242,8 +240,12 @@ export function BottomNav() {
                     <Users className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <p className="font-semibold text-[15px] text-white">Create Club</p>
-                    <p className="text-[12px]" style={{ color: "#666666" }}>Start your own community</p>
+                    <p className="font-semibold text-[15px] text-white">
+                      {isOrganiser ? "Create Club" : "Propose a Club"}
+                    </p>
+                    <p className="text-[12px]" style={{ color: "#666666" }}>
+                      {isOrganiser ? "Start your own community" : "Submit a club idea for your city"}
+                    </p>
                   </div>
                 </Link>
 
