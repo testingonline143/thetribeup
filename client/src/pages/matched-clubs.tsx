@@ -3,7 +3,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLocation, Link } from "wouter";
 import { motion } from "framer-motion";
 import { MapPin, Users, Crosshair, Search, ChevronRight, Sparkles } from "lucide-react";
-import { Navbar } from "@/components/navbar";
 import { apiRequest } from "@/lib/queryClient";
 import type { Club } from "@shared/schema";
 
@@ -31,7 +30,6 @@ export default function MatchedClubs() {
 
   return (
     <div className="min-h-screen" style={{ background: "var(--cream)" }}>
-      <Navbar />
       <div className="max-w-2xl mx-auto px-4 py-8">
 
         {/* Header */}

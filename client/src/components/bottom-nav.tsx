@@ -29,7 +29,6 @@ export function BottomNav() {
     HIDDEN_PATHS.some((p) => location === p || location.startsWith(p + "/"));
 
   const isOrganiser = user?.role === "organiser" || user?.role === "admin";
-  const isCreator = isOrganiser;
 
   const { data: pendingData } = useQuery<{ count: number }>({
     queryKey: ["/api/organizer/pending-requests-count"],
