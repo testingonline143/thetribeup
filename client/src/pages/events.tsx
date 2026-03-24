@@ -134,7 +134,7 @@ export default function Events() {
             return (
               <div
                 key={event.id}
-                className="card-native p-4 mb-4 flex gap-4 relative cursor-pointer active:scale-[0.98] active:shadow-none transition-all"
+                className="card-native p-4 mb-4 flex gap-4 cursor-pointer active:scale-[0.98] active:shadow-none transition-all"
                 onClick={() => navigate(`/event/${event.id}`)}
                 data-testid={`card-event-${event.id}`}
               >
@@ -151,10 +151,23 @@ export default function Events() {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-display font-bold text-lg" style={{ color: "#FAFAFA" }} data-testid={`text-event-title-${event.id}`}>
-                    {event.title}
-                  </h3>
-                  <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--terra)" }} data-testid={`text-club-name-${event.id}`}>
+                  <div className="flex items-start gap-2 flex-wrap">
+                    <h3 className="font-display font-bold text-lg leading-tight" style={{ color: "#FAFAFA" }} data-testid={`text-event-title-${event.id}`}>
+                      {event.title}
+                    </h3>
+                    <div className="flex items-center gap-1.5 flex-shrink-0 mt-0.5">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "var(--terra-pale)", color: "var(--muted-warm)", border: "1px solid rgba(255,255,255,0.1)" }} data-testid={`badge-free-${event.id}`}>
+                        FREE
+                      </span>
+                      {event.recurrenceRule && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(255,255,255,0.06)", color: "var(--muted-warm)" }} data-testid={`badge-recurring-${event.id}`}>
+                          <Repeat className="w-2.5 h-2.5" />
+                          {event.recurrenceRule === "weekly" ? "Weekly" : event.recurrenceRule === "biweekly" ? "Bi-weekly" : "Monthly"}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-xs font-bold uppercase tracking-wider mt-0.5" style={{ color: "var(--terra)" }} data-testid={`text-club-name-${event.id}`}>
                     {clubMap[event.clubId] || "Unknown Club"}
                   </p>
                   <div className="flex items-center gap-1.5 mt-2 text-sm" style={{ color: "var(--muted-warm)" }}>
@@ -179,18 +192,6 @@ export default function Events() {
                       Details
                     </button>
                   </div>
-                </div>
-
-                <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full" style={{ background: "var(--terra-pale)", color: "var(--terra)", border: "1px solid rgba(255,255,255,0.1)" }} data-testid={`badge-free-${event.id}`}>
-                    FREE
-                  </span>
-                  {event.recurrenceRule && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(255,255,255,0.06)", color: "var(--terra)" }} data-testid={`badge-recurring-${event.id}`}>
-                      <Repeat className="w-2.5 h-2.5" />
-                      {event.recurrenceRule === "weekly" ? "Weekly" : event.recurrenceRule === "biweekly" ? "Bi-weekly" : "Monthly"}
-                    </span>
-                  )}
                 </div>
               </div>
             );
