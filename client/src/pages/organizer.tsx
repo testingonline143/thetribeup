@@ -2,13 +2,12 @@ import { lazy, Suspense, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation, useSearch } from "wouter";
-import { LayoutDashboard, Users, Loader2, ShieldCheck, Eye, Users2, FileText, IndianRupee, Settings } from "lucide-react";
-import type { Club, JoinRequest } from "@shared/schema";
+import { LayoutDashboard, Users, Loader2, ShieldCheck, Eye, Users2, FileText, IndianRupee, Settings, ChevronRight, Bell, CalendarDays, BarChart2 } from "lucide-react";
+import type { Club, Event, JoinRequest } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
 const ORG_CLUB_KEY = "organizer_selected_club_id";
 
-// ── Lazy-loaded tab components ──────────────────────────────────────────────
 const OverviewTab      = lazy(() => import("./organizer/OverviewTab"));
 const InsightsTab      = lazy(() => import("./organizer/InsightsTab"));
 const RequestsTab      = lazy(() => import("./organizer/RequestsTab"));
@@ -19,60 +18,39 @@ const AnnouncementsTab = lazy(() => import("./organizer/AnnouncementsTab"));
 const EditTab          = lazy(() => import("./organizer/EditTab"));
 const EarningsTab      = lazy(() => import("./organizer/EarningsTab"));
 
-// ── Tab-level Suspense fallback ───────────────────────────────────────────
 function TabFallback() {
   return (
     <div className="flex items-center justify-center py-16">
-      <Loader2 className="w-6 h-6 animate-spin text-[var(--terra)]" />
+      <Loader2 className="w-6 h-6 animate-spin" style={{ color: "var(--terra)" }} />
     </div>
   );
 }
 
-// ── New 5-tab structure ────────────────────────────────────────────────────
 type TabKey = "overview" | "people" | "content" | "revenue" | "settings";
 
-// Normalize legacy URL tab params to new tab keys
 function normalizeTab(raw: string | null): TabKey {
   if (!raw) return "overview";
   const legacyMap: Record<string, TabKey> = {
-    overview: "overview",
-    insights: "overview",
-    requests: "people",
-    members: "people",
-    announcements: "people",
-    broadcast: "people",
-    events: "content",
-    content: "content",
-    earnings: "revenue",
-    revenue: "revenue",
-    edit: "settings",
-    settings: "settings",
+    overview: "overview", insights: "overview",
+    requests: "people", members: "people", announcements: "people", broadcast: "people",
+    events: "content", content: "content",
+    earnings: "revenue", revenue: "revenue",
+    edit: "settings", settings: "settings",
   };
   return legacyMap[raw] ?? "overview";
 }
 
-// Sub-section states for grouped tabs
 type PeopleSection = "requests" | "members" | "broadcast";
 type ContentSection = "events" | "faqs" | "schedule" | "moments";
-type OverviewSection = "overview" | "insights";
 
 interface TabBarProps {
   activeTab: TabKey;
   setActiveTab: (tab: TabKey) => void;
-  clubId: string;
   isCreator?: boolean;
+  pendingCount: number;
 }
 
-function OrganizerTabBar({ activeTab, setActiveTab, clubId, isCreator }: TabBarProps) {
-  const { data: requests = [] } = useQuery<JoinRequest[]>({
-    queryKey: ["/api/organizer/join-requests", clubId],
-    queryFn: async () => {
-      const res = await apiRequest("GET", `/api/organizer/join-requests/${clubId}`);
-      return res.json();
-    },
-  });
-  const pendingCount = requests.filter(r => r.status === "pending").length;
-
+function OrganizerTabBar({ activeTab, setActiveTab, isCreator, pendingCount }: TabBarProps) {
   const allTabs: { key: TabKey; label: string; icon: React.ElementType; creatorOnly?: boolean }[] = [
     { key: "overview",  label: "Overview",  icon: Eye },
     { key: "people",    label: "People",    icon: Users2 },
@@ -82,18 +60,29 @@ function OrganizerTabBar({ activeTab, setActiveTab, clubId, isCreator }: TabBarP
   ];
 
   return (
-    <div className="flex mb-6 overflow-x-auto -mx-4 px-4" style={{ borderBottom: "1.5px solid var(--warm-border)", scrollbarWidth: "none" }}>
+    <div
+      className="flex mb-5 overflow-x-auto -mx-4 px-4"
+      style={{ borderBottom: "1.5px solid var(--warm-border)", scrollbarWidth: "none" }}
+    >
       {allTabs.map(({ key, label, icon: Icon }) => (
         <button
           key={key}
           onClick={() => setActiveTab(key)}
-          className={`px-4 py-2.5 text-sm font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 border-b-2 -mb-px shrink-0 ${activeTab === key ? "border-[var(--terra)] text-[var(--terra)]" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+          className={`px-4 py-2.5 text-sm font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 border-b-2 -mb-px shrink-0 ${
+            activeTab === key
+              ? "border-[var(--terra)] text-[var(--terra)]"
+              : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}
           data-testid={`tab-organizer-${key}`}
         >
           <Icon className="w-3.5 h-3.5" />
           {label}
           {key === "people" && pendingCount > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold bg-[var(--terra)] text-black" data-testid="badge-pending-requests">
+            <span
+              className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-black"
+              style={{ background: "var(--terra)" }}
+              data-testid="badge-pending-requests"
+            >
               {pendingCount}
             </span>
           )}
@@ -103,38 +92,122 @@ function OrganizerTabBar({ activeTab, setActiveTab, clubId, isCreator }: TabBarP
   );
 }
 
-// ── Overview tab: Summary + Insights grouped ──────────────────────────────
-function OverviewGroupTab({ club, user, setActiveTab, setContentSection, onCreateEvent }: {
+function AttentionStrip({ pendingCount, nextEvent, onRequestsTap, onEventTap }: {
+  pendingCount: number;
+  nextEvent: (Event & { rsvpCount: number }) | null;
+  onRequestsTap: () => void;
+  onEventTap: () => void;
+}) {
+  const items: { icon: React.ElementType; label: string; onClick: () => void; urgent?: boolean }[] = [];
+
+  if (pendingCount > 0) {
+    items.push({
+      icon: Bell,
+      label: `${pendingCount} pending ${pendingCount === 1 ? "request" : "requests"}`,
+      onClick: onRequestsTap,
+      urgent: true,
+    });
+  }
+
+  if (nextEvent) {
+    const d = new Date(nextEvent.startsAt);
+    const now = new Date();
+    const diffMs = d.getTime() - now.getTime();
+    const diffDays = Math.floor(diffMs / 86400000);
+    const label = diffDays === 0 ? "Today" : diffDays === 1 ? "Tomorrow" : d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+    items.push({
+      icon: CalendarDays,
+      label: `${nextEvent.title} · ${label} · ${nextEvent.rsvpCount} going`,
+      onClick: onEventTap,
+    });
+  }
+
+  if (items.length === 0) return null;
+
+  return (
+    <div className="flex gap-2 overflow-x-auto pb-1 mb-5" style={{ scrollbarWidth: "none" }} data-testid="section-attention-strip">
+      {items.map((item, i) => {
+        const Icon = item.icon;
+        return (
+          <button
+            key={i}
+            onClick={item.onClick}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all"
+            style={item.urgent
+              ? { background: "var(--terra)", color: "#000" }
+              : { background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: "var(--foreground)" }
+            }
+            data-testid={`attention-chip-${i}`}
+          >
+            <Icon className="w-3.5 h-3.5 shrink-0" />
+            <span className="max-w-[200px] truncate">{item.label}</span>
+            <ChevronRight className="w-3 h-3 opacity-60 shrink-0" />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function SegmentedControl<T extends string>({ options, value, onChange }: {
+  options: { key: T; label: string; badge?: number }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div
+      className="inline-flex w-full mb-4 p-1 rounded-[14px]"
+      style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+      data-testid="segmented-control"
+    >
+      {options.map(({ key, label, badge }) => (
+        <button
+          key={key}
+          onClick={() => onChange(key)}
+          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-[10px] text-xs font-bold transition-all whitespace-nowrap"
+          style={value === key
+            ? { background: "var(--terra)", color: "#000" }
+            : { color: "var(--muted-foreground)" }
+          }
+          data-testid={`segment-${key}`}
+        >
+          {label}
+          {badge != null && badge > 0 && (
+            <span
+              className="inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-bold"
+              style={value === key
+                ? { background: "rgba(0,0,0,0.25)", color: "#000" }
+                : { background: "var(--terra)", color: "#000" }
+              }
+              data-testid={`badge-segment-${key}`}
+            >
+              {badge}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function OverviewSection({ club, user, setActiveTab, setContentSection, onCreateEvent }: {
   club: Club;
   user: ReturnType<typeof useAuth>["user"];
   setActiveTab: (tab: TabKey) => void;
   setContentSection: (s: ContentSection) => void;
   onCreateEvent: () => void;
 }) {
-  const [section, setSection] = useState<OverviewSection>("overview");
-  const sections: { key: OverviewSection; label: string }[] = [
-    { key: "overview",  label: "Summary" },
-    { key: "insights",  label: "Insights" },
-  ];
+  const [showInsights, setShowInsights] = useState(false);
 
-  // Mapper from old OverviewTab calls to new tab keys
   const handleOldTabNav = (oldTab: string) => {
-    if (oldTab === "requests" || oldTab === "members" || oldTab === "announcements" || oldTab === "broadcast") {
-      setActiveTab("people");
-    } else if (oldTab === "events") {
-      onCreateEvent();
-    } else if (oldTab === "content") {
-      setActiveTab("content");
-    } else if (oldTab === "earnings") {
-      setActiveTab("revenue");
-    } else if (oldTab === "edit") {
-      setActiveTab("settings");
-    } else if (oldTab === "insights") {
-      setSection("insights");
-    }
+    if (["requests", "members", "announcements", "broadcast"].includes(oldTab)) setActiveTab("people");
+    else if (oldTab === "events") onCreateEvent();
+    else if (oldTab === "content") setActiveTab("content");
+    else if (oldTab === "earnings") setActiveTab("revenue");
+    else if (oldTab === "edit") setActiveTab("settings");
+    else if (oldTab === "insights") setShowInsights(true);
   };
 
-  // Maps OverviewTab's content sub-section names to ContentGroupTab's section keys
   const handleContentSubSection = (s: "faqs" | "schedule" | "moments") => {
     setContentSection(s);
     setActiveTab("content");
@@ -142,38 +215,54 @@ function OverviewGroupTab({ club, user, setActiveTab, setContentSection, onCreat
 
   return (
     <div className="space-y-4" data-testid="section-overview-group">
-      <div className="flex gap-2 flex-wrap">
-        {sections.map(({ key, label }) => (
+      {showInsights ? (
+        <>
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Analytics</span>
+            <button
+              onClick={() => setShowInsights(false)}
+              className="text-xs font-semibold"
+              style={{ color: "var(--terra)" }}
+              data-testid="button-back-to-overview"
+            >
+              ← Back
+            </button>
+          </div>
+          <Suspense fallback={<TabFallback />}>
+            <InsightsTab clubId={club.id} />
+          </Suspense>
+        </>
+      ) : (
+        <>
+          <Suspense fallback={<TabFallback />}>
+            <OverviewTab
+              club={club}
+              user={user}
+              setActiveTab={handleOldTabNav as any}
+              setContentInitialSection={handleContentSubSection}
+            />
+          </Suspense>
           <button
-            key={key}
-            onClick={() => setSection(key)}
-            className={`px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${section === key ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(255,255,255,0.15)]" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
-            style={{ borderRadius: 18 }}
-            data-testid={`tab-overview-${key}`}
+            onClick={() => setShowInsights(true)}
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-[14px] text-sm font-semibold transition-all"
+            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: "var(--muted-foreground)" }}
+            data-testid="button-view-analytics"
           >
-            {label}
+            <BarChart2 className="w-4 h-4" />
+            View Analytics
           </button>
-        ))}
-      </div>
-
-      <Suspense fallback={<TabFallback />}>
-        {section === "overview" && (
-          <OverviewTab
-            club={club}
-            user={user}
-            setActiveTab={handleOldTabNav as (tab: "overview" | "requests" | "insights" | "events" | "content" | "edit" | "announcements" | "earnings") => void}
-            setContentInitialSection={handleContentSubSection}
-          />
-        )}
-        {section === "insights" && <InsightsTab clubId={club.id} />}
-      </Suspense>
+        </>
+      )}
     </div>
   );
 }
 
-// ── People tab: Requests + Members + Broadcast grouped ────────────────────
-function PeopleTab({ clubId, club }: { clubId: string; club: Club }) {
-  const [section, setSection] = useState<PeopleSection>("requests");
+function PeopleSection({ clubId, club, defaultSection }: {
+  clubId: string;
+  club: Club;
+  defaultSection?: PeopleSection;
+}) {
+  const [section, setSection] = useState<PeopleSection>(defaultSection ?? "requests");
 
   const { data: requests = [] } = useQuery<JoinRequest[]>({
     queryKey: ["/api/organizer/join-requests", clubId],
@@ -185,33 +274,15 @@ function PeopleTab({ clubId, club }: { clubId: string; club: Club }) {
   const pendingCount = requests.filter(r => r.status === "pending").length;
   const membersCount = requests.filter(r => r.status === "approved").length;
 
-  const sections: { key: PeopleSection; label: string; badge?: number }[] = [
+  const segments: { key: PeopleSection; label: string; badge?: number }[] = [
     { key: "requests",  label: "Requests",  badge: pendingCount },
     { key: "members",   label: "Members",   badge: membersCount },
     { key: "broadcast", label: "Broadcast" },
   ];
 
   return (
-    <div className="space-y-4" data-testid="section-people">
-      <div className="flex gap-2 flex-wrap">
-        {sections.map(({ key, label, badge }) => (
-          <button
-            key={key}
-            onClick={() => setSection(key)}
-            className={`px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 ${section === key ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(255,255,255,0.15)]" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
-            style={{ borderRadius: 18 }}
-            data-testid={`tab-people-${key}`}
-          >
-            {label}
-            {badge != null && badge > 0 && (
-              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold" style={{ background: key === "requests" ? "var(--terra)" : "var(--warm-border)", color: key === "requests" ? "white" : "var(--muted-warm)" }} data-testid={`badge-people-${key}`}>
-                {badge}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
+    <div data-testid="section-people">
+      <SegmentedControl options={segments} value={section} onChange={setSection} />
       <Suspense fallback={<TabFallback />}>
         {section === "requests"  && <RequestsTab clubId={clubId} club={club} />}
         {section === "members"   && <MembersTab clubId={clubId} />}
@@ -221,8 +292,7 @@ function PeopleTab({ clubId, club }: { clubId: string; club: Club }) {
   );
 }
 
-// ── Content tab: flat single-level nav ────────────────────────────────────
-function ContentGroupTab({ clubId, section, setSection, autoOpenCreate, onAutoOpenConsumed }: {
+function ContentSection({ clubId, section, setSection, autoOpenCreate, onAutoOpenConsumed }: {
   clubId: string;
   section: ContentSection;
   setSection: (s: ContentSection) => void;
@@ -243,7 +313,11 @@ function ContentGroupTab({ clubId, section, setSection, autoOpenCreate, onAutoOp
           <button
             key={key}
             onClick={() => setSection(key)}
-            className={`px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap flex-shrink-0 ${section === key ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(255,255,255,0.15)]" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
+            className={`px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap flex-shrink-0 ${
+              section === key
+                ? "bg-[var(--terra-pale)] text-[var(--terra)] border-[1.5px] border-[rgba(255,255,255,0.15)]"
+                : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"
+            }`}
             style={{ borderRadius: 18 }}
             data-testid={`tab-content-group-${key}`}
           >
@@ -251,7 +325,6 @@ function ContentGroupTab({ clubId, section, setSection, autoOpenCreate, onAutoOp
           </button>
         ))}
       </div>
-
       <Suspense fallback={<TabFallback />}>
         {section === "events"   && <EventsTab clubId={clubId} autoOpenCreate={autoOpenCreate} onAutoOpenConsumed={onAutoOpenConsumed} />}
         {section === "faqs"     && <ContentTab clubId={clubId} section="faqs" />}
@@ -262,7 +335,6 @@ function ContentGroupTab({ clubId, section, setSection, autoOpenCreate, onAutoOp
   );
 }
 
-// ── Main page ──────────────────────────────────────────────────────────────
 export default function Organizer() {
   const { user, isAuthenticated } = useAuth();
   const [, navigate] = useLocation();
@@ -274,6 +346,7 @@ export default function Organizer() {
   });
   const [contentSection, setContentSection] = useState<ContentSection>("events");
   const [autoOpenCreateEvent, setAutoOpenCreateEvent] = useState(false);
+  const [peopleSectionDefault, setPeopleSectionDefault] = useState<PeopleSection>("requests");
 
   const { data: clubs = [], isLoading, error } = useQuery<Club[]>({
     queryKey: ["/api/organizer/my-clubs"],
@@ -296,9 +369,34 @@ export default function Organizer() {
   });
 
   const pendingMap = Object.fromEntries(pendingCounts.map(p => [p.clubId, p.pendingCount]));
-
   const selectedClubIndex = Math.max(0, clubs.findIndex(c => c.id === selectedClubId));
   const club = clubs.length > 0 ? clubs[selectedClubIndex] || clubs[0] : null;
+
+  const { data: pendingData } = useQuery<{ count: number }>({
+    queryKey: ["/api/organizer/clubs", club?.id, "pending-count"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", `/api/organizer/clubs/${club!.id}/pending-count`);
+      return res.json();
+    },
+    enabled: !!club?.id,
+    refetchInterval: 30000,
+  });
+
+  const { data: clubEvents = [] } = useQuery<(Event & { rsvpCount: number })[]>({
+    queryKey: ["/api/clubs", club?.id, "events"],
+    queryFn: async () => {
+      const res = await fetch(`/api/clubs/${club!.id}/events`);
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!club?.id,
+  });
+
+  const pendingCount = pendingData?.count ?? 0;
+  const now = new Date();
+  const nextEvent = clubEvents
+    .filter(e => !e.isCancelled && new Date(e.startsAt) > now)
+    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())[0] || null;
 
   useEffect(() => {
     if (clubs.length > 0 && !selectedClubId) {
@@ -316,14 +414,14 @@ export default function Organizer() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[var(--cream)] flex items-center justify-center p-4">
+      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: "var(--cream)" }}>
         <div className="w-full max-w-sm space-y-4 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] flex items-center justify-center mx-auto" style={{ borderRadius: 18 }}>
-            <LayoutDashboard className="w-8 h-8 text-[var(--terra)]" />
+          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", borderRadius: 18 }}>
+            <LayoutDashboard className="w-8 h-8" style={{ color: "var(--terra)" }} />
           </div>
-          <h1 className="font-display text-2xl font-bold text-[var(--terra)]" data-testid="text-organizer-title">Organizer Dashboard</h1>
+          <h1 className="font-display text-2xl font-bold" style={{ color: "var(--terra)" }} data-testid="text-organizer-title">Organizer Dashboard</h1>
           <p className="text-sm text-muted-foreground mt-1">Sign in to access your club dashboard</p>
-          <button onClick={() => { window.location.href = "/login"; }} className="w-full bg-[var(--terra)] text-black rounded-md py-3 text-sm font-semibold" data-testid="button-organizer-sign-in">Sign In</button>
+          <button onClick={() => { window.location.href = "/login"; }} className="w-full rounded-md py-3 text-sm font-semibold text-black" style={{ background: "var(--terra)" }} data-testid="button-organizer-sign-in">Sign In</button>
         </div>
       </div>
     );
@@ -331,12 +429,20 @@ export default function Organizer() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[var(--cream)] pb-24">
+      <div className="min-h-screen pb-24" style={{ background: "var(--cream)" }}>
         <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
           <div className="h-7 w-48 rounded-lg animate-pulse" style={{ background: "var(--warm-border)" }} />
           <div className="h-4 w-32 rounded-lg animate-pulse" style={{ background: "var(--warm-border)" }} />
-          <div className="flex gap-2 mt-4">{[1,2,3,4,5].map(i=><div key={i} className="h-9 w-20 rounded-[18px] animate-pulse" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}/>)}</div>
-          <div className="grid grid-cols-2 gap-3 mt-4">{[1,2,3,4].map(i=><div key={i} className="h-24 rounded-[18px] animate-pulse" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}/>)}</div>
+          <div className="flex gap-2 mt-4">
+            {[1,2,3,4,5].map(i => (
+              <div key={i} className="h-9 w-20 rounded-[18px] animate-pulse" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} />
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            {[1,2,3,4].map(i => (
+              <div key={i} className="h-24 rounded-[18px] animate-pulse" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} />
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -344,14 +450,14 @@ export default function Organizer() {
 
   if (error || clubs.length === 0 || !club) {
     return (
-      <div className="min-h-screen bg-[var(--cream)] flex items-center justify-center p-4">
+      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: "var(--cream)" }}>
         <div className="w-full max-w-sm space-y-4 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] flex items-center justify-center mx-auto" style={{ borderRadius: 18 }}>
+          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", borderRadius: 18 }}>
             <Users className="w-8 h-8 text-muted-foreground" />
           </div>
-          <h1 className="font-display text-2xl font-bold text-[var(--terra)]" data-testid="text-no-club-title">No Clubs Yet</h1>
+          <h1 className="font-display text-2xl font-bold" style={{ color: "var(--terra)" }} data-testid="text-no-club-title">No Clubs Yet</h1>
           <p className="text-sm text-muted-foreground mt-1">You aren't managing any clubs yet. Create one or ask a club owner to add you as a co-organizer.</p>
-          <button onClick={() => navigate("/create")} className="w-full bg-[var(--terra)] text-black rounded-md py-3 text-sm font-semibold" data-testid="button-go-create-club">Propose a Club</button>
+          <button onClick={() => navigate("/create")} className="w-full rounded-md py-3 text-sm font-semibold text-black" style={{ background: "var(--terra)" }} data-testid="button-go-create-club">Propose a Club</button>
         </div>
       </div>
     );
@@ -360,47 +466,62 @@ export default function Organizer() {
   const isCreator = user?.id === club.creatorUserId;
 
   return (
-    <div className="min-h-screen bg-[var(--cream)] pb-24">
-      <div className="max-w-2xl mx-auto px-4 py-6">
-        <div className="flex items-center justify-between gap-2 mb-6 flex-wrap">
-          <div>
-            <p className="text-xs font-semibold text-muted-foreground mb-0.5" data-testid="text-greeting">
-              {(() => {
-                const h = new Date().getHours();
-                const name = user?.firstName || "there";
-                if (h < 12) return `Good morning, ${name} 👋`;
-                if (h < 17) return `Good afternoon, ${name} 👋`;
-                return `Good evening, ${name} 👋`;
-              })()}
-            </p>
-            <h1 className="font-display text-xl font-bold text-[var(--terra)]" data-testid="text-organizer-dashboard">{club.emoji} {club.name}</h1>
-            {!isCreator ? (
-              <div className="flex items-center gap-1 mt-0.5">
-                <ShieldCheck className="w-3 h-3 text-[var(--terra)]" />
-                <p className="text-xs font-medium text-[var(--terra)]" data-testid="text-co-organizer-badge">Co-organizer</p>
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground mt-0.5">Organizer Dashboard</p>
-            )}
-          </div>
-        </div>
+    <div className="min-h-screen pb-24" style={{ background: "var(--cream)" }}>
+      <div className="max-w-2xl mx-auto px-4 py-5">
 
-        {clubs.length > 1 && (
-          <div className="mb-6" data-testid="section-club-switcher">
-            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">My Clubs</label>
-            <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
+        {/* ── Compact identity bar ── */}
+        <div className="flex items-center justify-between gap-2 mb-4" data-testid="section-identity-bar">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
+              style={{ background: club.bgColor || "var(--warm-white)", border: "1.5px solid var(--warm-border)", borderRadius: 12 }}
+            >
+              {club.emoji}
+            </div>
+            <div className="min-w-0">
+              <h1
+                className="font-display text-base font-bold leading-tight truncate"
+                style={{ color: "var(--terra)" }}
+                data-testid="text-organizer-dashboard"
+              >
+                {club.name}
+              </h1>
+              <div className="flex items-center gap-1 mt-0.5">
+                {isCreator ? (
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Creator</span>
+                ) : (
+                  <div className="flex items-center gap-1">
+                    <ShieldCheck className="w-3 h-3" style={{ color: "var(--terra)" }} />
+                    <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "var(--terra)" }}>Co-organiser</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {clubs.length > 1 && (
+            <div className="flex gap-1.5 overflow-x-auto shrink-0" style={{ scrollbarWidth: "none" }}>
               {clubs.map((c) => {
-                const isActive = c.id === (club?.id);
+                const isActive = c.id === club.id;
                 const pending = pendingMap[c.id] ?? 0;
                 return (
-                  <button key={c.id} onClick={() => switchClub(c)}
-                    className={`relative flex-shrink-0 flex items-center gap-1.5 px-4 py-2 text-sm font-semibold transition-all whitespace-nowrap ${isActive ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] text-muted-foreground"}`}
-                    style={{ borderRadius: 18 }} data-testid={`button-switch-club-${c.id}`}>
-                    <span>{c.emoji} {c.name}</span>
+                  <button
+                    key={c.id}
+                    onClick={() => switchClub(c)}
+                    className="relative shrink-0 flex items-center gap-1 px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap"
+                    style={isActive
+                      ? { background: "var(--terra)", color: "#000", borderRadius: 10 }
+                      : { background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: "var(--muted-foreground)", borderRadius: 10 }
+                    }
+                    data-testid={`button-switch-club-${c.id}`}
+                  >
+                    <span>{c.emoji}</span>
                     {pending > 0 && (
-                      <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black"
+                      <span
+                        className="inline-flex items-center justify-center min-w-[14px] h-[14px] px-0.5 rounded-full text-[9px] font-black"
                         style={{ background: isActive ? "#000" : "var(--terra)", color: isActive ? "#fff" : "#000" }}
-                        data-testid={`badge-pending-${c.id}`}>
+                        data-testid={`badge-pending-${c.id}`}
+                      >
                         {pending}
                       </span>
                     )}
@@ -408,18 +529,72 @@ export default function Organizer() {
                 );
               })}
             </div>
-          </div>
+          )}
+        </div>
+
+        {/* ── Attention strip ── */}
+        <AttentionStrip
+          pendingCount={pendingCount}
+          nextEvent={nextEvent}
+          onRequestsTap={() => {
+            setPeopleSectionDefault("requests");
+            setActiveTab("people");
+          }}
+          onEventTap={() => {
+            setContentSection("events");
+            setActiveTab("content");
+          }}
+        />
+
+        {/* ── Tab bar ── */}
+        <OrganizerTabBar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          isCreator={isCreator}
+          pendingCount={pendingCount}
+        />
+
+        {/* ── Tab content ── */}
+        {activeTab === "overview" && (
+          <OverviewSection
+            club={club}
+            user={user}
+            setActiveTab={setActiveTab}
+            setContentSection={setContentSection}
+            onCreateEvent={() => {
+              setContentSection("events");
+              setAutoOpenCreateEvent(true);
+              setActiveTab("content");
+            }}
+          />
         )}
-
-        <OrganizerTabBar activeTab={activeTab} setActiveTab={setActiveTab} clubId={club.id} isCreator={isCreator} />
-
-        <Suspense fallback={<TabFallback />}>
-          {activeTab === "overview" && <OverviewGroupTab club={club} user={user} setActiveTab={setActiveTab} setContentSection={setContentSection} onCreateEvent={() => { setContentSection("events"); setAutoOpenCreateEvent(true); setActiveTab("content"); }} />}
-          {activeTab === "people"   && <PeopleTab clubId={club.id} club={club} />}
-          {activeTab === "content"  && <ContentGroupTab clubId={club.id} section={contentSection} setSection={setContentSection} autoOpenCreate={autoOpenCreateEvent} onAutoOpenConsumed={() => setAutoOpenCreateEvent(false)} />}
-          {activeTab === "revenue"  && <EarningsTab club={club} />}
-          {activeTab === "settings" && isCreator && <EditTab club={club} />}
-        </Suspense>
+        {activeTab === "people" && (
+          <PeopleSection
+            key={`${club.id}-${peopleSectionDefault}`}
+            clubId={club.id}
+            club={club}
+            defaultSection={peopleSectionDefault}
+          />
+        )}
+        {activeTab === "content" && (
+          <ContentSection
+            clubId={club.id}
+            section={contentSection}
+            setSection={setContentSection}
+            autoOpenCreate={autoOpenCreateEvent}
+            onAutoOpenConsumed={() => setAutoOpenCreateEvent(false)}
+          />
+        )}
+        {activeTab === "revenue" && (
+          <Suspense fallback={<TabFallback />}>
+            <EarningsTab club={club} />
+          </Suspense>
+        )}
+        {activeTab === "settings" && isCreator && (
+          <Suspense fallback={<TabFallback />}>
+            <EditTab club={club} />
+          </Suspense>
+        )}
       </div>
     </div>
   );
