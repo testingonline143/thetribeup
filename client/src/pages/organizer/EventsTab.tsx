@@ -5,7 +5,17 @@ import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
 import { ImageUpload } from "@/components/image-upload";
 import { Calendar, MapPin, Users, QrCode, Check, Copy, Loader2, Pencil, Clock, AlertTriangle, Link2, Zap, BarChart3, Download, Repeat, UserCheck, Clock3, Ban, ChevronDown, ChevronUp, RefreshCw, ClipboardList, Trash2, Plus, FileText, ToggleLeft, ToggleRight, Ticket, IndianRupee, Bell, Send } from "lucide-react";
+import { SiWhatsapp } from "react-icons/si";
 import type { Event, EventRsvp, EventFormQuestion, EventTicketType } from "@shared/schema";
+
+function shareEventOnWhatsApp(event: Event) {
+  const url = `${window.location.origin}/event/${event.id}`;
+  const date = new Date(event.startsAt);
+  const dateStr = date.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  const timeStr = date.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  const text = `📣 *${event.title}* is happening!\n\n📅 ${dateStr} · ${timeStr}\n📍 ${event.locationText}\n\nSecure your spot now:\n${url}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+}
 
 type AttendeeData = EventRsvp & { userName: string | null; checkedIn: boolean | null; checkedInAt: Date | null; ticketTypeName: string | null; ticketTypeId: number | null };
 type AttendanceRow = { userId: string; userName: string | null; status: string; checkedIn: boolean | null; checkedInAt: string | null; phone: string | null };
@@ -57,7 +67,7 @@ function EventTodayBanner({ event }: { event: Event & { rsvpCount: number } }) {
       </div>
       <div className="flex gap-2">
         <Link href={`/scan/${event.id}`} className="flex-1 flex items-center justify-center gap-2 bg-[var(--terra)] text-black rounded-xl py-3.5 text-sm font-bold" data-testid={`button-today-checkin-${event.id}`}><QrCode className="w-5 h-5" />Check In Attendees</Link>
-        <button onClick={() => navigator.clipboard.writeText(`${window.location.origin}/scan/${event.id}`).then(() => toast({ title: "Scanner link copied!" })).catch(() => toast({ title: "Couldn't copy link", description: "Please copy it manually.", variant: "destructive" }))} className="flex items-center justify-center gap-1.5 px-4 rounded-xl text-xs font-semibold bg-white/10 text-white/80" data-testid={`button-today-copy-link-${event.id}`}><Link2 className="w-3.5 h-3.5" />Share</button>
+        <button onClick={() => shareEventOnWhatsApp(event)} className="flex items-center justify-center gap-1.5 px-4 rounded-xl text-sm font-semibold" style={{ background: 'rgba(37,211,102,0.2)', color: '#25D366', border: '1px solid rgba(37,211,102,0.4)' }} data-testid={`button-today-whatsapp-share-${event.id}`}><SiWhatsapp className="w-4 h-4" /></button>
       </div>
     </div>
   );
@@ -627,7 +637,7 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
         <div className="mt-3 pt-3 border-t border-[var(--warm-border)]">
           <div className="flex gap-2 mb-2">
             <Link href={`/scan/${event.id}`} className="flex-1 flex items-center justify-center gap-2 bg-[var(--terra)] text-black rounded-xl py-2.5 text-sm font-bold" data-testid={`button-scan-attendees-${event.id}`}><QrCode className="w-4 h-4"/>Scan & Check In</Link>
-            <button onClick={() => navigator.clipboard.writeText(`${window.location.origin}/scan/${event.id}`).then(()=>toast({title:"Scanner link copied!"})).catch(()=>toast({title:"Could not copy link",variant:"destructive"}))} className="flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-semibold bg-[var(--terra-pale)] text-[var(--terra)]" data-testid={`button-copy-scan-link-${event.id}`}><Link2 className="w-3.5 h-3.5"/></button>
+            <button onClick={() => shareEventOnWhatsApp(event)} className="flex items-center justify-center gap-1.5 px-3 rounded-xl text-sm font-semibold" style={{ background: 'rgba(37,211,102,0.15)', color: '#25D366', border: '1px solid rgba(37,211,102,0.35)' }} data-testid={`button-whatsapp-share-${event.id}`} title="Share on WhatsApp"><SiWhatsapp className="w-4 h-4"/></button>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
             <button onClick={()=>setShowEditForm(!showEditForm)} className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-[var(--cream)] text-muted-foreground" data-testid={`button-edit-event-${event.id}`}><Pencil className="w-2.5 h-2.5"/>Edit</button>

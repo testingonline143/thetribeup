@@ -4,6 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { ArrowLeft, Calendar, MapPin, Users, Share2, CheckCircle2, ExternalLink, Ticket, Crown, AlertCircle, MessageCircle, Send, Repeat, ClipboardList, Loader2, Plus, IndianRupee, CreditCard, Ban, CalendarPlus } from "lucide-react";
+import { SiWhatsapp } from "react-icons/si";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,15 +23,24 @@ interface EventDetailResponse extends Event {
   myRsvp?: EventRsvp | null;
 }
 
-function handleShareEvent(event: Event, clubName: string) {
+function buildWhatsAppEventUrl(event: Event, clubName: string, type: "discover" | "rsvp" | "organiser") {
   const url = `${window.location.origin}/event/${event.id}`;
-  const text = `Check out ${event.title} by ${clubName} on CultFam! ${url}`;
-
-  if (navigator.share) {
-    navigator.share({ title: event.title, text: `Check out ${event.title} by ${clubName} on CultFam!`, url }).catch(() => {});
+  const date = new Date(event.startsAt);
+  const dateStr = date.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  const timeStr = date.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  let text: string;
+  if (type === "rsvp") {
+    text = `✅ I'm going to *${event.title}*!\n\n📅 ${dateStr} · ${timeStr}\n📍 ${event.locationText}\n🏛️ By ${clubName}\n\nJoin me — book your spot on CultFam:\n${url}`;
+  } else if (type === "organiser") {
+    text = `📣 *${event.title}* is happening!\n\n📅 ${dateStr} · ${timeStr}\n📍 ${event.locationText}\n\nSecure your spot now:\n${url}`;
   } else {
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    text = `🎉 *${event.title}*\n\n📅 ${dateStr} · ${timeStr}\n📍 ${event.locationText}\n🏛️ By ${clubName}\n\nBook your spot on CultFam:\n${url}`;
   }
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+function handleShareEvent(event: Event, clubName: string) {
+  window.open(buildWhatsAppEventUrl(event, clubName, "discover"), "_blank", "noopener,noreferrer");
 }
 
 function downloadCalendarFile(event: EventDetailResponse, clubName: string) {
@@ -70,14 +80,7 @@ function downloadCalendarFile(event: EventDetailResponse, clubName: string) {
 }
 
 function handleShareAfterRsvp(event: Event, clubName: string) {
-  const url = `${window.location.origin}/event/${event.id}`;
-  const text = `I'm going to ${event.title} with ${clubName}! Join me: ${url}`;
-
-  if (navigator.share) {
-    navigator.share({ title: event.title, text: `I'm going to ${event.title} with ${clubName}! Join me`, url }).catch(() => {});
-  } else {
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-  }
+  window.open(buildWhatsAppEventUrl(event, clubName, "rsvp"), "_blank", "noopener,noreferrer");
 }
 
 const AVATAR_COLORS = [
@@ -481,10 +484,11 @@ export default function EventDetail() {
         <button
           onClick={() => handleShareEvent(eventData, clubName)}
           className="absolute top-14 right-5 w-9 h-9 rounded-xl flex items-center justify-center z-10"
-          style={{ background: 'rgba(0,0,0,0.35)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.2)' }}
+          style={{ background: 'rgba(37,211,102,0.25)', backdropFilter: 'blur(8px)', border: '1px solid rgba(37,211,102,0.4)' }}
           data-testid="button-share-event"
+          title="Share on WhatsApp"
         >
-          <Share2 className="w-4 h-4 text-white" />
+          <SiWhatsapp className="w-4 h-4" style={{ color: '#25D366' }} />
         </button>
       </div>
 
@@ -845,11 +849,11 @@ export default function EventDetail() {
               <button
                 onClick={() => handleShareAfterRsvp(eventData, clubName)}
                 className="w-full rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2"
-                style={{ background: 'var(--terra-pale)', color: 'var(--terra)', border: '1px solid rgba(255,255,255,0.15)' }}
+                style={{ background: 'rgba(37,211,102,0.15)', color: '#25D366', border: '1px solid rgba(37,211,102,0.35)' }}
                 data-testid="button-share-after-rsvp"
               >
-                <Share2 className="w-4 h-4" />
-                Share with Friends on WhatsApp
+                <SiWhatsapp className="w-4 h-4" />
+                Share on WhatsApp — Bring a Friend!
               </button>
             </div>
           </div>
@@ -968,10 +972,10 @@ export default function EventDetail() {
                 <button
                   onClick={() => handleShareAfterRsvp(eventData, clubName)}
                   className="flex-1 rounded-2xl py-4 font-display text-sm font-bold italic flex items-center justify-center gap-2"
-                  style={{ background: 'transparent', border: '1.5px solid rgba(255,255,255,0.3)', color: 'white' }}
+                  style={{ background: 'rgba(37,211,102,0.18)', border: '1.5px solid rgba(37,211,102,0.45)', color: '#25D366' }}
                   data-testid="button-share-rsvpd"
                 >
-                  <Share2 className="w-4 h-4" />
+                  <SiWhatsapp className="w-4 h-4" />
                   Invite
                 </button>
                 <button
