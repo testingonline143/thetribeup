@@ -4,7 +4,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
 import { ImageUpload } from "@/components/image-upload";
-import { Calendar, MapPin, Users, QrCode, Check, Copy, Loader2, Pencil, Clock, AlertTriangle, Link2, Zap, BarChart3, Download, Repeat, UserCheck, Clock3, Ban, ChevronDown, ChevronUp, RefreshCw, ClipboardList, Trash2, Plus, FileText, ToggleLeft, ToggleRight, Ticket, IndianRupee, Bell, Send } from "lucide-react";
+import { Calendar, MapPin, Users, Check, Copy, Loader2, Pencil, Clock, AlertTriangle, Link2, Zap, BarChart3, Download, Repeat, UserCheck, Clock3, Ban, ChevronDown, ChevronUp, RefreshCw, ClipboardList, Trash2, Plus, FileText, ToggleLeft, ToggleRight, Ticket, IndianRupee, Bell, Send } from "lucide-react";
 import { SiWhatsapp } from "react-icons/si";
 import type { Event, EventRsvp, EventFormQuestion, EventTicketType } from "@shared/schema";
 
@@ -66,8 +66,7 @@ function EventTodayBanner({ event }: { event: Event & { rsvpCount: number } }) {
         </div>
       </div>
       <div className="flex gap-2">
-        <Link href={`/scan/${event.id}`} className="flex-1 flex items-center justify-center gap-2 bg-[var(--terra)] text-black rounded-xl py-3.5 text-sm font-bold" data-testid={`button-today-checkin-${event.id}`}><QrCode className="w-5 h-5" />Check In Attendees</Link>
-        <button onClick={() => shareEventOnWhatsApp(event)} className="flex items-center justify-center gap-1.5 px-4 rounded-xl text-sm font-semibold" style={{ background: 'rgba(37,211,102,0.2)', color: '#25D366', border: '1px solid rgba(37,211,102,0.4)' }} data-testid={`button-today-whatsapp-share-${event.id}`}><SiWhatsapp className="w-4 h-4" /></button>
+        <button onClick={() => shareEventOnWhatsApp(event)} className="flex items-center justify-center gap-1.5 px-4 rounded-xl py-3.5 text-sm font-semibold" style={{ background: 'rgba(37,211,102,0.2)', color: '#25D366', border: '1px solid rgba(37,211,102,0.4)' }} data-testid={`button-today-whatsapp-share-${event.id}`}><SiWhatsapp className="w-4 h-4" /> Share on WhatsApp</button>
       </div>
     </div>
   );
@@ -636,8 +635,7 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
       {!isCancelled && !isPast && (
         <div className="mt-3 pt-3 border-t border-[var(--warm-border)]">
           <div className="flex gap-2 mb-2">
-            <Link href={`/scan/${event.id}`} className="flex-1 flex items-center justify-center gap-2 bg-[var(--terra)] text-black rounded-xl py-2.5 text-sm font-bold" data-testid={`button-scan-attendees-${event.id}`}><QrCode className="w-4 h-4"/>Scan & Check In</Link>
-            <button onClick={() => shareEventOnWhatsApp(event)} className="flex items-center justify-center gap-1.5 px-3 rounded-xl text-sm font-semibold" style={{ background: 'rgba(37,211,102,0.15)', color: '#25D366', border: '1px solid rgba(37,211,102,0.35)' }} data-testid={`button-whatsapp-share-${event.id}`} title="Share on WhatsApp"><SiWhatsapp className="w-4 h-4"/></button>
+            <button onClick={() => shareEventOnWhatsApp(event)} className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold" style={{ background: 'rgba(37,211,102,0.15)', color: '#25D366', border: '1px solid rgba(37,211,102,0.35)' }} data-testid={`button-whatsapp-share-${event.id}`}><SiWhatsapp className="w-4 h-4"/> Share on WhatsApp</button>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
             <button onClick={()=>setShowEditForm(!showEditForm)} className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-[var(--cream)] text-muted-foreground" data-testid={`button-edit-event-${event.id}`}><Pencil className="w-2.5 h-2.5"/>Edit</button>

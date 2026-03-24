@@ -26,7 +26,6 @@ const Create          = lazy(() => import("@/pages/create"));
 const ClubDetail      = lazy(() => import("@/pages/club-detail"));
 const EventDetail     = lazy(() => import("@/pages/event-detail"));
 const HomeFeed        = lazy(() => import("@/pages/home-feed"));
-const ScanEvent       = lazy(() => import("@/pages/scan-event"));
 const Notifications   = lazy(() => import("@/pages/notifications"));
 const MemberProfile   = lazy(() => import("@/pages/member-profile"));
 const PublicClub      = lazy(() => import("@/pages/public-club"));
@@ -168,7 +167,6 @@ function Router() {
             <Route path="/events" component={() => <ProtectedRoute component={Events} />} />
             <Route path="/create" component={() => <ProtectedRoute component={Create} />} />
             <Route path="/notifications" component={() => <ProtectedRoute component={Notifications} />} />
-            <Route path="/scan/:eventId" component={() => <ProtectedRoute component={ScanEvent} />} />
             <Route path="/event/:id" component={() => <ProtectedRoute component={EventDetail} />} />
             <Route path="/club/:id" component={() => <ProtectedRoute component={ClubDetail} />} />
             <Route path="/member/:id" component={() => <ProtectedRoute component={MemberProfile} />} />

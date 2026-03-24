@@ -187,9 +187,6 @@ export default function EventDetail() {
         setShowSurveyModal(true);
         return;
       }
-      if (data.rsvp?.id && data.rsvp?.checkinToken) {
-        localStorage.setItem(`ticket-token-${data.rsvp.id}`, data.rsvp.checkinToken);
-      }
       queryClient.invalidateQueries({ queryKey: ["/api/events", id] });
       queryClient.invalidateQueries({ queryKey: ["/api/events"] });
       setRsvpError(null);
@@ -226,9 +223,6 @@ export default function EventDetail() {
       return res.json();
     },
     onSuccess: (data) => {
-      if (data.rsvp?.id && data.rsvp?.checkinToken) {
-        localStorage.setItem(`ticket-token-${data.rsvp.id}`, data.rsvp.checkinToken);
-      }
       queryClient.invalidateQueries({ queryKey: ["/api/events", id] });
       queryClient.invalidateQueries({ queryKey: ["/api/events"] });
       setRsvpError(null);
@@ -859,59 +853,6 @@ export default function EventDetail() {
           </div>
         )}
 
-        {hasRsvp && !isPast && userRsvp && (
-          <div className="rounded-2xl p-5 mb-3" style={{ background: 'var(--warm-white)', border: '1.5px solid rgba(0,0,0,0.4)' }} data-testid="card-my-ticket">
-            <div className="flex items-center gap-2 mb-4">
-              <Ticket className="w-5 h-5 text-[var(--terra)]" />
-              <h3 className="font-display text-lg font-bold text-foreground">My Ticket</h3>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="bg-white rounded-xl p-3 mb-4">
-                {(() => {
-                  const storedToken = localStorage.getItem(`ticket-token-${userRsvp.id}`);
-                  if (!storedToken) {
-                    return (
-                      <div className="w-[200px] h-[200px] flex flex-col items-center justify-center text-center gap-2 text-[var(--muted-warm)]" data-testid="div-ticket-qr-unavailable">
-                        <Ticket className="w-8 h-8 opacity-40" />
-                        <p className="text-xs">Ticket QR only available on the device used to register</p>
-                      </div>
-                    );
-                  }
-                  return (
-                    <img
-                      src={`/api/rsvps/${userRsvp.id}/qr?token=${encodeURIComponent(storedToken)}`}
-                      alt="Your event ticket QR code"
-                      className="w-[200px] h-[200px]"
-                      data-testid="img-ticket-qr"
-                      loading="lazy"
-                    />
-                  );
-                })()}
-              </div>
-              <div className="text-center space-y-1">
-                <div className="text-sm font-semibold text-foreground" data-testid="text-ticket-event">{eventData.title}</div>
-                <div className="text-xs text-[var(--muted-warm)]" data-testid="text-ticket-date">
-                  {formatDate(eventData.startsAt)} &middot; {formatTime(eventData.startsAt)}
-                </div>
-                <div className="text-xs text-[var(--muted-warm)]">{eventData.locationText}</div>
-              </div>
-              <div className="mt-4 px-4 py-2 rounded-xl text-center" style={{ background: 'var(--terra-pale)' }}>
-                <p className="text-xs text-[var(--terra)] font-medium" data-testid="text-ticket-instruction">
-                  Show this QR to the organizer at entry
-                </p>
-              </div>
-              <button
-                onClick={() => downloadCalendarFile(eventData, clubName)}
-                className="mt-3 w-full rounded-xl py-2.5 text-sm font-semibold flex items-center justify-center gap-2"
-                style={{ background: 'var(--cream)', color: 'var(--terra)', border: '1.5px solid rgba(255,255,255,0.12)' }}
-                data-testid="button-add-to-calendar-ticket"
-              >
-                <CalendarPlus className="w-4 h-4" />
-                Add to Calendar
-              </button>
-            </div>
-          </div>
-        )}
 
         <div style={{ height: '90px' }} />
       </div>

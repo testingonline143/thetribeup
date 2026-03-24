@@ -646,7 +646,6 @@ function UserEvents({ rsvps }: { rsvps: UserRsvp[] }) {
 }
 
 function EventTicketCard({ rsvp, isPast }: { rsvp: UserRsvp; isPast: boolean }) {
-  const [showTicket, setShowTicket] = useState(false);
   const d = new Date(rsvp.eventStartsAt);
 
   return (
@@ -667,38 +666,11 @@ function EventTicketCard({ rsvp, isPast }: { rsvp: UserRsvp; isPast: boolean }) 
               ? <span className="text-xs font-semibold flex items-center gap-1" style={{ color: "var(--green-accent)" }} data-testid={`badge-attended-${rsvp.eventId}`}><CheckCircle2 className="w-3 h-3" /> Attended</span>
               : <span className="text-xs font-semibold flex items-center gap-1 text-muted-foreground" data-testid={`badge-missed-${rsvp.eventId}`}><XCircle className="w-3 h-3" /> Missed</span>
           ) : (
-            <>
-              <span className="text-xs font-semibold flex items-center gap-1" style={{ color: "var(--green-accent)" }}><Check className="w-3 h-3" /> Going</span>
-              <button onClick={() => setShowTicket(!showTicket)}
-                className="flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-lg"
-                style={{ background: "var(--terra-pale)", color: "var(--terra)" }}
-                data-testid={`button-show-ticket-${rsvp.eventId}`}>
-                <Ticket className="w-3 h-3" />{showTicket ? "Hide" : "Ticket"}
-                <ChevronDown className={`w-3 h-3 transition-transform ${showTicket ? "rotate-180" : ""}`} />
-              </button>
-            </>
+            <span className="text-xs font-semibold flex items-center gap-1" style={{ color: "var(--green-accent)" }}><Check className="w-3 h-3" /> Going</span>
           )}
         </div>
       </div>
 
-      {showTicket && !isPast && (
-        <div className="px-4 pb-4 pt-0">
-          <div className="rounded-xl p-4 text-center" style={{ background: "var(--cream)", border: "1.5px dashed var(--warm-border)" }} data-testid={`ticket-qr-${rsvp.eventId}`}>
-            {(() => {
-              const tok = localStorage.getItem(`ticket-token-${rsvp.id}`);
-              if (!tok) return (
-                <div className="w-[200px] h-[200px] mx-auto mb-3 flex flex-col items-center justify-center gap-2 text-muted-foreground" data-testid={`div-qr-unavailable-${rsvp.eventId}`}>
-                  <Ticket className="w-8 h-8 opacity-40" />
-                  <p className="text-xs">Ticket QR only available on the device used to register</p>
-                </div>
-              );
-              return <img src={`/api/rsvps/${rsvp.id}/qr?token=${encodeURIComponent(tok)}`} alt="QR Ticket" className="w-[200px] h-[200px] mx-auto mb-3 rounded-lg" style={{ imageRendering: "pixelated" }} data-testid={`img-qr-${rsvp.eventId}`} />;
-            })()}
-            <p className="text-xs font-semibold text-foreground mb-0.5">{rsvp.eventTitle}</p>
-            <p className="text-[11px] text-muted-foreground">Show this at the door</p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

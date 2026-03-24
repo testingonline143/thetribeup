@@ -6,7 +6,7 @@ import { Drawer } from "vaul";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 
-const HIDDEN_PATHS = ["/login", "/onboarding", "/scan", "/matched-clubs", "/admin", "/reset-password"];
+const HIDDEN_PATHS = ["/login", "/onboarding", "/matched-clubs", "/admin", "/reset-password"];
 
 function getActiveTab(location: string): string {
   if (location === "/home" || location.startsWith("/home/")) return "/home";
