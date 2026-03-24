@@ -215,72 +215,74 @@ function EventSlide({ event, club }: { event: UpcomingEvent; club: ClubWithEvent
   const bg = CATEGORY_BG[club.category] || "linear-gradient(135deg,#1a1a2e,#2a1a3a)";
 
   return (
-    <Link href={`/event/${event.id}`} className="block" data-testid={`card-event-${event.id}`}>
-      <div className="relative w-full overflow-hidden" style={{ height: 220, borderRadius: "12px 12px 0 0" }}>
-        {event.coverImageUrl ? (
-          <>
-            <img src={event.coverImageUrl} alt={event.title} className="w-full h-full object-cover" />
-            <div
-              className="absolute inset-0"
-              style={{ background: "linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.4) 45%, transparent 72%)" }}
-            />
-            <div className="absolute bottom-0 left-0 right-0 px-4 pb-4 pt-8">
-              <p
-                className="text-white font-bold leading-snug line-clamp-2"
-                style={{ fontSize: 18, textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}
-                data-testid={`text-event-overlay-${event.id}`}
-              >
-                {event.title}
-              </p>
+    <Link href={`/event/${event.id}`} className="block px-4" data-testid={`card-event-${event.id}`}>
+      <div style={{ borderRadius: 12, overflow: "hidden" }}>
+        <div className="relative w-full overflow-hidden" style={{ height: 220 }}>
+          {event.coverImageUrl ? (
+            <>
+              <img src={event.coverImageUrl} alt={event.title} className="w-full h-full object-cover" />
+              <div
+                className="absolute inset-0"
+                style={{ background: "linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.4) 45%, transparent 72%)" }}
+              />
+              <div className="absolute bottom-0 left-0 right-0 px-4 pb-4 pt-8">
+                <p
+                  className="text-white font-bold leading-snug line-clamp-2"
+                  style={{ fontSize: 18, textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}
+                  data-testid={`text-event-overlay-${event.id}`}
+                >
+                  {event.title}
+                </p>
+              </div>
+            </>
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center gap-3" style={{ background: bg }}>
+              <span className="text-5xl">{club.emoji}</span>
+              <span className="text-white text-base font-bold px-6 text-center leading-snug opacity-90">{event.title}</span>
             </div>
-          </>
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-3" style={{ background: bg }}>
-            <span className="text-5xl">{club.emoji}</span>
-            <span className="text-white text-base font-bold px-6 text-center leading-snug opacity-90">{event.title}</span>
-          </div>
-        )}
-        {event.ticketPrice !== null && event.ticketPrice > 0 && (
-          <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-bold" style={{ background: "var(--terra)", color: "#000" }}>
-            ₹{event.ticketPrice}
-          </div>
-        )}
-      </div>
-
-      <div
-        className="flex items-start gap-3 px-4 py-3"
-        style={{ background: "var(--warm-white)", borderRadius: "0 0 12px 12px" }}
-      >
-        <div
-          className="flex-shrink-0 flex flex-col items-center justify-center rounded-lg text-center"
-          style={{ width: 52, minHeight: 60, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", padding: "6px 4px" }}
-        >
-          <span className="text-[9px] font-bold tracking-wider" style={{ color: "var(--muted-warm)" }}>{day}</span>
-          <span className="text-xl font-black leading-none mt-0.5" style={{ color: "#FAFAFA" }}>{date}</span>
-          <span className="text-[9px] font-bold tracking-wide mt-0.5" style={{ color: "var(--muted-warm)" }}>{month}</span>
+          )}
+          {event.ticketPrice !== null && event.ticketPrice > 0 && (
+            <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-bold" style={{ background: "var(--terra)", color: "#000" }}>
+              ₹{event.ticketPrice}
+            </div>
+          )}
         </div>
 
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-foreground leading-snug line-clamp-2" data-testid={`text-event-title-${event.id}`}>{event.title}</p>
-          <div className="flex items-center gap-1 mt-1">
-            <span className="text-[11px]" style={{ color: "var(--muted-warm)" }}>{time}</span>
-            {event.locationText && (
-              <>
-                <span style={{ color: "var(--warm-border)" }}>·</span>
-                <MapPin className="w-3 h-3 flex-shrink-0" style={{ color: "var(--muted-warm)" }} />
-                <span className="text-[11px] truncate" style={{ color: "var(--muted-warm)" }}>{event.locationText}</span>
-              </>
-            )}
+        <div
+          className="flex items-start gap-3 px-4 py-3"
+          style={{ background: "var(--warm-white)" }}
+        >
+          <div
+            className="flex-shrink-0 flex flex-col items-center justify-center rounded-lg text-center"
+            style={{ width: 52, minHeight: 60, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", padding: "6px 4px" }}
+          >
+            <span className="text-[9px] font-bold tracking-wider" style={{ color: "var(--muted-warm)" }}>{day}</span>
+            <span className="text-xl font-black leading-none mt-0.5" style={{ color: "#FAFAFA" }}>{date}</span>
+            <span className="text-[9px] font-bold tracking-wide mt-0.5" style={{ color: "var(--muted-warm)" }}>{month}</span>
           </div>
-          <div className="flex items-center justify-between mt-1.5">
-            <span className="text-[11px] font-medium" style={{ color: "var(--muted-warm)" }}>
-              {event.rsvpCount > 0 ? `${event.rsvpCount} Joining` : "Be the first to join"}
-            </span>
-            {isFull ? (
-              <span className="text-[11px] font-bold" style={{ color: "#ef4444" }}>Spots full</span>
-            ) : almostFull ? (
-              <span className="text-[11px] font-bold" style={{ color: "#f59e0b" }}>Spots left: {spotsLeft}</span>
-            ) : null}
+
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold text-foreground leading-snug line-clamp-2" data-testid={`text-event-title-${event.id}`}>{event.title}</p>
+            <div className="flex items-center gap-1 mt-1">
+              <span className="text-[11px]" style={{ color: "var(--muted-warm)" }}>{time}</span>
+              {event.locationText && (
+                <>
+                  <span style={{ color: "var(--warm-border)" }}>·</span>
+                  <MapPin className="w-3 h-3 flex-shrink-0" style={{ color: "var(--muted-warm)" }} />
+                  <span className="text-[11px] truncate" style={{ color: "var(--muted-warm)" }}>{event.locationText}</span>
+                </>
+              )}
+            </div>
+            <div className="flex items-center justify-between mt-1.5">
+              <span className="text-[11px] font-medium" style={{ color: "var(--muted-warm)" }}>
+                {event.rsvpCount > 0 ? `${event.rsvpCount} Joining` : "Be the first to join"}
+              </span>
+              {isFull ? (
+                <span className="text-[11px] font-bold" style={{ color: "#ef4444" }}>Spots full</span>
+              ) : almostFull ? (
+                <span className="text-[11px] font-bold" style={{ color: "#f59e0b" }}>Spots left: {spotsLeft}</span>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>
