@@ -90,14 +90,12 @@ function ProfileContent({ user }: { user: User }) {
 
   const approvedClubs = (joinRequests as any[]).filter(r => r.status === "approved").length;
   const totalEvents  = rsvps.length;
-  const totalCheckin = rsvps.filter(r => r.checkedIn).length;
   const totalAttended = attendanceStats.reduce((s, a) => s + a.attended, 0);
   const isAnyFoundingMember = foundingData?.clubs?.some(c => c.isFoundingMember) ?? false;
 
   const stats = [
     { label: "Clubs",    value: approvedClubs, icon: "🏕️" },
     { label: "Events",   value: totalEvents,   icon: "📅" },
-    { label: "Check-ins",value: totalCheckin,  icon: "✅" },
     { label: "Proposed", value: proposals.length, icon: "💡" },
   ];
 
@@ -607,8 +605,6 @@ interface UserRsvp {
   clubName: string;
   clubEmoji: string;
   status: string;
-  checkedIn?: boolean | null;
-  checkedInAt?: string | null;
 }
 
 /* ─── user events ──────────────────────────────────────────────── */
@@ -662,9 +658,7 @@ function EventTicketCard({ rsvp, isPast }: { rsvp: UserRsvp; isPast: boolean }) 
         </div>
         <div className="shrink-0 flex flex-col items-end gap-1.5">
           {isPast ? (
-            rsvp.checkedIn
-              ? <span className="text-xs font-semibold flex items-center gap-1" style={{ color: "var(--green-accent)" }} data-testid={`badge-attended-${rsvp.eventId}`}><CheckCircle2 className="w-3 h-3" /> Attended</span>
-              : <span className="text-xs font-semibold flex items-center gap-1 text-muted-foreground" data-testid={`badge-missed-${rsvp.eventId}`}><XCircle className="w-3 h-3" /> Missed</span>
+            <span className="text-xs font-semibold flex items-center gap-1 text-muted-foreground" data-testid={`badge-attended-${rsvp.eventId}`}><CheckCircle2 className="w-3 h-3" /> Attended</span>
           ) : (
             <span className="text-xs font-semibold flex items-center gap-1" style={{ color: "var(--green-accent)" }}><Check className="w-3 h-3" /> Going</span>
           )}

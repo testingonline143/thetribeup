@@ -365,7 +365,7 @@ export const clubsStorage = {
       })
       .from(eventRsvps)
       .innerJoin(events, eq(eventRsvps.eventId, events.id))
-      .where(and(eq(events.clubId, clubId), eq(eventRsvps.checkedIn, true)))
+      .where(and(eq(events.clubId, clubId), eq(eventRsvps.status, "going")))
       .groupBy(eventRsvps.userId)
       .as("attendance");
 

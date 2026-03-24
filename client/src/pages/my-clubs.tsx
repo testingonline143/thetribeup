@@ -23,7 +23,6 @@ interface UserRsvp {
   clubName: string;
   clubEmoji: string;
   status: string;
-  checkedIn?: boolean | null;
 }
 
 export default function MyClubs() {

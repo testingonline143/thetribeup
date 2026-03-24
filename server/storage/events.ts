@@ -142,21 +142,19 @@ export const eventsStorage = {
     return created;
   },
 
-  async createRsvp(rsvp: InsertEventRsvp, checkinTokenHash?: string): Promise<EventRsvp> {
+  async createRsvp(rsvp: InsertEventRsvp): Promise<EventRsvp> {
     const existing = await eventsStorage.getUserRsvp(rsvp.eventId, rsvp.userId);
     if (existing) {
       const [updated] = await db.update(eventRsvps)
         .set({
           status: "going",
           ...(rsvp.ticketTypeId !== undefined ? { ticketTypeId: rsvp.ticketTypeId, ticketTypeName: rsvp.ticketTypeName } : {}),
-          ...(checkinTokenHash ? { checkinToken: checkinTokenHash } : {}),
         })
         .where(eq(eventRsvps.id, existing.id))
         .returning();
       return updated;
     }
-    const values = checkinTokenHash ? { ...rsvp, checkinToken: checkinTokenHash } : rsvp;
-    const [created] = await db.insert(eventRsvps).values(values as typeof rsvp).returning();
+    const [created] = await db.insert(eventRsvps).values(rsvp).returning();
     return created;
   },
 
@@ -172,9 +170,6 @@ export const eventsStorage = {
       eventId: eventRsvps.eventId,
       userId: eventRsvps.userId,
       status: eventRsvps.status,
-      checkinToken: eventRsvps.checkinToken,
-      checkedIn: eventRsvps.checkedIn,
-      checkedInAt: eventRsvps.checkedInAt,
       ticketTypeId: eventRsvps.ticketTypeId,
       ticketTypeName: eventRsvps.ticketTypeName,
       createdAt: eventRsvps.createdAt,
@@ -210,9 +205,6 @@ export const eventsStorage = {
       eventId: eventRsvps.eventId,
       userId: eventRsvps.userId,
       status: eventRsvps.status,
-      checkinToken: eventRsvps.checkinToken,
-      checkedIn: eventRsvps.checkedIn,
-      checkedInAt: eventRsvps.checkedInAt,
       createdAt: eventRsvps.createdAt,
       ticketTypeId: eventRsvps.ticketTypeId,
       ticketTypeName: eventRsvps.ticketTypeName,
@@ -232,22 +224,12 @@ export const eventsStorage = {
       .orderBy(events.startsAt);
   },
 
-  async getCheckedInCount(eventId: string): Promise<number> {
-    const [result] = await db.select({ count: sql<number>`count(*)::int` })
-      .from(eventRsvps)
-      .where(and(eq(eventRsvps.eventId, eventId), eq(eventRsvps.checkedIn, true)));
-    return result?.count ?? 0;
-  },
-
-  async getEventAttendees(eventId: string): Promise<(EventRsvp & { userName: string | null; checkedIn: boolean | null; checkedInAt: Date | null })[]> {
+  async getEventAttendees(eventId: string): Promise<(EventRsvp & { userName: string | null })[]> {
     return db.select({
       id: eventRsvps.id,
       eventId: eventRsvps.eventId,
       userId: eventRsvps.userId,
       status: eventRsvps.status,
-      checkinToken: eventRsvps.checkinToken,
-      checkedIn: eventRsvps.checkedIn,
-      checkedInAt: eventRsvps.checkedInAt,
       createdAt: eventRsvps.createdAt,
       ticketTypeId: eventRsvps.ticketTypeId,
       ticketTypeName: eventRsvps.ticketTypeName,
@@ -300,53 +282,6 @@ export const eventsStorage = {
     return rsvp;
   },
 
-  async getRsvpByToken(token: string): Promise<(EventRsvp & { userName: string | null }) | undefined> {
-    const [result] = await db.select({
-      id: eventRsvps.id,
-      eventId: eventRsvps.eventId,
-      userId: eventRsvps.userId,
-      status: eventRsvps.status,
-      checkinToken: eventRsvps.checkinToken,
-      checkedIn: eventRsvps.checkedIn,
-      checkedInAt: eventRsvps.checkedInAt,
-      createdAt: eventRsvps.createdAt,
-      ticketTypeId: eventRsvps.ticketTypeId,
-      ticketTypeName: eventRsvps.ticketTypeName,
-      razorpayOrderId: eventRsvps.razorpayOrderId,
-      razorpayPaymentId: eventRsvps.razorpayPaymentId,
-      paymentStatus: eventRsvps.paymentStatus,
-      userName: users.firstName,
-    })
-      .from(eventRsvps)
-      .leftJoin(users, eq(eventRsvps.userId, users.id))
-      .where(and(eq(eventRsvps.checkinToken, token), eq(eventRsvps.status, "going")));
-    return result;
-  },
-
-  async checkInRsvpByToken(token: string): Promise<EventRsvp | undefined> {
-    const [updated] = await db.update(eventRsvps)
-      .set({ checkedIn: true, checkedInAt: new Date() })
-      .where(and(eq(eventRsvps.checkinToken, token), eq(eventRsvps.status, "going"), eq(eventRsvps.checkedIn, false)))
-      .returning();
-    return updated;
-  },
-
-  async checkInRsvpById(rsvpId: string): Promise<EventRsvp | undefined> {
-    const [updated] = await db.update(eventRsvps)
-      .set({ checkedIn: true, checkedInAt: new Date() })
-      .where(and(eq(eventRsvps.id, rsvpId), eq(eventRsvps.status, "going"), eq(eventRsvps.checkedIn, false)))
-      .returning();
-    return updated;
-  },
-
-  async getAllRsvpsWithTokens(): Promise<{ id: string; checkinToken: string | null }[]> {
-    return db.select({ id: eventRsvps.id, checkinToken: eventRsvps.checkinToken }).from(eventRsvps);
-  },
-
-  async updateRsvpCheckinToken(rsvpId: string, hashedToken: string): Promise<void> {
-    await db.update(eventRsvps).set({ checkinToken: hashedToken }).where(eq(eventRsvps.id, rsvpId));
-  },
-
   async cancelFutureRsvpsForClub(clubId: string): Promise<{ userId: string | null; eventTitle: string; eventId: string }[]> {
     const now = new Date();
     const futureEvents = await db.select({ id: events.id, title: events.title })
@@ -372,7 +307,7 @@ export const eventsStorage = {
       clubName: clubs.name,
       clubEmoji: clubs.emoji,
       totalRsvps: sql<number>`count(*)::int`,
-      attended: sql<number>`sum(case when ${eventRsvps.checkedIn} = true then 1 else 0 end)::int`,
+      attended: sql<number>`count(*)::int`,
     })
       .from(eventRsvps)
       .innerJoin(events, eq(eventRsvps.eventId, events.id))
@@ -421,19 +356,17 @@ export const eventsStorage = {
       .leftJoin(users, eq(eventRsvps.userId, users.id))
       .where(and(
         eq(eventRsvps.eventId, eventId),
-        eq(eventRsvps.checkedIn, true),
+        eq(eventRsvps.status, "going"),
         ne(eventRsvps.userId, excludeUserId),
       ));
     return rows.map(r => ({ userId: r.userId, userName: r.userName }));
   },
 
-  async getEventAttendanceReport(eventId: string, clubId: string): Promise<{ userId: string; userName: string | null; status: string; checkedIn: boolean | null; checkedInAt: Date | null; phone: string | null }[]> {
+  async getEventAttendanceReport(eventId: string, clubId: string): Promise<{ userId: string; userName: string | null; status: string; phone: string | null }[]> {
     return db.select({
       userId: eventRsvps.userId,
       userName: users.firstName,
       status: eventRsvps.status,
-      checkedIn: eventRsvps.checkedIn,
-      checkedInAt: eventRsvps.checkedInAt,
       phone: joinRequests.phone,
     })
       .from(eventRsvps)
@@ -536,7 +469,6 @@ export const eventsStorage = {
       isCancelled: events.isCancelled,
       maxCapacity: events.maxCapacity,
       rsvpCount: sql<number>`(select count(*)::int from ${eventRsvps} where ${eventRsvps.eventId} = ${events.id})`,
-      checkedInCount: sql<number>`(select count(*)::int from ${eventRsvps} where ${eventRsvps.eventId} = ${events.id} and ${eventRsvps.checkedIn} = true)`,
     })
       .from(events)
       .innerJoin(clubs, eq(events.clubId, clubs.id))

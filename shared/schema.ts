@@ -163,9 +163,6 @@ export const eventRsvps = pgTable("event_rsvps", {
   eventId: varchar("event_id").notNull(),
   userId: varchar("user_id").notNull(),
   status: text("status").notNull().default("going"),
-  checkinToken: varchar("checkin_token").default(sql`gen_random_uuid()`),
-  checkedIn: boolean("checked_in").default(false),
-  checkedInAt: timestamp("checked_in_at"),
   ticketTypeId: integer("ticket_type_id"),
   ticketTypeName: text("ticket_type_name"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -352,7 +349,7 @@ export const insertJoinRequestSchema = createInsertSchema(joinRequests)
   .extend({ phone: z.string().optional().default("") });
 export const insertQuizAnswersSchema = createInsertSchema(userQuizAnswers).omit({ id: true, createdAt: true });
 export const insertEventSchema = createInsertSchema(events).omit({ id: true, createdAt: true });
-export const insertEventRsvpSchema = createInsertSchema(eventRsvps).omit({ id: true, checkinToken: true, createdAt: true });
+export const insertEventRsvpSchema = createInsertSchema(eventRsvps).omit({ id: true, createdAt: true });
 export const insertClubRatingSchema = createInsertSchema(clubRatings).omit({ id: true, createdAt: true });
 export const insertClubFaqSchema = createInsertSchema(clubFaqs).omit({ id: true, createdAt: true });
 export const insertClubScheduleEntrySchema = createInsertSchema(clubScheduleEntries).omit({ id: true, createdAt: true });

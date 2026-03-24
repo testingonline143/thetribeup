@@ -106,7 +106,6 @@ export const adminStorage = {
     const [activeCount] = await db.select({ count: sql<number>`count(*)::int` }).from(clubs).where(ne(clubs.isActive, false));
     const [eventCount] = await db.select({ count: sql<number>`count(*)::int` }).from(events);
     const [rsvpCount] = await db.select({ count: sql<number>`count(*)::int` }).from(eventRsvps);
-    const [checkinCount] = await db.select({ count: sql<number>`count(*)::int` }).from(eventRsvps).where(eq(eventRsvps.checkedIn, true));
     const [momentCount] = await db.select({ count: sql<number>`count(*)::int` }).from(clubMoments);
     const [commentCount] = await db.select({ count: sql<number>`count(*)::int` }).from(momentComments);
     const [newUsersRow] = await db.select({ count: sql<number>`count(*)::int` }).from(users).where(gte(users.createdAt, sevenDaysAgo));
@@ -124,7 +123,6 @@ export const adminStorage = {
       activeClubs: activeCount.count,
       totalEvents: eventCount.count,
       totalRsvps: rsvpCount.count,
-      totalCheckins: checkinCount.count,
       totalMoments: momentCount.count,
       totalComments: commentCount.count,
       newUsersThisWeek: newUsersRow.count,
@@ -263,7 +261,6 @@ export const adminStorage = {
       const attendanceStats = await db.select({
         eventId: eventRsvps.eventId,
         rsvpCount: sql<number>`count(*)::int`,
-        checkinCount: sql<number>`sum(case when ${eventRsvps.checkedIn} then 1 else 0 end)::int`,
       })
         .from(eventRsvps)
         .where(sql`${eventRsvps.eventId} in ${eventIds}`)
@@ -275,13 +272,12 @@ export const adminStorage = {
 
       for (const stat of attendanceStats) {
         if (stat.rsvpCount > 0) {
-          const rate = (stat.checkinCount || 0) / stat.rsvpCount;
-          totalRate += rate;
+          totalRate += 1;
           ratedEvents++;
-          if ((stat.checkinCount || 0) > bestAttendance) {
-            bestAttendance = stat.checkinCount || 0;
+          if (stat.rsvpCount > bestAttendance) {
+            bestAttendance = stat.rsvpCount;
             const ev = clubEvents.find(e => e.id === stat.eventId);
-            topEvent = { title: ev?.title || "Unknown", attended: stat.checkinCount || 0, total: stat.rsvpCount };
+            topEvent = { title: ev?.title || "Unknown", attended: stat.rsvpCount, total: stat.rsvpCount };
           }
         }
       }
@@ -355,7 +351,7 @@ export const adminStorage = {
       const [row] = await db
         .select({
           total: sql<number>`count(*)::int`,
-          attended: sql<number>`coalesce(sum(case when ${eventRsvps.checkedIn} then 1 else 0 end), 0)::int`,
+          attended: sql<number>`count(*)::int`,
         })
         .from(eventRsvps)
         .where(eq(eventRsvps.eventId, evt.id));

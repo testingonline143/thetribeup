@@ -446,8 +446,7 @@ export function registerOrganizerRoutes(
       const attendees = await storage.getEventAttendanceReport(event.id, club.id);
       const goingCount = attendees.filter(a => a.status === "going").length;
       const waitlistCount = attendees.filter(a => a.status === "waitlisted").length;
-      const checkedInCount = attendees.filter(a => a.checkedIn === true).length;
-      res.json({ attendees, goingCount, waitlistCount, checkedInCount });
+      res.json({ attendees, goingCount, waitlistCount });
     } catch (err) {
       console.error("Error fetching event attendance report:", err);
       res.status(500).json({ message: "Failed to fetch attendance report" });

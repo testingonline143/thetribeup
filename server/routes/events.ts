@@ -1,10 +1,7 @@
 import type { Express, RequestHandler } from "express";
-import crypto from "crypto";
-import QRCode from "qrcode";
 import { storage } from "../storage/index";
 import { isAuthenticated } from "../auth";
 import { writeRateLimiter } from "../middleware";
-import { hashCheckinToken, isTokenHashed } from "../auth/tokenUtils";
 import { isCrawler, readHtmlTemplate, buildOgHtml, buildEventSvg } from "../og";
 import sharp from "sharp";
 
@@ -279,15 +276,13 @@ export function registerEventRoutes(
 
       const rsvpCount = await storage.getRsvpCount(event.id);
       const status = rsvpCount >= event.maxCapacity ? "waitlisted" : "going";
-      const rawToken = crypto.randomUUID();
-      const hashedToken = hashCheckinToken(rawToken);
       const rsvp = await storage.createRsvp({
         eventId: event.id,
         userId,
         status,
         ticketTypeId,
         ticketTypeName,
-      }, hashedToken);
+      });
 
       if (allFormResponses.length > 0) {
         await storage.saveEventFormResponses(event.id, userId, allFormResponses);
@@ -295,7 +290,7 @@ export function registerEventRoutes(
 
       if (status === "waitlisted") {
         const position = await storage.getUserWaitlistPosition(event.id, userId);
-        return res.json({ success: true, rsvp: { ...rsvp, checkinToken: rawToken }, waitlisted: true, position });
+        return res.json({ success: true, rsvp, waitlisted: true, position });
       }
 
       const eventDate = new Date(event.startsAt).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
@@ -307,7 +302,7 @@ export function registerEventRoutes(
         linkUrl: `/event/${event.id}`,
         isRead: false,
       });
-      res.json({ success: true, rsvp: { ...rsvp, checkinToken: rawToken } });
+      res.json({ success: true, rsvp });
     } catch (err) {
       console.error("Error creating RSVP:", err);
       res.status(500).json({ success: false, message: "Failed to RSVP" });
@@ -338,139 +333,6 @@ export function registerEventRoutes(
     } catch (err) {
       console.error("Error cancelling RSVP:", err);
       res.status(500).json({ success: false, message: "Failed to cancel RSVP" });
-    }
-  });
-
-  app.get("/api/rsvps/:rsvpId/qr", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const rawToken = req.query.token as string | undefined;
-      const rsvp = await storage.getRsvpById(req.params.rsvpId);
-      if (!rsvp) {
-        return res.status(404).json({ message: "RSVP not found" });
-      }
-      if (rsvp.userId !== userId) {
-        return res.status(403).json({ message: "Not authorized" });
-      }
-      let tokenForQr: string;
-      if (rawToken && rsvp.checkinToken) {
-        const expectedHash = hashCheckinToken(rawToken);
-        const expBuf = Buffer.from(expectedHash, "hex");
-        const storedBuf = Buffer.from(rsvp.checkinToken, "hex");
-        if (expBuf.length !== storedBuf.length || !crypto.timingSafeEqual(expBuf, storedBuf)) {
-          return res.status(403).json({ message: "Invalid token" });
-        }
-        tokenForQr = rawToken;
-      } else if (!rawToken && rsvp.checkinToken && isTokenHashed(rsvp.checkinToken)) {
-        return res.status(409).json({ message: "Ticket QR only available on the device used to RSVP" });
-      } else {
-        tokenForQr = rsvp.checkinToken ?? "";
-      }
-      const payload = JSON.stringify({
-        token: tokenForQr,
-        eventId: rsvp.eventId,
-        userId: rsvp.userId,
-      });
-      const qrBuffer = await QRCode.toBuffer(payload, {
-        width: 300,
-        margin: 2,
-        color: { dark: "#000000", light: "#FFFFFF" },
-      });
-      res.set("Content-Type", "image/png");
-      res.send(qrBuffer);
-    } catch (err) {
-      console.error("Error generating QR:", err);
-      res.status(500).json({ message: "Failed to generate QR code" });
-    }
-  });
-
-  app.post("/api/checkin", isAuthenticated, async (req: any, res) => {
-    try {
-      const organizerUserId = req.user.claims.sub;
-      const { token, eventId } = req.body;
-      if (!token) {
-        return res.status(400).json({ success: false, message: "Token is required" });
-      }
-      if (!eventId) {
-        return res.status(400).json({ success: false, message: "Event ID is required" });
-      }
-      const hashedToken = hashCheckinToken(token);
-      let rsvp = await storage.getRsvpByToken(hashedToken);
-      if (!rsvp && !isTokenHashed(token)) {
-        rsvp = await storage.getRsvpByToken(token);
-        if (rsvp) {
-          await storage.updateRsvpCheckinToken(rsvp.id, hashedToken);
-        }
-      }
-      if (!rsvp) {
-        return res.status(404).json({ success: false, message: "Invalid ticket — RSVP not found" });
-      }
-      if (rsvp.checkinToken && isTokenHashed(rsvp.checkinToken)) {
-        const expBuf = Buffer.from(hashedToken, "hex");
-        const storedBuf = Buffer.from(rsvp.checkinToken, "hex");
-        if (expBuf.length !== storedBuf.length || !crypto.timingSafeEqual(expBuf, storedBuf)) {
-          return res.status(403).json({ success: false, message: "Invalid ticket" });
-        }
-      }
-      if (rsvp.eventId !== eventId) {
-        return res.status(400).json({ success: false, message: "This ticket is for a different event" });
-      }
-      const event = await storage.getEvent(rsvp.eventId);
-      if (!event) {
-        return res.status(404).json({ success: false, message: "Event not found" });
-      }
-      const club = await storage.getClub(event.clubId);
-      if (!club || !(await storage.isClubManager(club.id, organizerUserId))) {
-        return res.status(403).json({ success: false, message: "Only the event organizer can scan check-ins" });
-      }
-      if (rsvp.checkedIn) {
-        return res.json({ success: true, alreadyCheckedIn: true, name: rsvp.userName, checkedInAt: rsvp.checkedInAt });
-      }
-      const effectiveToken = isTokenHashed(rsvp.checkinToken ?? "") ? rsvp.checkinToken! : hashedToken;
-      const updated = await storage.checkInRsvpByToken(effectiveToken);
-      if (!updated) {
-        return res.status(409).json({ success: false, alreadyCheckedIn: true, message: "Already checked in by another scan" });
-      }
-      res.json({ success: true, name: rsvp.userName, checkedInAt: updated.checkedInAt });
-    } catch (err) {
-      console.error("Error checking in:", err);
-      res.status(500).json({ success: false, message: "Failed to check in" });
-    }
-  });
-
-  app.post("/api/checkin/manual", isAuthenticated, async (req: any, res) => {
-    try {
-      const organizerUserId = req.user.claims.sub;
-      const { rsvpId, eventId } = req.body;
-      if (!rsvpId || !eventId) {
-        return res.status(400).json({ success: false, message: "rsvpId and eventId are required" });
-      }
-      const rsvp = await storage.getRsvpById(rsvpId);
-      if (!rsvp) {
-        return res.status(404).json({ success: false, message: "RSVP not found" });
-      }
-      if (rsvp.eventId !== eventId) {
-        return res.status(400).json({ success: false, message: "RSVP does not match this event" });
-      }
-      const event = await storage.getEvent(rsvp.eventId);
-      if (!event) {
-        return res.status(404).json({ success: false, message: "Event not found" });
-      }
-      const club = await storage.getClub(event.clubId);
-      if (!club || !(await storage.isClubManager(club.id, organizerUserId))) {
-        return res.status(403).json({ success: false, message: "Only the event organizer can manually check in attendees" });
-      }
-      if (rsvp.checkedIn) {
-        return res.json({ success: true, alreadyCheckedIn: true });
-      }
-      const updated = await storage.checkInRsvpById(rsvpId);
-      if (!updated) {
-        return res.status(409).json({ success: false, alreadyCheckedIn: true, message: "Already checked in by another scan" });
-      }
-      res.json({ success: true, checkedInAt: updated.checkedInAt });
-    } catch (err) {
-      console.error("Error manual check-in:", err);
-      res.status(500).json({ success: false, message: "Failed to check in" });
     }
   });
 
@@ -545,17 +407,12 @@ export function registerEventRoutes(
         return res.status(403).json({ message: "Only the club organizer can view attendance" });
       }
       const attendees = await storage.getEventAttendees(req.params.id);
-      const checkedIn = attendees.filter((a: any) => a.checkedIn).length;
       const totalRsvps = attendees.length;
       res.json({
         totalRsvps,
-        checkedIn,
-        notYetArrived: totalRsvps - checkedIn,
         attendees: attendees.map((a: any) => ({
           rsvpId: a.id,
           name: a.userName,
-          checkedIn: !!a.checkedIn,
-          checkedInAt: a.checkedInAt,
         })),
       });
     } catch (err) {
@@ -576,8 +433,7 @@ export function registerEventRoutes(
         return res.status(403).json({ message: "Only the club organizer can view attendees" });
       }
       const attendees = await storage.getEventAttendees(req.params.id);
-      const checkedInCount = await storage.getCheckedInCount(req.params.id);
-      res.json({ attendees, checkedInCount, totalRsvps: attendees.length });
+      res.json({ attendees, totalRsvps: attendees.length });
     } catch (err) {
       console.error("Error fetching attendees:", err);
       res.status(500).json({ message: "Failed to fetch attendees" });
