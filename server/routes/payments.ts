@@ -601,7 +601,7 @@ export function registerPaymentRoutes(
     try {
       const { status, page, limit } = req.query as Record<string, string | undefined>;
       const result = await storage.getAllClubEarnings(req.params.id, {
-        status: status || "all",
+        status: status && status !== "all" ? status : undefined,
         page: page ? parseInt(page) : 1,
         limit: limit ? parseInt(limit) : 20,
       });
@@ -609,6 +609,42 @@ export function registerPaymentRoutes(
     } catch (err) {
       console.error("Error fetching all earnings:", err);
       res.status(500).json({ message: "Failed to fetch earnings history" });
+    }
+  });
+
+  app.get("/api/organizer/clubs/:id/earnings/export", isAuthenticated, requireClubManager("id"), async (req: any, res) => {
+    try {
+      const { status } = req.query as Record<string, string | undefined>;
+      const result = await storage.getAllClubEarnings(req.params.id, {
+        status: status && status !== "all" ? status : undefined,
+        page: 1,
+        limit: 10000,
+      });
+
+      const rows = result.transactions;
+      const headers = ["Date", "Event", "Ticket Type", "Total Paid (₹)", "Platform Fee (₹)", "You Receive (₹)", "Status", "Payment ID"];
+      const csvLines = [
+        headers.join(","),
+        ...rows.map(tx => [
+          new Date(tx.createdAt).toLocaleDateString("en-IN"),
+          `"${(tx.eventTitle ?? "").replace(/"/g, '""')}"`,
+          `"${(tx.ticketTypeName ?? "Standard").replace(/"/g, '""')}"`,
+          (tx.totalAmount / 100).toFixed(2),
+          (tx.platformFee / 100).toFixed(2),
+          (tx.baseAmount / 100).toFixed(2),
+          tx.status,
+          tx.razorpayPaymentId ?? "",
+        ].join(",")),
+      ];
+
+      const csv = csvLines.join("\n");
+      const filename = `earnings-export-${new Date().toISOString().slice(0, 10)}.csv`;
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.send("\uFEFF" + csv);
+    } catch (err) {
+      console.error("Error exporting earnings CSV:", err);
+      res.status(500).json({ message: "Failed to export earnings" });
     }
   });
 

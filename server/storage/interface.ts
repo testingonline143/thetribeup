@@ -210,6 +210,10 @@ export interface IStorage {
     totalTransferred: number;
     totalPending: number;
     totalFailed: number;
+    totalTransactionCount: number;
+    totalTransferredCount: number;
+    totalPendingCount: number;
+    totalFailedCount: number;
     recentTransactions: (PlatformTransaction & { eventTitle: string })[];
     grandTotal: number;
     monthlyRevenue: Array<{ month: string; revenue: number }>;
@@ -221,6 +225,9 @@ export interface IStorage {
       totalRevenue: number;
       ticketTypes: Array<{ name: string; priceEach: number; count: number; subtotal: number }>;
     }>;
+    commissionType: string | null;
+    commissionValue: number | null;
+    commissionSetByAdmin: boolean | null;
   }>;
   getAllClubEarnings(clubId: string, params: { status?: string; page?: number; limit?: number }): Promise<{ transactions: (PlatformTransaction & { eventTitle: string; ticketTypeName: string | null })[]; total: number }>;
   getAdminPaymentStats(): Promise<{

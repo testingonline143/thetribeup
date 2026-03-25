@@ -99,6 +99,10 @@ export const paymentsStorage = {
     totalTransferred: number;
     totalPending: number;
     totalFailed: number;
+    totalTransactionCount: number;
+    totalTransferredCount: number;
+    totalPendingCount: number;
+    totalFailedCount: number;
     recentTransactions: (PlatformTransaction & { eventTitle: string })[];
     grandTotal: number;
     monthlyRevenue: Array<{ month: string; revenue: number }>;
@@ -110,15 +114,22 @@ export const paymentsStorage = {
       totalRevenue: number;
       ticketTypes: Array<{ name: string; priceEach: number; count: number; subtotal: number }>;
     }>;
+    commissionType: string | null;
+    commissionValue: number | null;
+    commissionSetByAdmin: boolean | null;
   }> {
     const [statsAndGrand] = await db.select({
       totalTransferred: sql<number>`coalesce(sum(case when ${platformTransactions.status} = 'transferred' then ${platformTransactions.baseAmount} else 0 end), 0)::int`,
       totalPending: sql<number>`coalesce(sum(case when ${platformTransactions.status} = 'pending' then ${platformTransactions.baseAmount} else 0 end), 0)::int`,
       totalFailed: sql<number>`coalesce(sum(case when ${platformTransactions.status} = 'failed' then ${platformTransactions.baseAmount} else 0 end), 0)::int`,
       grandTotal: sql<number>`coalesce(sum(${platformTransactions.baseAmount}), 0)::int`,
+      totalTransactionCount: sql<number>`count(*)::int`,
+      totalTransferredCount: sql<number>`count(case when ${platformTransactions.status} = 'transferred' then 1 end)::int`,
+      totalPendingCount: sql<number>`count(case when ${platformTransactions.status} = 'pending' then 1 end)::int`,
+      totalFailedCount: sql<number>`count(case when ${platformTransactions.status} = 'failed' then 1 end)::int`,
     }).from(platformTransactions).where(eq(platformTransactions.clubId, clubId));
 
-    const [recent, breakdownRows, monthlyRows] = await Promise.all([
+    const [recent, breakdownRows, monthlyRows, clubInfo] = await Promise.all([
       db.select({
         id: platformTransactions.id,
         eventId: platformTransactions.eventId,
@@ -170,6 +181,12 @@ export const paymentsStorage = {
         ))
         .groupBy(sql`date_trunc('month', ${platformTransactions.createdAt})`)
         .orderBy(asc(sql`date_trunc('month', ${platformTransactions.createdAt})`)),
+
+      db.select({
+        commissionType: clubs.commissionType,
+        commissionValue: clubs.commissionValue,
+        commissionSetByAdmin: clubs.commissionSetByAdmin,
+      }).from(clubs).where(eq(clubs.id, clubId)).then(rows => rows[0] ?? null),
     ]);
 
     // Group breakdown rows by event
@@ -204,16 +221,23 @@ export const paymentsStorage = {
       totalTransferred: statsAndGrand?.totalTransferred ?? 0,
       totalPending: statsAndGrand?.totalPending ?? 0,
       totalFailed: statsAndGrand?.totalFailed ?? 0,
+      totalTransactionCount: statsAndGrand?.totalTransactionCount ?? 0,
+      totalTransferredCount: statsAndGrand?.totalTransferredCount ?? 0,
+      totalPendingCount: statsAndGrand?.totalPendingCount ?? 0,
+      totalFailedCount: statsAndGrand?.totalFailedCount ?? 0,
       grandTotal: statsAndGrand?.grandTotal ?? 0,
       recentTransactions: recent.map(r => ({ ...r, eventTitle: r.eventTitle ?? "Unknown Event" })),
       monthlyRevenue: padMonthlyRevenue(monthlyRows),
       eventBreakdown: Array.from(eventMap.values()),
+      commissionType: clubInfo?.commissionType ?? null,
+      commissionValue: clubInfo?.commissionValue ?? null,
+      commissionSetByAdmin: clubInfo?.commissionSetByAdmin ?? null,
     };
   },
 
   async getAllClubEarnings(clubId: string, params: { status?: string; page?: number; limit?: number }): Promise<{ transactions: (PlatformTransaction & { eventTitle: string; ticketTypeName: string | null })[]; total: number }> {
     const conditions = [eq(platformTransactions.clubId, clubId)];
-    if (params.status) conditions.push(eq(platformTransactions.status, params.status));
+    if (params.status && params.status !== "all") conditions.push(eq(platformTransactions.status, params.status as "pending" | "transferred" | "failed"));
 
     const limit = params.limit ?? 20;
     const offset = ((params.page ?? 1) - 1) * limit;

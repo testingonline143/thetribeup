@@ -6,7 +6,8 @@ import {
   IndianRupee, TrendingUp, Clock, CheckCircle2, XCircle,
   Save, RefreshCw, Banknote, Smartphone, AlertCircle,
   ArrowRight, Wallet, Sparkles, ChevronRight, Lock,
-  ShieldCheck, CircleDot, X, Ticket, ChevronDown, ChevronUp
+  ShieldCheck, CircleDot, X, Ticket, ChevronDown, ChevronUp,
+  Download, ChevronLeft, Percent, Tag,
 } from "lucide-react";
 import {
   BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -33,10 +34,22 @@ interface EarningsSummary {
   totalTransferred: number;
   totalPending: number;
   totalFailed: number;
+  totalTransactionCount: number;
+  totalTransferredCount: number;
+  totalPendingCount: number;
+  totalFailedCount: number;
   recentTransactions: EarningTransaction[];
   grandTotal: number;
   monthlyRevenue: Array<{ month: string; revenue: number }>;
   eventBreakdown: EventBreakdown[];
+  commissionType: string | null;
+  commissionValue: number | null;
+  commissionSetByAdmin: boolean | null;
+}
+
+interface PaginatedTx {
+  transactions: (EarningTransaction & { ticketTypeName: string | null })[];
+  total: number;
 }
 
 interface EarningTransaction {
@@ -119,8 +132,12 @@ export default function EarningsTab({ club }: { club: Club }) {
   const [bankIfsc, setBankIfsc] = useState("");
   const [upiId, setUpiId] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "transferred" | "pending" | "failed">("all");
+  const [txPage, setTxPage] = useState(1);
+  const [exportPending, setExportPending] = useState(false);
   const [payoutSkipped, setPayoutSkipped] = useState(false);
   const [expandedEvents, setExpandedEvents] = useState<Set<string>>(new Set());
+
+  const TX_PAGE_SIZE = 10;
 
   function toggleEvent(eventId: string) {
     setExpandedEvents(prev => {
@@ -174,11 +191,58 @@ export default function EarningsTab({ club }: { club: Club }) {
     },
   });
 
-  const filteredTxs = earnings?.recentTransactions.filter(t => statusFilter === "all" || t.status === statusFilter) ?? [];
+  const { data: txData, isLoading: txLoading } = useQuery<PaginatedTx>({
+    queryKey: ["/api/organizer/clubs", club.id, "earnings/all", statusFilter, txPage],
+    queryFn: async () => {
+      const params = new URLSearchParams({ page: String(txPage), limit: String(TX_PAGE_SIZE) });
+      if (statusFilter !== "all") params.set("status", statusFilter);
+      const res = await apiRequest("GET", `/api/organizer/clubs/${club.id}/earnings/all?${params}`);
+      if (!res.ok) throw new Error("Failed to fetch transactions");
+      return res.json();
+    },
+  });
+
+  async function handleExportCSV() {
+    setExportPending(true);
+    try {
+      const params = new URLSearchParams();
+      if (statusFilter !== "all") params.set("status", statusFilter);
+      const res = await apiRequest("GET", `/api/organizer/clubs/${club.id}/earnings/export?${params}`);
+      if (!res.ok) { toast({ title: "Export failed", variant: "destructive" }); return; }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `earnings-${club.id}-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      toast({ title: "Export failed", description: "Could not download CSV", variant: "destructive" });
+    } finally {
+      setExportPending(false);
+    }
+  }
+
+  const filteredTxs = txData?.transactions ?? [];
   const totalBase = filteredTxs.reduce((s, t) => s + t.baseAmount, 0);
   const totalFee = filteredTxs.reduce((s, t) => s + t.platformFee, 0);
+  const txTotal = txData?.total ?? 0;
+  const txTotalPages = Math.ceil(txTotal / TX_PAGE_SIZE);
   const hasPending = (earnings?.totalPending ?? 0) > 0 || (earnings?.totalFailed ?? 0) > 0;
   const showSetupCta = !payoutSkipped && !payoutSetup?.payoutConfigured && !showPayoutForm;
+
+  function commissionLabel(): string {
+    if (!earnings) return "";
+    if (earnings.commissionSetByAdmin) {
+      if (earnings.commissionType === "fixed") {
+        return `₹${((earnings.commissionValue ?? 1000) / 100).toFixed(0)} fixed per ticket`;
+      }
+      return `${((earnings.commissionValue ?? 700) / 100).toFixed(0)}% of ticket price`;
+    }
+    return "7% of ticket price (default)";
+  }
 
   return (
     <div className="space-y-5" data-testid="section-earnings">
@@ -459,6 +523,21 @@ export default function EarningsTab({ club }: { club: Club }) {
         </div>
 
         <div className="p-4">
+          {/* Commission rate badge */}
+          {earnings && (
+            <div
+              className="flex items-center gap-2 px-3 py-2 rounded-xl mb-3"
+              style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }}
+              data-testid="badge-commission-rate"
+            >
+              {earnings.commissionType === "fixed"
+                ? <Tag className="w-3 h-3 shrink-0" style={{ color: "var(--terra)" }} />
+                : <Percent className="w-3 h-3 shrink-0" style={{ color: "var(--terra)" }} />}
+              <span className="text-[11px] font-semibold text-foreground">Platform rate:</span>
+              <span className="text-[11px] font-bold" style={{ color: "var(--terra)" }}>{commissionLabel()}</span>
+            </div>
+          )}
+
           {/* Platform coming-soon notice */}
           <div
             className="flex items-start gap-2.5 p-3 rounded-xl mb-4"
@@ -655,67 +734,92 @@ export default function EarningsTab({ club }: { club: Club }) {
       )}
 
       {/* ── Transaction History ───────────────────────────────────────────── */}
-      {earnings && (
-        <div
-          className="rounded-[22px] overflow-hidden"
-          style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
-          data-testid="section-transaction-history"
-        >
-          {/* Section header */}
-          <div className="flex items-center justify-between px-4 py-3.5" style={{ borderBottom: "1px solid var(--warm-border)" }}>
-            <div className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4" style={{ color: "var(--terra)" }} />
-              <h3 className="text-sm font-bold text-foreground">Transaction History</h3>
-            </div>
-            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ background: "var(--cream)", color: "var(--muted-warm)" }}>
-              {earnings.recentTransactions.length} total
-            </span>
+      <div
+        className="rounded-[22px] overflow-hidden"
+        style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+        data-testid="section-transaction-history"
+      >
+        {/* Section header */}
+        <div className="flex items-center justify-between px-4 py-3.5" style={{ borderBottom: "1px solid var(--warm-border)" }}>
+          <div className="flex items-center gap-2">
+            <TrendingUp className="w-4 h-4" style={{ color: "var(--terra)" }} />
+            <h3 className="text-sm font-bold text-foreground">Transaction History</h3>
+            {earnings && (
+              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ background: "var(--cream)", color: "var(--muted-warm)" }}>
+                {earnings.totalTransactionCount} total
+              </span>
+            )}
           </div>
-
-          {/* Filter chips */}
-          <div className="flex items-center gap-1.5 px-4 py-3 overflow-x-auto" data-testid="section-status-filters">
-            {(["all", "transferred", "pending", "failed"] as const).map(s => {
-              const count = s === "all"
-                ? earnings.recentTransactions.length
-                : earnings.recentTransactions.filter(t => t.status === s).length;
-              return (
-                <button
-                  key={s}
-                  onClick={() => setStatusFilter(s)}
-                  className="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all"
-                  style={statusFilter === s
-                    ? { background: "var(--terra)", color: "#000" }
-                    : { background: "var(--cream)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }}
-                  data-testid={`filter-${s}`}
-                >
-                  {s.charAt(0).toUpperCase() + s.slice(1)} ({count})
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Summary row */}
-          {filteredTxs.length > 0 && (
-            <div
-              className="flex items-center justify-between px-4 py-2 text-[10px] font-bold"
-              style={{ background: "var(--cream)", borderTop: "1px solid var(--warm-border)", borderBottom: "1px solid var(--warm-border)", color: "var(--muted-warm)" }}
+          {(earnings?.totalTransactionCount ?? 0) > 0 && (
+            <button
+              onClick={handleExportCSV}
+              disabled={exportPending}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all disabled:opacity-50"
+              style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)", color: "var(--terra)" }}
+              data-testid="button-export-csv"
             >
-              <span>{filteredTxs.length} transactions</span>
-              <div className="flex items-center gap-3">
-                <span>Platform fee: {fmt(totalFee)}</span>
-                <span className="text-foreground">You receive: {fmt(totalBase)}</span>
-              </div>
-            </div>
+              {exportPending
+                ? <RefreshCw className="w-3 h-3 animate-spin" />
+                : <Download className="w-3 h-3" />}
+              Export CSV
+            </button>
           )}
+        </div>
 
-          {filteredTxs.length === 0 ? (
-            <div className="p-10 text-center" data-testid="empty-transactions">
-              <IndianRupee className="w-8 h-8 mx-auto mb-2 opacity-30" style={{ color: "var(--terra)" }} />
-              <p className="text-sm" style={{ color: "var(--muted-warm)" }}>
-                {statusFilter === "all" ? "No paid tickets sold yet." : `No ${statusFilter} transactions.`}
-              </p>
+        {/* Filter chips */}
+        <div className="flex items-center gap-1.5 px-4 py-3 overflow-x-auto" data-testid="section-status-filters">
+          {(["all", "transferred", "pending", "failed"] as const).map(s => {
+            const count = earnings
+              ? s === "all" ? earnings.totalTransactionCount
+                : s === "transferred" ? earnings.totalTransferredCount
+                : s === "pending" ? earnings.totalPendingCount
+                : earnings.totalFailedCount
+              : 0;
+            return (
+              <button
+                key={s}
+                onClick={() => { setStatusFilter(s); setTxPage(1); }}
+                className="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all"
+                style={statusFilter === s
+                  ? { background: "var(--terra)", color: "#000" }
+                  : { background: "var(--cream)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }}
+                data-testid={`filter-${s}`}
+              >
+                {s.charAt(0).toUpperCase() + s.slice(1)} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Summary row (page totals) */}
+        {filteredTxs.length > 0 && (
+          <div
+            className="flex items-center justify-between px-4 py-2 text-[10px] font-bold"
+            style={{ background: "var(--cream)", borderTop: "1px solid var(--warm-border)", borderBottom: "1px solid var(--warm-border)", color: "var(--muted-warm)" }}
+          >
+            <span>Page {txPage} of {txTotalPages || 1}</span>
+            <div className="flex items-center gap-3">
+              <span>Fee this page: {fmt(totalFee)}</span>
+              <span className="text-foreground">You receive: {fmt(totalBase)}</span>
             </div>
-          ) : (
+          </div>
+        )}
+
+        {txLoading ? (
+          <div className="p-4 space-y-3">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="h-16 rounded-xl animate-pulse" style={{ background: "var(--cream)" }} />
+            ))}
+          </div>
+        ) : filteredTxs.length === 0 ? (
+          <div className="p-10 text-center" data-testid="empty-transactions">
+            <IndianRupee className="w-8 h-8 mx-auto mb-2 opacity-30" style={{ color: "var(--terra)" }} />
+            <p className="text-sm" style={{ color: "var(--muted-warm)" }}>
+              {statusFilter === "all" ? "No paid tickets sold yet." : `No ${statusFilter} transactions.`}
+            </p>
+          </div>
+        ) : (
+          <>
             <div className="divide-y" style={{ borderColor: "var(--warm-border)" }}>
               {filteredTxs.map((tx) => (
                 <div
@@ -727,8 +831,14 @@ export default function EarningsTab({ club }: { club: Club }) {
                     <div className="text-[13px] font-semibold truncate text-foreground">
                       {tx.eventTitle || "Event"}
                     </div>
-                    <div className="text-[10px] mt-0.5 flex items-center gap-1.5" style={{ color: "var(--muted-warm)" }}>
+                    <div className="text-[10px] mt-0.5 flex items-center gap-1.5 flex-wrap" style={{ color: "var(--muted-warm)" }}>
                       <span>{new Date(tx.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                      {(tx as any).ticketTypeName && (
+                        <>
+                          <CircleDot className="w-2 h-2 opacity-40" />
+                          <span>{(tx as any).ticketTypeName}</span>
+                        </>
+                      )}
                       <CircleDot className="w-2 h-2 opacity-40" />
                       <span className="font-mono">{tx.razorpayPaymentId.slice(-8)}</span>
                     </div>
@@ -743,9 +853,39 @@ export default function EarningsTab({ club }: { club: Club }) {
                 </div>
               ))}
             </div>
-          )}
-        </div>
-      )}
+
+            {/* Pagination */}
+            {txTotalPages > 1 && (
+              <div
+                className="flex items-center justify-between px-4 py-3"
+                style={{ borderTop: "1px solid var(--warm-border)" }}
+              >
+                <button
+                  onClick={() => setTxPage(p => Math.max(1, p - 1))}
+                  disabled={txPage <= 1}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold disabled:opacity-40 transition-all"
+                  style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }}
+                  data-testid="button-tx-prev"
+                >
+                  <ChevronLeft className="w-3 h-3" /> Prev
+                </button>
+                <span className="text-[11px] font-semibold" style={{ color: "var(--muted-warm)" }}>
+                  {txPage} / {txTotalPages}
+                </span>
+                <button
+                  onClick={() => setTxPage(p => Math.min(txTotalPages, p + 1))}
+                  disabled={txPage >= txTotalPages}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold disabled:opacity-40 transition-all"
+                  style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }}
+                  data-testid="button-tx-next"
+                >
+                  Next <ChevronRight className="w-3 h-3" />
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
 
       {!earningsLoading && !earnings && (
         <div
