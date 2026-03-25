@@ -9,7 +9,6 @@ const BENTO_ITEMS = [
     icon: Mountain,
     label: "Trekking",
     desc: "Weekend hikes, trail runs & summit chases",
-    clubs: "34",
     gradient: "linear-gradient(135deg, #052e16 0%, #14532d 60%, #166534 100%)",
     accent: "#34d399",
     span: "col-span-2 sm:col-span-1 row-span-2",
@@ -19,7 +18,6 @@ const BENTO_ITEMS = [
     icon: Camera,
     label: "Photography",
     desc: "Street, portrait & nature shoots",
-    clubs: "28",
     gradient: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)",
     accent: "#60a5fa",
     span: "col-span-2 sm:col-span-1",
@@ -29,7 +27,6 @@ const BENTO_ITEMS = [
     icon: Bike,
     label: "Cycling",
     desc: "Early morning rides & long-distance tours",
-    clubs: "22",
     gradient: "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 100%)",
     accent: "#a78bfa",
     span: "col-span-2 sm:col-span-1",
@@ -39,7 +36,6 @@ const BENTO_ITEMS = [
     icon: BookOpen,
     label: "Books",
     desc: "Monthly reads, lit discussions & author talks",
-    clubs: "19",
     gradient: "linear-gradient(135deg, #1c0a00 0%, #7c2d12 100%)",
     accent: "#fb923c",
     span: "col-span-2 sm:col-span-2",
@@ -49,7 +45,6 @@ const BENTO_ITEMS = [
     icon: Dumbbell,
     label: "Fitness",
     desc: "Group workouts & accountability crews",
-    clubs: "31",
     gradient: "linear-gradient(135deg, #022c22 0%, #065f46 100%)",
     accent: "#10b981",
     span: "col-span-2 sm:col-span-1",
@@ -59,7 +54,6 @@ const BENTO_ITEMS = [
     icon: Music,
     label: "Music",
     desc: "Jam sessions, concerts & open mics",
-    clubs: "17",
     gradient: "linear-gradient(135deg, #27272a 0%, #3f3f46 100%)",
     accent: "#f472b6",
     span: "col-span-2 sm:col-span-1",
@@ -155,10 +149,10 @@ export function LandingBento() {
                     </p>
                   </div>
                   <div
-                    className="inline-flex items-center gap-1 text-[11px] font-bold"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold opacity-0 group-hover:opacity-100 transition-opacity duration-200"
                     style={{ color: item.accent }}
                   >
-                    {item.clubs} clubs active
+                    Explore →
                   </div>
                 </div>
               </motion.button>
