@@ -202,7 +202,7 @@ export interface IStorage {
   deleteEventTicketType(id: number): Promise<void>;
   createPlatformTransaction(data: InsertPlatformTransaction): Promise<PlatformTransaction>;
   updatePlatformTransaction(id: string, data: Partial<Pick<PlatformTransaction, "status" | "razorpayTransferId">>): Promise<PlatformTransaction | undefined>;
-  getPlatformTransactions(params: { clubId?: string; userId?: string; status?: string; page?: number; limit?: number }): Promise<{ transactions: (PlatformTransaction & { eventTitle: string; clubName: string; userName: string | null })[]; total: number }>;
+  getPlatformTransactions(params: { clubId?: string; userId?: string; status?: string; search?: string; fromDate?: string; toDate?: string; page?: number; limit?: number }): Promise<{ transactions: (PlatformTransaction & { eventTitle: string; clubName: string; userName: string | null; ticketTypeName: string | null })[]; total: number }>;
   getPlatformTransactionByRsvpId(rsvpId: string): Promise<PlatformTransaction | undefined>;
   getPlatformTransactionById(id: string): Promise<PlatformTransaction | undefined>;
   getPlatformTransactionByPaymentId(razorpayPaymentId: string): Promise<PlatformTransaction | undefined>;

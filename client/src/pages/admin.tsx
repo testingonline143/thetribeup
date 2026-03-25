@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
@@ -9,7 +9,7 @@ import {
   TrendingUp, Camera, MessageSquare, Zap, RotateCcw, ChevronRight,
   BarChart2, Megaphone, Download, X, Vote, Send, Copy, Check,
   IndianRupee, RefreshCw, Clock, AlertCircle, Filter,
-  Sparkles, Award, Wallet, CircleDot,
+  Sparkles, Award, Wallet, CircleDot, Tag,
 } from "lucide-react";
 import { Link } from "wouter";
 import { formatDistanceToNow, format } from "date-fns";
@@ -2054,6 +2054,7 @@ interface AdminTransaction {
   eventTitle?: string;
   clubName?: string;
   userName?: string | null;
+  ticketTypeName?: string | null;
 }
 
 interface AdminPaymentsResponse {
@@ -2093,14 +2094,34 @@ function PaymentsTab() {
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState("all");
   const [activeView, setActiveView] = useState<"transactions" | "clubs" | "commissions">("transactions");
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const limit = 20;
 
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 350);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const buildParams = (overrides: Record<string, string> = {}) => {
+    const p = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (statusFilter !== "all") p.set("status", statusFilter);
+    if (debouncedSearch) p.set("search", debouncedSearch);
+    if (fromDate) p.set("fromDate", fromDate);
+    if (toDate) p.set("toDate", toDate);
+    Object.entries(overrides).forEach(([k, v]) => p.set(k, v));
+    return p;
+  };
+
   const { data, isLoading, refetch } = useQuery<AdminPaymentsResponse>({
-    queryKey: ["/api/admin/payments", page, statusFilter],
+    queryKey: ["/api/admin/payments", page, statusFilter, debouncedSearch, fromDate, toDate],
     queryFn: async () => {
-      const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-      if (statusFilter !== "all") params.set("status", statusFilter);
-      const res = await apiRequest("GET", `/api/admin/payments?${params}`);
+      const res = await apiRequest("GET", `/api/admin/payments?${buildParams()}`);
       if (!res.ok) throw new Error("Failed to fetch payments");
       return res.json();
     },
@@ -2176,20 +2197,22 @@ function PaymentsTab() {
             <button
               onClick={async () => {
                 try {
-                  const res = await apiRequest("GET", `/api/admin/payments?page=1&limit=10000`);
+                  const exportParams = buildParams({ page: "1", limit: "10000" });
+                  const res = await apiRequest("GET", `/api/admin/payments?${exportParams}`);
                   const allData = await res.json();
                   const rows = (allData.transactions as AdminTransaction[]).map(tx => [
                     new Date(tx.createdAt).toLocaleString("en-IN"),
                     tx.userName || tx.userId,
                     tx.eventTitle || tx.eventId,
                     tx.clubName || tx.clubId,
+                    tx.ticketTypeName || "",
                     String(tx.totalAmount / 100),
                     String(tx.platformFee / 100),
                     String(tx.baseAmount / 100),
                     tx.status,
                     tx.razorpayPaymentId,
                   ]);
-                  downloadCSV("cultfam-payments.csv", rows, ["Date", "User", "Event", "Club", "Total (₹)", "Platform Fee (₹)", "Organiser (₹)", "Status", "Payment ID"]);
+                  downloadCSV("cultfam-payments.csv", rows, ["Date", "User", "Event", "Club", "Ticket", "Total (₹)", "Platform Fee (₹)", "Organiser (₹)", "Status", "Payment ID"]);
                 } catch { toast({ title: "Export failed", variant: "destructive" }); }
               }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all hover:opacity-80"
@@ -2350,21 +2373,77 @@ function PaymentsTab() {
       {/* ── Transactions view ─────────────────────────────────────────────── */}
       {activeView === "transactions" && (
         <>
-          {/* Status filter chips */}
-          <div className="flex items-center gap-1.5 flex-wrap" data-testid="section-filters">
-            {["all", "transferred", "pending", "failed"].map(s => (
+          {/* Search input */}
+          <div className="relative" data-testid="section-search">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none" style={{ color: "var(--muted-warm)" }} />
+            <input
+              type="text"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Search by event, club, user or payment ID…"
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm focus:outline-none transition-all"
+              style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+              data-testid="input-tx-search"
+            />
+            {search && (
               <button
-                key={s}
-                onClick={() => { setStatusFilter(s); setPage(1); }}
-                className="px-3 py-1.5 rounded-full text-[11px] font-bold transition-all"
-                style={statusFilter === s
-                  ? { background: "var(--terra)", color: "#000" }
-                  : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }}
-                data-testid={`filter-${s}`}
+                onClick={() => setSearch("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center"
+                style={{ background: "var(--cream)" }}
+                data-testid="button-clear-search"
               >
-                {s.charAt(0).toUpperCase() + s.slice(1)}
+                <X className="w-3 h-3" style={{ color: "var(--muted-warm)" }} />
               </button>
-            ))}
+            )}
+          </div>
+
+          {/* Status filter chips + Date range */}
+          <div className="space-y-2" data-testid="section-filters">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {["all", "transferred", "pending", "failed"].map(s => (
+                <button
+                  key={s}
+                  onClick={() => { setStatusFilter(s); setPage(1); }}
+                  className="px-3 py-1.5 rounded-full text-[11px] font-bold transition-all"
+                  style={statusFilter === s
+                    ? { background: "var(--terra)", color: "#000" }
+                    : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }}
+                  data-testid={`filter-${s}`}
+                >
+                  {s.charAt(0).toUpperCase() + s.slice(1)}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <Calendar className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--muted-warm)" }} />
+              <input
+                type="date"
+                value={fromDate}
+                onChange={e => { setFromDate(e.target.value); setPage(1); }}
+                className="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium focus:outline-none transition-all"
+                style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: fromDate ? "var(--foreground)" : "var(--muted-warm)" }}
+                data-testid="input-date-from"
+              />
+              <span className="text-[10px] font-bold" style={{ color: "var(--muted-warm)" }}>to</span>
+              <input
+                type="date"
+                value={toDate}
+                onChange={e => { setToDate(e.target.value); setPage(1); }}
+                className="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium focus:outline-none transition-all"
+                style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: toDate ? "var(--foreground)" : "var(--muted-warm)" }}
+                data-testid="input-date-to"
+              />
+              {(fromDate || toDate) && (
+                <button
+                  onClick={() => { setFromDate(""); setToDate(""); setPage(1); }}
+                  className="px-2 py-1.5 rounded-lg text-[10px] font-bold transition-all"
+                  style={{ background: "var(--cream)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }}
+                  data-testid="button-clear-dates"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
           </div>
 
           {isLoading ? (
@@ -2381,11 +2460,12 @@ function PaymentsTab() {
               {/* Column headers */}
               <div
                 className="grid text-[9px] font-bold uppercase tracking-wider px-3 py-2"
-                style={{ background: "var(--cream)", color: "var(--muted-warm)", gridTemplateColumns: "1.8fr 1.2fr 1.1fr 0.9fr 0.8fr 0.8fr auto auto" }}
+                style={{ background: "var(--cream)", color: "var(--muted-warm)", gridTemplateColumns: "1.6fr 1fr 0.9fr 0.7fr 0.8fr 0.65fr 0.65fr auto auto" }}
               >
                 <span>Event / Date</span>
                 <span>User</span>
                 <span>Club</span>
+                <span>Ticket</span>
                 <span className="text-right">Total</span>
                 <span className="text-right">Fee</span>
                 <span className="text-right">Organiser</span>
@@ -2397,7 +2477,7 @@ function PaymentsTab() {
                 <div
                   key={tx.id}
                   className="grid items-center px-3 py-2.5 text-xs"
-                  style={{ gridTemplateColumns: "1.8fr 1.2fr 1.1fr 0.9fr 0.8fr 0.8fr auto auto", borderTop: i > 0 ? "1px solid var(--warm-border)" : undefined, background: i % 2 === 0 ? "var(--warm-white)" : "var(--cream)" }}
+                  style={{ gridTemplateColumns: "1.6fr 1fr 0.9fr 0.7fr 0.8fr 0.65fr 0.65fr auto auto", borderTop: i > 0 ? "1px solid var(--warm-border)" : undefined, background: i % 2 === 0 ? "var(--warm-white)" : "var(--cream)" }}
                   data-testid={`admin-tx-${tx.id}`}
                 >
                   <div className="min-w-0 pr-2">
@@ -2409,6 +2489,9 @@ function PaymentsTab() {
                   </div>
                   <div className="truncate pr-1 text-xs text-foreground">{tx.userName || "—"}</div>
                   <div className="truncate pr-1 text-[11px]" style={{ color: "var(--muted-warm)" }}>{tx.clubName || "—"}</div>
+                  <div className="truncate pr-1 text-[10px]" style={{ color: tx.ticketTypeName ? "var(--muted-warm)" : "var(--muted-warm2)", fontStyle: tx.ticketTypeName ? undefined : "italic" }} data-testid={`tx-ticket-${tx.id}`}>
+                    {tx.ticketTypeName || "—"}
+                  </div>
                   <div className="text-right font-bold text-xs text-foreground">{fmt(tx.totalAmount)}</div>
                   <div className="text-right text-[11px] font-semibold" style={{ color: "var(--terra)" }}>{fmt(tx.platformFee)}</div>
                   <div className="text-right text-[11px]" style={{ color: "var(--muted-warm)" }}>{fmt(tx.baseAmount)}</div>
@@ -2517,8 +2600,20 @@ function PaymentsTab() {
       )}
 
       {/* ── Commissions view ─────────────────────────────────────────────── */}
-      {activeView === "commissions" && data?.commissionRates && data.commissionRates.length > 0 && (
-        <CommissionRatesSection commissionRates={data.commissionRates} onUpdated={() => refetch()} />
+      {activeView === "commissions" && (
+        isLoading ? (
+          <div className="space-y-2">
+            {[1, 2, 3].map(i => <div key={i} className="h-14 rounded-2xl animate-pulse" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} />)}
+          </div>
+        ) : data?.commissionRates && data.commissionRates.length > 0 ? (
+          <CommissionRatesSection commissionRates={data.commissionRates} onUpdated={() => refetch()} />
+        ) : (
+          <div className="rounded-[22px] p-10 text-center" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} data-testid="empty-commissions">
+            <Tag className="w-8 h-8 mx-auto mb-3 opacity-30" style={{ color: "var(--terra)" }} />
+            <p className="text-sm font-semibold text-foreground mb-1">No commission data yet</p>
+            <p className="text-[12px]" style={{ color: "var(--muted-warm)" }}>Commission rates will appear here once clubs have paid tickets.</p>
+          </div>
+        )
       )}
     </div>
   );

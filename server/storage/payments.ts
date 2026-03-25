@@ -1,4 +1,4 @@
-import { eq, desc, asc, and, sql } from "drizzle-orm";
+import { eq, desc, asc, and, or, gte, lte, sql } from "drizzle-orm";
 import { db } from "../db";
 import {
   platformTransactions, events, clubs, eventRsvps, eventTicketTypes, users,
@@ -28,14 +28,32 @@ export const paymentsStorage = {
     return updated;
   },
 
-  async getPlatformTransactions(params: { clubId?: string; userId?: string; status?: string; page?: number; limit?: number }): Promise<{ transactions: (PlatformTransaction & { eventTitle: string; clubName: string; userName: string | null })[]; total: number }> {
+  async getPlatformTransactions(params: { clubId?: string; userId?: string; status?: string; search?: string; fromDate?: string; toDate?: string; page?: number; limit?: number }): Promise<{ transactions: (PlatformTransaction & { eventTitle: string; clubName: string; userName: string | null; ticketTypeName: string | null })[]; total: number }> {
     const conditions = [];
     if (params.clubId) conditions.push(eq(platformTransactions.clubId, params.clubId));
     if (params.userId) conditions.push(eq(platformTransactions.userId, params.userId));
     if (params.status) conditions.push(eq(platformTransactions.status, params.status));
+    if (params.search) {
+      const q = `%${params.search}%`;
+      conditions.push(or(
+        sql`${events.title} ILIKE ${q}`,
+        sql`${clubs.name} ILIKE ${q}`,
+        sql`${users.firstName} ILIKE ${q}`,
+        sql`${platformTransactions.razorpayPaymentId} ILIKE ${q}`,
+      )!);
+    }
+    if (params.fromDate) {
+      conditions.push(gte(platformTransactions.createdAt, new Date(params.fromDate)));
+    }
+    if (params.toDate) {
+      const to = new Date(params.toDate);
+      to.setHours(23, 59, 59, 999);
+      conditions.push(lte(platformTransactions.createdAt, to));
+    }
 
     const limit = params.limit ?? 20;
     const offset = ((params.page ?? 1) - 1) * limit;
+    const where = conditions.length > 0 ? and(...conditions) : undefined;
 
     const txs = await db.select({
       id: platformTransactions.id,
@@ -55,19 +73,25 @@ export const paymentsStorage = {
       eventTitle: events.title,
       clubName: clubs.name,
       userName: users.firstName,
+      ticketTypeName: eventTicketTypes.name,
     })
       .from(platformTransactions)
       .leftJoin(events, eq(platformTransactions.eventId, events.id))
       .leftJoin(clubs, eq(platformTransactions.clubId, clubs.id))
       .leftJoin(users, eq(platformTransactions.userId, users.id))
-      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .leftJoin(eventRsvps, eq(platformTransactions.rsvpId, eventRsvps.id))
+      .leftJoin(eventTicketTypes, eq(eventRsvps.ticketTypeId, eventTicketTypes.id))
+      .where(where)
       .orderBy(desc(platformTransactions.createdAt))
       .limit(limit)
       .offset(offset);
 
     const [countRow] = await db.select({ count: sql<number>`count(*)::int` })
       .from(platformTransactions)
-      .where(conditions.length > 0 ? and(...conditions) : undefined);
+      .leftJoin(events, eq(platformTransactions.eventId, events.id))
+      .leftJoin(clubs, eq(platformTransactions.clubId, clubs.id))
+      .leftJoin(users, eq(platformTransactions.userId, users.id))
+      .where(where);
 
     return {
       transactions: txs.map(r => ({
@@ -75,6 +99,7 @@ export const paymentsStorage = {
         eventTitle: r.eventTitle ?? "Unknown Event",
         clubName: r.clubName ?? "Unknown Club",
         userName: r.userName ?? null,
+        ticketTypeName: r.ticketTypeName ?? null,
       })),
       total: countRow?.count ?? 0,
     };

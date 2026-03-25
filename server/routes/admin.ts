@@ -442,10 +442,13 @@ export function registerAdminRoutes(
       const limit = Math.min(100, Math.max(1, parseInt(String(req.query.limit ?? "20"))));
       const status = req.query.status ? String(req.query.status) : undefined;
       const clubId = req.query.clubId ? String(req.query.clubId) : undefined;
+      const search = req.query.search ? String(req.query.search).trim() : undefined;
+      const fromDate = req.query.fromDate ? String(req.query.fromDate) : undefined;
+      const toDate = req.query.toDate ? String(req.query.toDate) : undefined;
 
       const [stats, txResult] = await Promise.all([
         storage.getAdminPaymentStats(),
-        storage.getPlatformTransactions({ status, clubId, page, limit }),
+        storage.getPlatformTransactions({ status, clubId, search, fromDate, toDate, page, limit }),
       ]);
 
       res.json({
