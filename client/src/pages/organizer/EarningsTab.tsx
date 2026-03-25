@@ -7,7 +7,7 @@ import {
   Save, RefreshCw, Banknote, Smartphone, AlertCircle,
   ArrowRight, Wallet, Sparkles, ChevronRight, Lock,
   ShieldCheck, CircleDot, X, Ticket, ChevronDown, ChevronUp,
-  Download, ChevronLeft, Percent, Tag,
+  Download, ChevronLeft, Percent, Tag, FileText,
 } from "lucide-react";
 import {
   BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -348,6 +348,56 @@ export default function EarningsTab({ club }: { club: Club }) {
             icon={Clock}
             accent={hasPending ? "rgba(245,158,11,0.05)" : undefined}
           />
+        </div>
+      )}
+
+      {/* ── Pending Balance Card ─────────────────────────────────────────── */}
+      {!earningsLoading && ((earnings?.totalPending ?? 0) > 0 || (earnings?.totalFailed ?? 0) > 0) && (
+        <div
+          className="rounded-[22px] p-4"
+          style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+          data-testid="section-pending-balance"
+        >
+          <div className="flex items-center gap-2 mb-3">
+            <Wallet className="w-4 h-4" style={{ color: "var(--terra)" }} />
+            <h3 className="text-sm font-bold text-foreground">Pending Balance</h3>
+          </div>
+          <div className="space-y-2">
+            {(earnings?.totalPending ?? 0) > 0 && (
+              <div className="flex items-center justify-between rounded-xl px-3 py-2.5" style={{ background: "rgba(245,158,11,0.07)", border: "1px solid rgba(245,158,11,0.2)" }}>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-3.5 h-3.5 text-amber-600" />
+                  <div>
+                    <div className="text-[12px] font-bold text-amber-800">In Transit</div>
+                    <div className="text-[10px] text-amber-600">{earnings!.totalPendingCount} transaction{earnings!.totalPendingCount !== 1 ? "s" : ""} awaiting payout</div>
+                  </div>
+                </div>
+                <div className="text-sm font-black text-amber-700">{fmt(earnings!.totalPending)}</div>
+              </div>
+            )}
+            {(earnings?.totalFailed ?? 0) > 0 && (
+              <div className="flex items-center justify-between rounded-xl px-3 py-2.5" style={{ background: "rgba(220,38,38,0.06)", border: "1px solid rgba(220,38,38,0.2)" }}>
+                <div className="flex items-center gap-2">
+                  <XCircle className="w-3.5 h-3.5 text-red-600" />
+                  <div>
+                    <div className="text-[12px] font-bold text-red-800">Transfer Failed</div>
+                    <div className="text-[10px] text-red-600">{earnings!.totalFailedCount} transaction{earnings!.totalFailedCount !== 1 ? "s" : ""} — admin can retry</div>
+                  </div>
+                </div>
+                <div className="text-sm font-black text-red-700">{fmt(earnings!.totalFailed)}</div>
+              </div>
+            )}
+            <div className="flex items-center justify-between rounded-xl px-3 py-2.5" style={{ background: "rgba(22,163,74,0.06)", border: "1px solid rgba(22,163,74,0.15)" }}>
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
+                <div>
+                  <div className="text-[12px] font-bold text-green-800">Paid Out</div>
+                  <div className="text-[10px] text-green-600">{earnings?.totalTransferredCount ?? 0} transfer{(earnings?.totalTransferredCount ?? 0) !== 1 ? "s" : ""} completed</div>
+                </div>
+              </div>
+              <div className="text-sm font-black text-green-700">{fmt(earnings?.totalTransferred ?? 0)}</div>
+            </div>
+          </div>
         </div>
       )}
 
@@ -846,9 +896,19 @@ export default function EarningsTab({ club }: { club: Club }) {
                       <StatusBadge status={tx.status} />
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
+                  <div className="text-right shrink-0 flex flex-col items-end gap-1.5">
                     <div className="text-sm font-bold text-foreground">{fmt(tx.baseAmount)}</div>
                     <div className="text-[10px]" style={{ color: "var(--muted-warm)" }}>fee: {fmt(tx.platformFee)}</div>
+                    <button
+                      onClick={() => window.open(`/api/payments/receipt/${tx.id}`, "_blank")}
+                      className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold transition-all hover:opacity-80"
+                      style={{ background: "var(--cream)", border: "1px solid var(--warm-border)", color: "var(--muted-warm)" }}
+                      data-testid={`button-receipt-${tx.id}`}
+                      title="View receipt"
+                    >
+                      <FileText className="w-2.5 h-2.5" />
+                      Receipt
+                    </button>
                   </div>
                 </div>
               ))}

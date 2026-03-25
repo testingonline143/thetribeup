@@ -1,8 +1,8 @@
 import { eq, desc, asc, and, or, gte, lte, sql } from "drizzle-orm";
 import { db } from "../db";
 import {
-  platformTransactions, events, clubs, eventRsvps, eventTicketTypes, users,
-  type PlatformTransaction, type InsertPlatformTransaction,
+  platformTransactions, events, clubs, eventRsvps, eventTicketTypes, users, webhookLogs,
+  type PlatformTransaction, type InsertPlatformTransaction, type WebhookLog, type InsertWebhookLog,
 } from "@shared/schema";
 
 function padMonthlyRevenue(rows: { month: string; revenue: number }[], months = 6): { month: string; revenue: number }[] {
@@ -373,6 +373,28 @@ export const paymentsStorage = {
       monthlyPlatformRevenue: padMonthlyRevenue(monthlyPlatformRevenue),
       revenueByCity: revenueByCity.map(r => ({ city: r.city ?? "Unknown", totalVolume: r.totalVolume, platformEarned: r.platformEarned })),
     };
+  },
+
+  async insertWebhookLog(data: InsertWebhookLog): Promise<WebhookLog> {
+    const [row] = await db.insert(webhookLogs).values(data).returning();
+    return row;
+  },
+
+  async getWebhookLogs(params: { page?: number; limit?: number; status?: string; eventType?: string }): Promise<{ logs: WebhookLog[]; total: number }> {
+    const conditions = [];
+    if (params.status) conditions.push(eq(webhookLogs.status, params.status));
+    if (params.eventType) conditions.push(eq(webhookLogs.eventType, params.eventType));
+
+    const limit = params.limit ?? 25;
+    const offset = ((params.page ?? 1) - 1) * limit;
+    const where = conditions.length > 0 ? and(...conditions) : undefined;
+
+    const [rows, countRow] = await Promise.all([
+      db.select().from(webhookLogs).where(where).orderBy(desc(webhookLogs.createdAt)).limit(limit).offset(offset),
+      db.select({ count: sql<number>`count(*)::int` }).from(webhookLogs).where(where),
+    ]);
+
+    return { logs: rows, total: countRow[0]?.count ?? 0 };
   },
 
   async getUserPaymentHistory(userId: string): Promise<(PlatformTransaction & { eventTitle: string; clubName: string; ticketTypeName: string | null })[]> {

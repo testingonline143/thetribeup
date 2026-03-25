@@ -29,6 +29,11 @@ export const eventsStorage = {
     return updated;
   },
 
+  async updateEventCommission(id: string, data: { commissionType: string | null; commissionValue: number | null; commissionOverrideNote: string | null }): Promise<Event | undefined> {
+    const [updated] = await db.update(events).set(data).where(eq(events.id, id)).returning();
+    return updated;
+  },
+
   async cancelEvent(id: string): Promise<Event | undefined> {
     const [updated] = await db.update(events)
       .set({ isCancelled: true })
@@ -470,7 +475,11 @@ export const eventsStorage = {
       startsAt: events.startsAt,
       isCancelled: events.isCancelled,
       maxCapacity: events.maxCapacity,
+      commissionType: events.commissionType,
+      commissionValue: events.commissionValue,
+      commissionOverrideNote: events.commissionOverrideNote,
       rsvpCount: sql<number>`(select count(*)::int from ${eventRsvps} where ${eventRsvps.eventId} = ${events.id})`,
+      checkedInCount: sql<number>`(select count(*)::int from ${eventRsvps} where ${eventRsvps.eventId} = ${events.id} and ${eventRsvps.checkedIn} = true)`,
     })
       .from(events)
       .innerJoin(clubs, eq(events.clubId, clubs.id))

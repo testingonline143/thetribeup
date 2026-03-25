@@ -286,6 +286,7 @@ export function registerPaymentRoutes(
 
       const webhookEvent = req.body?.event as string | undefined;
       const payload = req.body?.payload as Record<string, unknown> | undefined;
+      const webhookStart = Date.now();
 
       if (webhookEvent === "payment.captured") {
         const paymentEntity = (payload?.payment as Record<string, unknown>)?.entity as Record<string, unknown> | undefined;
@@ -295,11 +296,13 @@ export function registerPaymentRoutes(
 
         if (!orderId || !paymentId) {
           console.warn("[webhook] payment.captured missing orderId/paymentId");
+          await storage.insertWebhookLog({ eventType: "payment.captured", status: "skipped", errorMessage: "Missing orderId or paymentId", durationMs: Date.now() - webhookStart }).catch(() => {});
           return res.json({ status: "ok" });
         }
 
         const existingTx = await storage.getPlatformTransactionByPaymentId(paymentId);
         if (existingTx) {
+          await storage.insertWebhookLog({ eventType: "payment.captured", razorpayPaymentId: paymentId, razorpayOrderId: orderId, status: "duplicate", durationMs: Date.now() - webhookStart }).catch(() => {});
           if ((existingTx.status === "pending" || existingTx.status === "failed") && razorpay) {
             const club = await storage.getClub(existingTx.clubId);
             if (club?.razorpayFundAccountId && club.payoutsEnabled) {
@@ -368,7 +371,7 @@ export function registerPaymentRoutes(
         const ticket = ticketTypeId ? tickets.find(t => t.id === ticketTypeId) : null;
 
         const baseAmountPaise = ticket ? ticket.price * 100 : 0;
-        const breakdown = calculateCommission(baseAmountPaise, club);
+        const breakdown = calculateCommission(baseAmountPaise, club, event);
 
         if (amountPaise > 0 && amountPaise !== breakdown.totalAmount) {
           console.error(`[webhook] Amount mismatch: payment=${amountPaise} expected=${breakdown.totalAmount} for event=${eventId}`);
@@ -456,11 +459,15 @@ export function registerPaymentRoutes(
         }
 
         console.log(`[webhook] payment.captured processed: tx=${tx.id} transfer=${transferStatus}`);
+        await storage.insertWebhookLog({ eventType: "payment.captured", razorpayPaymentId: paymentId, razorpayOrderId: orderId, status: "success", durationMs: Date.now() - webhookStart }).catch(() => {});
+      } else {
+        await storage.insertWebhookLog({ eventType: webhookEvent ?? "unknown", status: "skipped", errorMessage: `Unhandled event type: ${webhookEvent}`, durationMs: Date.now() - webhookStart }).catch(() => {});
       }
 
       res.json({ status: "ok" });
     } catch (err) {
       console.error("Webhook error:", err);
+      await storage.insertWebhookLog({ eventType: (req.body?.event as string) ?? "unknown", status: "failed", errorMessage: String(err), durationMs: Date.now() - webhookStart }).catch(() => {});
       res.status(500).json({ message: "Webhook processing failed" });
     }
   });
@@ -696,6 +703,96 @@ export function registerPaymentRoutes(
     } catch (err) {
       console.error("Error retrying transfer:", err);
       res.status(500).json({ message: "Failed to retry transfer" });
+    }
+  });
+
+  app.get("/api/payments/receipt/:transactionId", isAuthenticated, async (req: any, res) => {
+    try {
+      const tx = await storage.getPlatformTransactionById(req.params.transactionId);
+      if (!tx) return res.status(404).json({ message: "Transaction not found" });
+      const requestUserId = req.user?.id;
+      const requestRole = req.user?.role;
+      if (requestRole !== "admin") {
+        const club = await storage.getClub(tx.clubId);
+        const isOwner = tx.userId === requestUserId;
+        const isManager = club?.creatorUserId === requestUserId || (club?.coOrganiserUserIds ?? []).includes(requestUserId);
+        if (!isOwner && !isManager) return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const enriched = (await storage.getPlatformTransactions({ clubId: tx.clubId, page: 1, limit: 1000 })).transactions.find(t => t.id === tx.id);
+      const eventTitle = enriched?.eventTitle ?? "Event";
+      const clubName = enriched?.clubName ?? "Club";
+      const userName = enriched?.userName ?? "Member";
+      const ticketName = enriched?.ticketTypeName ?? "Standard";
+
+      const date = new Date(tx.createdAt!).toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" });
+      const total = (tx.totalAmount / 100).toFixed(2);
+      const fee = (tx.platformFee / 100).toFixed(2);
+      const base = (tx.baseAmount / 100).toFixed(2);
+      const statusColor = tx.status === "transferred" ? "#059669" : tx.status === "failed" ? "#dc2626" : "#d97706";
+
+      const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Payment Receipt – ${eventTitle}</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',sans-serif;background:#f5f0eb;display:flex;justify-content:center;padding:40px 16px;color:#1a1a1a}
+  .card{background:#fff;border-radius:20px;max-width:480px;width:100%;padding:40px;box-shadow:0 4px 24px rgba(0,0,0,0.08)}
+  .logo{font-size:22px;font-weight:900;letter-spacing:-0.5px;margin-bottom:24px;color:#1a1a1a}
+  .logo span{color:#c84b31}
+  h1{font-size:20px;font-weight:800;margin-bottom:4px}
+  .sub{font-size:13px;color:#888;margin-bottom:28px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0ebe5}
+  .row:last-child{border-bottom:none}
+  .row .label{font-size:13px;color:#666}
+  .row .value{font-size:13px;font-weight:600;color:#1a1a1a;text-align:right;max-width:60%}
+  .total-row{background:#f5f0eb;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+  .total-row .label{font-size:14px;font-weight:700;color:#1a1a1a}
+  .total-row .value{font-size:20px;font-weight:900;color:#1a1a1a}
+  .badge{display:inline-block;padding:4px 12px;border-radius:99px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px}
+  .footer{margin-top:28px;font-size:11px;color:#bbb;text-align:center;line-height:1.6}
+  @media print{body{background:#fff;padding:0}.card{box-shadow:none;border-radius:0;padding:28px}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">Cult<span>Fam</span></div>
+  <h1>Payment Receipt</h1>
+  <div class="sub">${date}</div>
+
+  <div class="row"><span class="label">Event</span><span class="value">${eventTitle}</span></div>
+  <div class="row"><span class="label">Club</span><span class="value">${clubName}</span></div>
+  <div class="row"><span class="label">Member</span><span class="value">${userName}</span></div>
+  <div class="row"><span class="label">Ticket Type</span><span class="value">${ticketName}</span></div>
+  <div class="row"><span class="label">Payment ID</span><span class="value" style="font-size:11px;font-family:monospace">${tx.razorpayPaymentId}</span></div>
+  <div class="row"><span class="label">Order ID</span><span class="value" style="font-size:11px;font-family:monospace">${tx.razorpayOrderId}</span></div>
+  <div class="row">
+    <span class="label">Payout Status</span>
+    <span class="badge" style="background:${statusColor}22;color:${statusColor}">${tx.status}</span>
+  </div>
+  <div class="row"><span class="label">Ticket Price</span><span class="value">₹${base}</span></div>
+  <div class="row"><span class="label">Platform Fee</span><span class="value">₹${fee}</span></div>
+
+  <div class="total-row">
+    <span class="label">Total Paid</span>
+    <span class="value">₹${total}</span>
+  </div>
+
+  <div class="footer">
+    This is an auto-generated receipt from CultFam.<br/>
+    For disputes, contact support@cultfam.in
+  </div>
+</div>
+</body>
+</html>`;
+
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.send(html);
+    } catch (err) {
+      console.error("Error generating receipt:", err);
+      res.status(500).json({ message: "Failed to generate receipt" });
     }
   });
 }

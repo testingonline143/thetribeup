@@ -15,6 +15,7 @@ import {
   type ClubProposal, type InsertClubProposal,
   type PlatformTransaction, type InsertPlatformTransaction,
   type PlatformCity,
+  type WebhookLog, type InsertWebhookLog,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -244,6 +245,9 @@ export interface IStorage {
   bulkUpdateCommissionByCity(city: string, data: { commissionType: string; commissionValue: number }): Promise<number>;
   updateClubPayoutSetup(clubId: string, data: { razorpayContactId?: string; razorpayFundAccountId?: string; bankAccountName?: string; bankAccountNumber?: string; bankIfsc?: string; upiId?: string; payoutMethod?: string; payoutsEnabled?: boolean }): Promise<Club | undefined>;
   getUserPaymentHistory(userId: string): Promise<(PlatformTransaction & { eventTitle: string; clubName: string; ticketTypeName: string | null })[]>;
+  updateEventCommission(id: string, data: { commissionType: string | null; commissionValue: number | null; commissionOverrideNote: string | null }): Promise<Event | undefined>;
+  insertWebhookLog(data: InsertWebhookLog): Promise<WebhookLog>;
+  getWebhookLogs(params: { page?: number; limit?: number; status?: string; eventType?: string }): Promise<{ logs: WebhookLog[]; total: number }>;
   getCities(): Promise<PlatformCity[]>;
   getAllCitiesAdmin(): Promise<PlatformCity[]>;
   addCity(name: string): Promise<PlatformCity>;

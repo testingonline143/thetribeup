@@ -458,6 +458,51 @@ export function registerAdminRoutes(
     }
   });
 
+  app.patch("/api/admin/events/:eventId/commission", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const { commissionType, commissionValue, commissionOverrideNote } = req.body;
+      const reset = req.body.reset === true;
+
+      if (reset) {
+        const updated = await storage.updateEventCommission(req.params.eventId, { commissionType: null, commissionValue: null, commissionOverrideNote: null });
+        if (!updated) return res.status(404).json({ message: "Event not found" });
+        return res.json({ success: true, event: updated });
+      }
+
+      if (!commissionType || !["percentage", "fixed"].includes(commissionType)) {
+        return res.status(400).json({ message: "commissionType must be 'percentage' or 'fixed'" });
+      }
+      const value = parseInt(String(commissionValue));
+      if (isNaN(value) || value < 0) {
+        return res.status(400).json({ message: "commissionValue must be a non-negative number" });
+      }
+      const updated = await storage.updateEventCommission(req.params.eventId, {
+        commissionType,
+        commissionValue: value,
+        commissionOverrideNote: commissionOverrideNote ? String(commissionOverrideNote) : null,
+      });
+      if (!updated) return res.status(404).json({ message: "Event not found" });
+      res.json({ success: true, event: updated });
+    } catch (err) {
+      console.error("Error updating event commission:", err);
+      res.status(500).json({ message: "Failed to update event commission" });
+    }
+  });
+
+  app.get("/api/admin/webhook-logs", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const page = Math.max(1, parseInt(String(req.query.page ?? "1")));
+      const limit = Math.min(50, Math.max(1, parseInt(String(req.query.limit ?? "25"))));
+      const status = req.query.status ? String(req.query.status) : undefined;
+      const eventType = req.query.eventType ? String(req.query.eventType) : undefined;
+      const result = await storage.getWebhookLogs({ page, limit, status, eventType });
+      res.json({ ...result, page, limit });
+    } catch (err) {
+      console.error("Error fetching webhook logs:", err);
+      res.status(500).json({ message: "Failed to fetch webhook logs" });
+    }
+  });
+
   app.get("/api/admin/payments", isAuthenticated, isAdmin, async (req, res) => {
     try {
       const page = Math.max(1, parseInt(String(req.query.page ?? "1")));

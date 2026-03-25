@@ -122,6 +122,10 @@ export const events = pgTable("events", {
   recurrenceRule: text("recurrence_rule"),
   formMandatory: boolean("form_mandatory").default(false),
   createdAt: timestamp("created_at").defaultNow(),
+  // Per-event commission override (admin only; null = use club default)
+  commissionType: varchar("commission_type"),
+  commissionValue: integer("commission_value"),
+  commissionOverrideNote: varchar("commission_override_note"),
 }, (t) => [
   index("events_club_id_idx").on(t.clubId),
   index("events_starts_at_idx").on(t.startsAt),
@@ -337,6 +341,23 @@ export const platformTransactions = pgTable("platform_transactions", {
   index("platform_transactions_user_id_idx").on(t.userId),
   index("platform_transactions_status_idx").on(t.status),
 ]);
+
+export const webhookLogs = pgTable("webhook_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  eventType: varchar("event_type").notNull(),
+  razorpayPaymentId: varchar("razorpay_payment_id"),
+  razorpayOrderId: varchar("razorpay_order_id"),
+  status: varchar("status").notNull(), // "success" | "failed" | "skipped" | "duplicate"
+  errorMessage: text("error_message"),
+  durationMs: integer("duration_ms"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (t) => [
+  index("webhook_logs_created_at_idx").on(t.createdAt),
+  index("webhook_logs_payment_id_idx").on(t.razorpayPaymentId),
+]);
+
+export type WebhookLog = typeof webhookLogs.$inferSelect;
+export type InsertWebhookLog = typeof webhookLogs.$inferInsert;
 
 export const insertEventFormQuestionSchema = createInsertSchema(eventFormQuestions).omit({ id: true, createdAt: true });
 export const insertEventFormResponseSchema = createInsertSchema(eventFormResponses).omit({ id: true, createdAt: true });

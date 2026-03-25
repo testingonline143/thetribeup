@@ -9,7 +9,7 @@ import {
   TrendingUp, Camera, MessageSquare, Zap, RotateCcw, ChevronRight,
   BarChart2, Megaphone, Download, X, Vote, Send, Copy, Check,
   IndianRupee, RefreshCw, Clock, AlertCircle, Filter,
-  Sparkles, Award, Wallet, CircleDot, Tag,
+  Sparkles, Award, Wallet, CircleDot, Tag, FileText, Percent,
 } from "lucide-react";
 import { Link } from "wouter";
 import { formatDistanceToNow, format } from "date-fns";
@@ -55,6 +55,9 @@ interface AdminEvent {
   checkedInCount: number;
   isCancelled: boolean | null;
   maxCapacity: number;
+  commissionType: string | null;
+  commissionValue: number | null;
+  commissionOverrideNote: string | null;
 }
 
 interface ActivityFeed {
@@ -1337,6 +1340,10 @@ function EventsTab() {
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [confirmingCancel, setConfirmingCancel] = useState<string | null>(null);
+  const [editingCommission, setEditingCommission] = useState<string | null>(null);
+  const [commType, setCommType] = useState<"percentage" | "fixed">("percentage");
+  const [commVal, setCommVal] = useState("");
+  const [commNote, setCommNote] = useState("");
 
   const { data: allEvents = [], isLoading, error } = useQuery<AdminEvent[]>({
     queryKey: ["/api/admin/events"],
@@ -1362,6 +1369,31 @@ function EventsTab() {
       toast({ title: "Event restored" });
     },
     onError: () => { toast({ title: "Failed to restore event", variant: "destructive" }); },
+  });
+
+  const eventCommissionMutation = useMutation({
+    mutationFn: async ({ eventId, reset }: { eventId: string; reset?: boolean }) => {
+      if (reset) {
+        const res = await apiRequest("PATCH", `/api/admin/events/${eventId}/commission`, { reset: true });
+        if (!res.ok) throw new Error("Failed to reset");
+        return res.json();
+      }
+      const val = parseInt(commVal);
+      if (isNaN(val) || val < 0) throw new Error("Enter a valid value");
+      const res = await apiRequest("PATCH", `/api/admin/events/${eventId}/commission`, {
+        commissionType: commType,
+        commissionValue: val * 100,
+        commissionOverrideNote: commNote.trim() || undefined,
+      });
+      if (!res.ok) { const e = await res.json().catch(() => ({ message: "Failed" })); throw new Error(e.message); }
+      return res.json();
+    },
+    onSuccess: (_data, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/events"] });
+      setEditingCommission(null);
+      toast({ title: vars.reset ? "Commission override cleared" : "Event commission override saved" });
+    },
+    onError: (err: Error) => { toast({ title: "Failed", description: err.message, variant: "destructive" }); },
   });
 
   if (isLoading) return <div className="space-y-2">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-20 rounded-[18px]" />)}</div>;
@@ -1463,8 +1495,79 @@ function EventsTab() {
                         <button onClick={() => setConfirmingCancel(event.id)} className="text-[10px] font-bold px-2.5 py-1.5 rounded-full whitespace-nowrap" style={{ background: "rgba(220,38,38,0.08)", color: "#dc2626", border: "1px solid rgba(220,38,38,0.2)" }} data-testid={`button-cancel-event-${event.id}`}>Cancel</button>
                       )
                     )}
+                    <button
+                      onClick={() => {
+                        if (editingCommission === event.id) { setEditingCommission(null); return; }
+                        setCommType((event.commissionType as "percentage" | "fixed") ?? "percentage");
+                        setCommVal(event.commissionValue != null ? String(event.commissionValue / 100) : "");
+                        setCommNote(event.commissionOverrideNote ?? "");
+                        setEditingCommission(event.id);
+                      }}
+                      className="flex items-center gap-1 text-[10px] font-bold px-2.5 py-1.5 rounded-full whitespace-nowrap transition-all"
+                      style={event.commissionType
+                        ? { background: "rgba(201,168,76,0.15)", color: "#C9A84C", border: "1px solid rgba(201,168,76,0.4)" }
+                        : { background: "var(--cream)", color: "var(--muted-warm)", border: "1px solid var(--warm-border)" }}
+                      data-testid={`button-commission-event-${event.id}`}
+                    >
+                      <Percent className="w-2.5 h-2.5" />
+                      {event.commissionType ? (event.commissionType === "fixed" ? `₹${(event.commissionValue! / 100).toFixed(0)} fixed` : `${(event.commissionValue! / 100).toFixed(0)}%`) : "Set fee"}
+                    </button>
                   </div>
                 </div>
+
+                {editingCommission === event.id && (
+                  <div className="mt-3 pt-3 border-t" style={{ borderColor: "var(--warm-border)" }}>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Percent className="w-3 h-3" style={{ color: "var(--terra)" }} />
+                      <span className="text-[11px] font-bold text-foreground">Commission Override for this Event</span>
+                      {event.commissionType && (
+                        <button
+                          onClick={() => eventCommissionMutation.mutate({ eventId: event.id, reset: true })}
+                          disabled={eventCommissionMutation.isPending}
+                          className="ml-auto text-[9px] font-bold px-2 py-0.5 rounded-full"
+                          style={{ background: "rgba(220,38,38,0.08)", color: "#dc2626", border: "1px solid rgba(220,38,38,0.2)" }}
+                          data-testid={`button-reset-commission-${event.id}`}
+                        >
+                          Reset to club default
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex gap-2 mb-2 flex-wrap">
+                      <div className="flex rounded-xl overflow-hidden border-[1.5px] border-[var(--warm-border)]">
+                        <button onClick={() => setCommType("percentage")} className="px-3 py-1.5 text-[11px] font-bold transition-all" style={commType === "percentage" ? { background: "var(--terra)", color: "#000" } : { background: "var(--cream)", color: "var(--muted-warm)" }} data-testid={`button-evcomm-pct-${event.id}`}>%</button>
+                        <button onClick={() => setCommType("fixed")} className="px-3 py-1.5 text-[11px] font-bold transition-all" style={commType === "fixed" ? { background: "var(--terra)", color: "#000" } : { background: "var(--cream)", color: "var(--muted-warm)" }} data-testid={`button-evcomm-fixed-${event.id}`}>₹</button>
+                      </div>
+                      <input
+                        type="number"
+                        value={commVal}
+                        onChange={e => setCommVal(e.target.value)}
+                        placeholder={commType === "percentage" ? "e.g. 5" : "e.g. 50"}
+                        className="w-24 px-3 py-1.5 rounded-xl text-xs font-semibold border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)]"
+                        data-testid={`input-evcomm-val-${event.id}`}
+                      />
+                      <input
+                        type="text"
+                        value={commNote}
+                        onChange={e => setCommNote(e.target.value)}
+                        placeholder="Note (optional)"
+                        className="flex-1 min-w-[120px] px-3 py-1.5 rounded-xl text-xs font-semibold border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)]"
+                        data-testid={`input-evcomm-note-${event.id}`}
+                      />
+                      <button
+                        onClick={() => eventCommissionMutation.mutate({ eventId: event.id })}
+                        disabled={eventCommissionMutation.isPending || !commVal}
+                        className="px-4 py-1.5 rounded-xl text-xs font-bold transition-all disabled:opacity-50"
+                        style={{ background: "var(--terra)", color: "#000" }}
+                        data-testid={`button-evcomm-save-${event.id}`}
+                      >
+                        {eventCommissionMutation.isPending ? "Saving..." : "Save Override"}
+                      </button>
+                    </div>
+                    <p className="text-[10px]" style={{ color: "var(--muted-warm)" }}>
+                      This overrides the club-level commission rate only for this event.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           );
@@ -2093,7 +2196,7 @@ function PaymentsTab() {
   const { toast } = useToast();
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState("all");
-  const [activeView, setActiveView] = useState<"transactions" | "clubs" | "commissions">("transactions");
+  const [activeView, setActiveView] = useState<"transactions" | "clubs" | "commissions" | "webhooks">("transactions");
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [fromDate, setFromDate] = useState("");
@@ -2375,6 +2478,7 @@ function PaymentsTab() {
           { key: "transactions", label: "Transactions", icon: IndianRupee },
           { key: "clubs",        label: "Top Clubs",    icon: Award },
           { key: "commissions",  label: "Commissions",  icon: BarChart2 },
+          { key: "webhooks",     label: "Webhooks",     icon: Activity },
         ] as const).map(({ key, label, icon: Icon }) => (
           <button
             key={key}
@@ -2481,7 +2585,7 @@ function PaymentsTab() {
               {/* Column headers */}
               <div
                 className="grid text-[9px] font-bold uppercase tracking-wider px-3 py-2"
-                style={{ background: "var(--cream)", color: "var(--muted-warm)", gridTemplateColumns: "1.6fr 1fr 0.9fr 0.7fr 0.8fr 0.65fr 0.65fr auto auto" }}
+                style={{ background: "var(--cream)", color: "var(--muted-warm)", gridTemplateColumns: "1.6fr 1fr 0.9fr 0.7fr 0.8fr 0.65fr 0.65fr auto auto auto" }}
               >
                 <span>Event / Date</span>
                 <span>User</span>
@@ -2492,13 +2596,14 @@ function PaymentsTab() {
                 <span className="text-right">Organiser</span>
                 <span>Status</span>
                 <span />
+                <span />
               </div>
 
               {data?.transactions.map((tx, i) => (
                 <div
                   key={tx.id}
                   className="grid items-center px-3 py-2.5 text-xs"
-                  style={{ gridTemplateColumns: "1.6fr 1fr 0.9fr 0.7fr 0.8fr 0.65fr 0.65fr auto auto", borderTop: i > 0 ? "1px solid var(--warm-border)" : undefined, background: i % 2 === 0 ? "var(--warm-white)" : "var(--cream)" }}
+                  style={{ gridTemplateColumns: "1.6fr 1fr 0.9fr 0.7fr 0.8fr 0.65fr 0.65fr auto auto auto", borderTop: i > 0 ? "1px solid var(--warm-border)" : undefined, background: i % 2 === 0 ? "var(--warm-white)" : "var(--cream)" }}
                   data-testid={`admin-tx-${tx.id}`}
                 >
                   <div className="min-w-0 pr-2">
@@ -2530,6 +2635,17 @@ function PaymentsTab() {
                         Retry
                       </button>
                     )}
+                  </div>
+                  <div>
+                    <button
+                      onClick={() => window.open(`/api/payments/receipt/${tx.id}`, "_blank")}
+                      className="px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all hover:opacity-80"
+                      style={{ background: "var(--cream)", color: "var(--muted-warm)", border: "1px solid var(--warm-border)" }}
+                      data-testid={`button-receipt-${tx.id}`}
+                      title="View receipt"
+                    >
+                      <FileText className="w-2.5 h-2.5" />
+                    </button>
                   </div>
                 </div>
               ))}
@@ -2641,6 +2757,169 @@ function PaymentsTab() {
             <p className="text-[12px]" style={{ color: "var(--muted-warm)" }}>Commission rates will appear here once a club sells its first ticket.</p>
           </div>
         )
+      )}
+
+      {/* ── Webhooks view ─────────────────────────────────────────────────── */}
+      {activeView === "webhooks" && <WebhookLogsView />}
+    </div>
+  );
+}
+
+function WebhookLogsView() {
+  const [wPage, setWPage] = useState(1);
+  const [wStatusFilter, setWStatusFilter] = useState("all");
+  const W_LIMIT = 25;
+
+  interface WebhookLog {
+    id: string;
+    eventType: string;
+    razorpayPaymentId: string | null;
+    razorpayOrderId: string | null;
+    status: string;
+    errorMessage: string | null;
+    durationMs: number | null;
+    createdAt: string;
+  }
+
+  const { data: wData, isLoading: wLoading } = useQuery<{ logs: WebhookLog[]; total: number; page: number; limit: number }>({
+    queryKey: ["/api/admin/webhook-logs", wPage, wStatusFilter],
+    queryFn: async () => {
+      const p = new URLSearchParams({ page: String(wPage), limit: String(W_LIMIT) });
+      if (wStatusFilter !== "all") p.set("status", wStatusFilter);
+      const res = await apiRequest("GET", `/api/admin/webhook-logs?${p}`);
+      if (!res.ok) throw new Error("Failed to fetch webhook logs");
+      return res.json();
+    },
+  });
+
+  const wTotal = wData?.total ?? 0;
+  const wTotalPages = Math.ceil(wTotal / W_LIMIT);
+  const statusCfg: Record<string, { bg: string; text: string; label: string }> = {
+    success:   { bg: "rgba(22,163,74,0.1)",   text: "#16a34a", label: "Success"   },
+    failed:    { bg: "rgba(220,38,38,0.1)",    text: "#dc2626", label: "Failed"    },
+    duplicate: { bg: "rgba(99,102,241,0.1)",   text: "#6366f1", label: "Duplicate" },
+    skipped:   { bg: "rgba(156,163,175,0.15)", text: "#9ca3af", label: "Skipped"   },
+  };
+
+  return (
+    <div className="space-y-3" data-testid="section-webhook-logs">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Activity className="w-4 h-4" style={{ color: "var(--terra)" }} />
+          <h3 className="text-sm font-bold text-foreground">Webhook Event Log</h3>
+          {wTotal > 0 && (
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "var(--cream)", color: "var(--muted-warm)" }}>{wTotal} total</span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1.5 flex-wrap">
+        {["all", "success", "failed", "duplicate", "skipped"].map(s => (
+          <button
+            key={s}
+            onClick={() => { setWStatusFilter(s); setWPage(1); }}
+            className="px-3 py-1 rounded-full text-[10px] font-bold transition-all"
+            style={wStatusFilter === s
+              ? { background: "var(--terra)", color: "#000" }
+              : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }}
+            data-testid={`filter-webhook-${s}`}
+          >
+            {s.charAt(0).toUpperCase() + s.slice(1)}
+          </button>
+        ))}
+      </div>
+
+      {wLoading ? (
+        <div className="space-y-2">
+          {[1,2,3].map(i => <div key={i} className="h-14 rounded-2xl animate-pulse" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} />)}
+        </div>
+      ) : !wData?.logs.length ? (
+        <div className="rounded-[22px] p-10 text-center" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}>
+          <Zap className="w-8 h-8 mx-auto mb-2 opacity-30" style={{ color: "var(--terra)" }} />
+          <p className="text-sm font-semibold text-foreground mb-1">No webhook events yet</p>
+          <p className="text-[12px]" style={{ color: "var(--muted-warm)" }}>Events are logged when Razorpay sends payment webhooks.</p>
+        </div>
+      ) : (
+        <div className="rounded-[18px] overflow-hidden" style={{ border: "1.5px solid var(--warm-border)" }}>
+          <div
+            className="grid text-[9px] font-bold uppercase tracking-wider px-3 py-2"
+            style={{ background: "var(--cream)", color: "var(--muted-warm)", gridTemplateColumns: "1.4fr 1fr 0.8fr 0.6fr 0.6fr 0.5fr" }}
+          >
+            <span>Time</span>
+            <span>Payment ID</span>
+            <span>Event Type</span>
+            <span>Status</span>
+            <span className="text-right">Duration</span>
+            <span />
+          </div>
+          {wData.logs.map((log, i) => {
+            const sc = statusCfg[log.status] ?? { bg: "rgba(0,0,0,0.05)", text: "var(--muted-warm)", label: log.status };
+            return (
+              <div
+                key={log.id}
+                className="grid items-center px-3 py-2.5 text-xs"
+                style={{ gridTemplateColumns: "1.4fr 1fr 0.8fr 0.6fr 0.6fr 0.5fr", borderTop: i > 0 ? "1px solid var(--warm-border)" : undefined, background: i % 2 === 0 ? "var(--warm-white)" : "var(--cream)" }}
+                data-testid={`webhook-log-${log.id}`}
+              >
+                <div className="min-w-0">
+                  <div className="text-[11px] font-semibold text-foreground">
+                    {new Date(log.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                  </div>
+                  <div className="text-[10px]" style={{ color: "var(--muted-warm)" }}>
+                    {new Date(log.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                  </div>
+                </div>
+                <div className="font-mono text-[10px] truncate pr-1" style={{ color: "var(--muted-warm)" }}>
+                  {log.razorpayPaymentId ? log.razorpayPaymentId.slice(-12) : "—"}
+                </div>
+                <div className="text-[10px] truncate pr-1 font-medium text-foreground">{log.eventType}</div>
+                <div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: sc.bg, color: sc.text }}>
+                    {sc.label}
+                  </span>
+                </div>
+                <div className="text-right text-[10px]" style={{ color: "var(--muted-warm)" }}>
+                  {log.durationMs != null ? `${log.durationMs}ms` : "—"}
+                </div>
+                <div>
+                  {log.errorMessage && (
+                    <button
+                      title={log.errorMessage}
+                      className="px-1.5 py-0.5 rounded-lg text-[9px] font-bold"
+                      style={{ background: "rgba(220,38,38,0.08)", color: "#dc2626", border: "1px solid rgba(220,38,38,0.2)" }}
+                    >
+                      Error
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {wTotalPages > 1 && (
+        <div className="flex items-center justify-between pt-1">
+          <button
+            onClick={() => setWPage(p => Math.max(1, p - 1))}
+            disabled={wPage <= 1}
+            className="px-3 py-2 rounded-xl text-xs font-bold disabled:opacity-40"
+            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+            data-testid="button-webhook-prev"
+          >
+            ← Previous
+          </button>
+          <span className="text-xs" style={{ color: "var(--muted-warm)" }}>Page {wPage} of {wTotalPages}</span>
+          <button
+            onClick={() => setWPage(p => Math.min(wTotalPages, p + 1))}
+            disabled={wPage >= wTotalPages}
+            className="px-3 py-2 rounded-xl text-xs font-bold disabled:opacity-40"
+            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+            data-testid="button-webhook-next"
+          >
+            Next →
+          </button>
+        </div>
       )}
     </div>
   );

@@ -1,4 +1,4 @@
-import type { Club } from "@shared/schema";
+import type { Club, Event } from "@shared/schema";
 
 const DEFAULT_COMMISSION_RATE_BP = 700;
 const DEFAULT_MAX_FEE_PAISE = 5000;
@@ -11,11 +11,21 @@ export interface CommissionBreakdown {
 
 export function calculateCommission(
   baseAmountPaise: number,
-  club: Pick<Club, "commissionType" | "commissionValue" | "commissionSetByAdmin">
+  club: Pick<Club, "commissionType" | "commissionValue" | "commissionSetByAdmin">,
+  eventOverride?: Pick<Event, "commissionType" | "commissionValue"> | null
 ): CommissionBreakdown {
   let platformFee: number;
 
-  if (club.commissionSetByAdmin) {
+  // Event-level override takes highest priority
+  if (eventOverride?.commissionValue !== null && eventOverride?.commissionValue !== undefined) {
+    const type = eventOverride.commissionType ?? "percentage";
+    const value = eventOverride.commissionValue;
+    if (type === "fixed") {
+      platformFee = value;
+    } else {
+      platformFee = Math.round((baseAmountPaise * value) / 10000);
+    }
+  } else if (club.commissionSetByAdmin) {
     const type = club.commissionType ?? "percentage";
     const value = club.commissionValue ?? DEFAULT_COMMISSION_RATE_BP;
 
