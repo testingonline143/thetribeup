@@ -94,8 +94,13 @@ app.use((req, res, next) => {
   setupAuth(app);
 
   const { seedDatabase } = await import("./seed");
-  seedDatabase().catch(err => {
+  await seedDatabase().catch(err => {
     console.error("Delayed database seeding failed:", err);
+  });
+
+  const { seedMockData } = await import("./seed-mock");
+  seedMockData().catch(err => {
+    console.error("Mock data seeding failed:", err);
   });
 
   const { storage } = await import("./storage");
