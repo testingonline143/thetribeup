@@ -317,7 +317,7 @@ function ClubDetailContent({ club }: { club: Club }) {
   ];
 
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <div className="min-h-screen bg-background pb-48">
       <div className="relative h-72 w-full overflow-hidden">
         {club.coverImageUrl ? (
           <>
@@ -970,7 +970,7 @@ function ClubDetailContent({ club }: { club: Club }) {
           </Card>
         </div>
       ) : (
-        <div className="fixed bottom-0 left-0 right-0 z-40 px-5 py-4" style={{ background: 'var(--cream)', borderTop: '1.5px solid var(--warm-border)', boxShadow: '0 -8px 32px rgba(0,0,0,0.18)' }} data-testid="sticky-join-cta">
+        <div className="fixed left-0 right-0 z-40 px-5 py-4" style={{ bottom: 'calc(60px + env(safe-area-inset-bottom, 0px))', background: 'var(--cream)', borderTop: '1.5px solid var(--warm-border)', boxShadow: '0 -8px 32px rgba(0,0,0,0.18)' }} data-testid="sticky-join-cta">
           {!isAuthenticated ? (
             <a
               href="/login"
