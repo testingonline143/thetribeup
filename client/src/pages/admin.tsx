@@ -165,7 +165,7 @@ function AdminSetupScreen({ userId }: { userId: string }) {
   );
 }
 
-type AdminGroupTab = "overview" | "people" | "clubs-events" | "payments" | "broadcast";
+type AdminGroupTab = "overview" | "people" | "clubs-events" | "payments" | "broadcast" | "cities";
 type ClubsEventsSection = "clubs" | "events" | "proposals";
 type PeopleSection = "users" | "requests";
 
@@ -296,6 +296,7 @@ export default function Admin() {
     "clubs-events": { label: "Clubs",      sub: "Clubs, events & proposals" },
     payments:       { label: "Payments",   sub: "Transactions & commissions" },
     broadcast:      { label: "Broadcast",  sub: "Send platform-wide messages" },
+    cities:         { label: "Cities",     sub: "Manage platform cities" },
   };
 
   const navItems: { key: AdminGroupTab; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; label: string; badge?: number }[] = [
@@ -304,6 +305,7 @@ export default function Admin() {
     { key: "clubs-events", icon: Building2,  label: "Clubs",   badge: pendingProposalCount },
     { key: "payments",     icon: Wallet,     label: "Payments" },
     { key: "broadcast",    icon: Megaphone,  label: "Broadcast" },
+    { key: "cities",       icon: MapPin,     label: "Cities" },
   ];
 
   const displayName = user?.firstName || user?.email?.split("@")[0] || "Admin";
@@ -364,6 +366,7 @@ export default function Admin() {
           {activeGroupTab === "clubs-events" && clubsEventsSection === "proposals" && <ProposalsTab />}
           {activeGroupTab === "payments" && <PaymentsTab />}
           {activeGroupTab === "broadcast" && <BroadcastTab />}
+          {activeGroupTab === "cities" && <CitiesTab />}
         </div>
       </div>
 
@@ -3091,3 +3094,228 @@ function CommissionRatesSection({ commissionRates, onUpdated }: {
   );
 }
 
+
+interface AdminCity {
+  id: number;
+  name: string;
+  isActive: boolean;
+  displayOrder: number;
+}
+
+function CitiesTab() {
+  const { toast } = useToast();
+  const [newCityName, setNewCityName] = useState("");
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [deleteError, setDeleteError] = useState<Record<number, string>>({});
+
+  const { data: cities = [], isLoading } = useQuery<AdminCity[]>({
+    queryKey: ["/api/admin/cities"],
+  });
+
+  const { data: cityStats = [] } = useQuery<{ city: string; count: number }[]>({
+    queryKey: ["/api/admin/analytics"],
+    select: (d: any) => d?.cityCounts ?? [],
+  });
+
+  const clubCountMap: Record<string, number> = {};
+  for (const s of cityStats) {
+    clubCountMap[s.city] = s.count;
+  }
+
+  const addMutation = useMutation({
+    mutationFn: () => apiRequest("POST", "/api/admin/cities", { name: newCityName.trim() }),
+    onSuccess: () => {
+      setNewCityName("");
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
+      toast({ title: "City added" });
+    },
+    onError: async (err: any) => {
+      let msg = "Failed to add city";
+      try { const d = await (err as any).json?.(); msg = d?.message || msg; } catch {}
+      toast({ title: msg, variant: "destructive" });
+    },
+  });
+
+  const toggleMutation = useMutation({
+    mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) =>
+      apiRequest("PATCH", `/api/admin/cities/${id}`, { isActive }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
+    },
+    onError: () => {
+      toast({ title: "Failed to update city", variant: "destructive" });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => apiRequest("DELETE", `/api/admin/cities/${id}`),
+    onSuccess: (_res: any, id: number) => {
+      setDeleteConfirmId(null);
+      setDeleteError((prev) => { const n = { ...prev }; delete n[id]; return n; });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
+      toast({ title: "City deleted" });
+    },
+    onError: async (err: any, id: number) => {
+      let msg = "Cannot delete city";
+      try { const d = await (err as any).json?.(); msg = d?.message || msg; } catch {}
+      setDeleteError((prev) => ({ ...prev, [id]: msg }));
+      setDeleteConfirmId(null);
+    },
+  });
+
+  const inputStyle: React.CSSProperties = {
+    background: "#1A1A1A",
+    color: "#fff",
+    outline: "none",
+    border: "1px solid #2A2A2A",
+  };
+
+  return (
+    <div className="space-y-4" data-testid="section-cities">
+      <div className="flex items-center gap-3 px-1 py-2">
+        <div className="w-11 h-11 rounded-[14px] flex items-center justify-center" style={{ background: "#1A1A1A" }}>
+          <MapPin className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <p className="text-[15px] font-black text-white">City Management</p>
+          <p className="text-[11px]" style={{ color: "#555" }}>Add, toggle or remove platform cities</p>
+        </div>
+      </div>
+
+      <div className="rounded-[20px] p-5 space-y-3" style={{ background: "#161616" }}>
+        <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#555" }}>Add New City</p>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={newCityName}
+            onChange={(e) => setNewCityName(e.target.value)}
+            placeholder="e.g. Hyderabad"
+            className="flex-1 px-4 py-3 rounded-[14px] text-sm transition-all"
+            style={inputStyle}
+            onKeyDown={(e) => { if (e.key === "Enter" && newCityName.trim()) addMutation.mutate(); }}
+            data-testid="input-city-name"
+          />
+          <button
+            onClick={() => addMutation.mutate()}
+            disabled={!newCityName.trim() || addMutation.isPending}
+            className="px-5 py-3 rounded-[14px] text-sm font-bold text-black transition-all disabled:opacity-40"
+            style={{ background: "#fff" }}
+            data-testid="button-add-city"
+          >
+            {addMutation.isPending ? "Adding…" : "Add City"}
+          </button>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-[10px] font-bold uppercase tracking-wider px-1" style={{ color: "#555" }}>
+          All Cities ({cities.length})
+        </p>
+        {isLoading ? (
+          <div className="space-y-2">
+            {[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 rounded-[16px]" />)}
+          </div>
+        ) : cities.length === 0 ? (
+          <div className="rounded-[16px] p-6 text-center text-sm" style={{ color: "#555", background: "#161616" }}>
+            No cities yet. Add one above.
+          </div>
+        ) : (
+          cities.map((city) => {
+            const clubCount = clubCountMap[city.name] ?? 0;
+            const isConfirmingDelete = deleteConfirmId === city.id;
+            const errMsg = deleteError[city.id];
+            return (
+              <div
+                key={city.id}
+                className="rounded-[16px] px-4 py-3 flex items-center gap-3"
+                style={{ background: "#161616" }}
+                data-testid={`card-city-${city.id}`}
+              >
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[14px] font-bold text-white truncate">{city.name}</span>
+                    {clubCount > 0 && (
+                      <span
+                        className="text-[10px] font-black px-2 py-0.5 rounded-full"
+                        style={{ background: "#2A2A2A", color: "#aaa" }}
+                        data-testid={`badge-club-count-${city.id}`}
+                      >
+                        {clubCount} club{clubCount !== 1 ? "s" : ""}
+                      </span>
+                    )}
+                  </div>
+                  {!city.isActive && (
+                    <span className="text-[10px] font-semibold" style={{ color: "#dc2626" }}>Inactive</span>
+                  )}
+                  {errMsg && (
+                    <p className="text-[10px] mt-0.5" style={{ color: "#dc2626" }}>{errMsg}</p>
+                  )}
+                </div>
+
+                <button
+                  onClick={() => toggleMutation.mutate({ id: city.id, isActive: !city.isActive })}
+                  disabled={toggleMutation.isPending}
+                  className="w-10 h-6 rounded-full relative transition-all shrink-0 disabled:opacity-40"
+                  style={{ background: city.isActive ? "#fff" : "#2A2A2A" }}
+                  aria-label={city.isActive ? "Deactivate city" : "Activate city"}
+                  data-testid={`toggle-city-${city.id}`}
+                >
+                  <span
+                    className="absolute top-0.5 w-5 h-5 rounded-full transition-all"
+                    style={{
+                      background: city.isActive ? "#000" : "#555",
+                      left: city.isActive ? "calc(100% - 22px)" : "2px",
+                    }}
+                  />
+                </button>
+
+                {isConfirmingDelete ? (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      onClick={() => deleteMutation.mutate(city.id)}
+                      disabled={deleteMutation.isPending}
+                      className="text-[11px] font-bold px-3 py-1.5 rounded-xl transition-all disabled:opacity-40"
+                      style={{ background: "#dc2626", color: "#fff" }}
+                      data-testid={`button-confirm-delete-${city.id}`}
+                    >
+                      {deleteMutation.isPending ? "…" : "Delete"}
+                    </button>
+                    <button
+                      onClick={() => setDeleteConfirmId(null)}
+                      className="text-[11px] font-bold px-3 py-1.5 rounded-xl transition-all"
+                      style={{ background: "#2A2A2A", color: "#aaa" }}
+                      data-testid={`button-cancel-delete-${city.id}`}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setDeleteError((p) => { const n = { ...p }; delete n[city.id]; return n; });
+                      setDeleteConfirmId(city.id);
+                    }}
+                    className="w-8 h-8 flex items-center justify-center rounded-xl transition-all shrink-0"
+                    style={{ background: "#1A1A1A" }}
+                    aria-label="Delete city"
+                    data-testid={`button-delete-${city.id}`}
+                  >
+                    <X className="w-3.5 h-3.5" style={{ color: "#555" }} />
+                  </button>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      <div className="rounded-[14px] p-4 flex items-start gap-3" style={{ background: "#161616" }}>
+        <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#555" }} />
+        <p className="text-[11px] leading-relaxed" style={{ color: "#555" }}>
+          Inactive cities are hidden from club creation and explore filters but existing clubs are unaffected.
+          Cities with clubs cannot be deleted — remove or move the clubs first.
+        </p>
+      </div>
+    </div>
+  );
+}
