@@ -39,6 +39,7 @@ export const paymentsStorage = {
         sql`${events.title} ILIKE ${q}`,
         sql`${clubs.name} ILIKE ${q}`,
         sql`${users.firstName} ILIKE ${q}`,
+        sql`${users.lastName} ILIKE ${q}`,
         sql`${platformTransactions.razorpayPaymentId} ILIKE ${q}`,
       )!);
     }

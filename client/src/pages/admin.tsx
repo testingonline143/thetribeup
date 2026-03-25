@@ -2610,8 +2610,8 @@ function PaymentsTab() {
         ) : (
           <div className="rounded-[22px] p-10 text-center" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} data-testid="empty-commissions">
             <Tag className="w-8 h-8 mx-auto mb-3 opacity-30" style={{ color: "var(--terra)" }} />
-            <p className="text-sm font-semibold text-foreground mb-1">No commission data yet</p>
-            <p className="text-[12px]" style={{ color: "var(--muted-warm)" }}>Commission rates will appear here once clubs have paid tickets.</p>
+            <p className="text-sm font-semibold text-foreground mb-1">No clubs with paid tickets yet</p>
+            <p className="text-[12px]" style={{ color: "var(--muted-warm)" }}>Commission rates will appear here once a club sells its first ticket.</p>
           </div>
         )
       )}
