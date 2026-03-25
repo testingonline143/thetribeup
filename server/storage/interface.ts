@@ -249,6 +249,7 @@ export interface IStorage {
   insertWebhookLog(data: InsertWebhookLog): Promise<WebhookLog>;
   getWebhookLogs(params: { page?: number; limit?: number; status?: string; eventType?: string }): Promise<{ logs: WebhookLog[]; total: number }>;
   getCities(): Promise<PlatformCity[]>;
+  getCityClubCounts(): Promise<{ city: string; clubCount: number }[]>;
   getAllCitiesAdmin(): Promise<PlatformCity[]>;
   addCity(name: string): Promise<PlatformCity>;
   updateCity(id: number, patch: { isActive?: boolean; displayOrder?: number; name?: string }): Promise<PlatformCity | undefined>;

@@ -422,6 +422,14 @@ export const adminStorage = {
       .orderBy(asc(platformCities.displayOrder), asc(platformCities.name));
   },
 
+  async getCityClubCounts(): Promise<{ city: string; clubCount: number }[]> {
+    const rows = await db
+      .select({ city: clubs.city, clubCount: sql<number>`count(*)::int` })
+      .from(clubs)
+      .groupBy(clubs.city);
+    return rows;
+  },
+
   async getAllCitiesAdmin(): Promise<PlatformCity[]> {
     return db.select().from(platformCities)
       .orderBy(asc(platformCities.displayOrder), asc(platformCities.name));

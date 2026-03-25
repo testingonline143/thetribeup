@@ -591,6 +591,16 @@ export function registerAdminRoutes(
     }
   });
 
+  app.get("/api/city-stats", async (_req, res) => {
+    try {
+      const counts = await storage.getCityClubCounts();
+      res.json(counts);
+    } catch (err) {
+      console.error("Error fetching city stats:", err);
+      res.status(500).json({ message: "Failed to fetch city stats" });
+    }
+  });
+
   app.get("/api/admin/cities", isAuthenticated, isAdmin, async (_req, res) => {
     try {
       const cities = await storage.getAllCitiesAdmin();

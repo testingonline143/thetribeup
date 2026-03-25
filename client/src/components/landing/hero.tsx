@@ -56,7 +56,9 @@ const MOCK_CARDS = [
   },
 ];
 
-const CARD_META = [
+type CardMeta = { top: string; left?: string; right?: string; depth: number; rotate: number; delay: number };
+
+const CARD_META: CardMeta[] = [
   { top: "12%", left: "3%",  depth: 0.04, rotate: -4,  delay: 0 },
   { top: "52%", left: "1%",  depth: 0.06, rotate: -2,  delay: 0.15 },
   { top: "30%", right: "3%", depth: 0.05, rotate: 3,   delay: 0.08 },
@@ -71,7 +73,7 @@ function FloatingCard({
   mouseY,
 }: {
   card: (typeof MOCK_CARDS)[number];
-  meta: (typeof CARD_META)[number];
+  meta: CardMeta;
   mouseX: number;
   mouseY: number;
 }) {
@@ -81,10 +83,9 @@ function FloatingCard({
 
   const posStyle: React.CSSProperties = {
     position: "absolute",
-    top: "top" in meta ? meta.top : undefined,
-    bottom: "bottom" in meta ? (meta as any).bottom : undefined,
-    left: "left" in meta ? meta.left : undefined,
-    right: "right" in meta ? meta.right : undefined,
+    top: meta.top,
+    left: meta.left,
+    right: meta.right,
   };
 
   return (
