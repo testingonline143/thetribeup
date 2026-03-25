@@ -89,6 +89,7 @@ export const paymentsStorage = {
     totalFailed: number;
     recentTransactions: (PlatformTransaction & { eventTitle: string })[];
     grandTotal: number;
+    monthlyRevenue: Array<{ month: string; revenue: number }>;
     eventBreakdown: Array<{
       eventId: string;
       eventTitle: string;
@@ -105,7 +106,7 @@ export const paymentsStorage = {
       grandTotal: sql<number>`coalesce(sum(${platformTransactions.baseAmount}), 0)::int`,
     }).from(platformTransactions).where(eq(platformTransactions.clubId, clubId));
 
-    const [recent, breakdownRows] = await Promise.all([
+    const [recent, breakdownRows, monthlyRows] = await Promise.all([
       db.select({
         id: platformTransactions.id,
         eventId: platformTransactions.eventId,
@@ -145,6 +146,18 @@ export const paymentsStorage = {
         .where(eq(platformTransactions.clubId, clubId))
         .groupBy(events.id, events.title, events.startsAt, eventTicketTypes.name, eventRsvps.ticketTypeName, eventTicketTypes.price)
         .orderBy(desc(events.startsAt)),
+
+      db.select({
+        month: sql<string>`to_char(date_trunc('month', ${platformTransactions.createdAt}), 'YYYY-MM')`,
+        revenue: sql<number>`coalesce(sum(${platformTransactions.baseAmount}), 0)::int`,
+      })
+        .from(platformTransactions)
+        .where(and(
+          eq(platformTransactions.clubId, clubId),
+          sql`${platformTransactions.createdAt} >= date_trunc('month', now()) - interval '5 months'`
+        ))
+        .groupBy(sql`date_trunc('month', ${platformTransactions.createdAt})`)
+        .orderBy(asc(sql`date_trunc('month', ${platformTransactions.createdAt})`)),
     ]);
 
     // Group breakdown rows by event
@@ -181,6 +194,7 @@ export const paymentsStorage = {
       totalFailed: statsAndGrand?.totalFailed ?? 0,
       grandTotal: statsAndGrand?.grandTotal ?? 0,
       recentTransactions: recent.map(r => ({ ...r, eventTitle: r.eventTitle ?? "Unknown Event" })),
+      monthlyRevenue: monthlyRows.map(r => ({ month: r.month, revenue: r.revenue })),
       eventBreakdown: Array.from(eventMap.values()),
     };
   },
@@ -251,19 +265,41 @@ export const paymentsStorage = {
       .orderBy(desc(sql`sum(${platformTransactions.totalAmount})`))
       .limit(10);
 
-    const commissionRates = await db.select({
-      clubId: clubs.id,
-      clubName: clubs.name,
-      city: clubs.city,
-      commissionType: clubs.commissionType,
-      commissionValue: clubs.commissionValue,
-      totalTickets: sql<number>`coalesce(count(${platformTransactions.id}), 0)::int`,
-      totalEarned: sql<number>`coalesce(sum(${platformTransactions.platformFee}), 0)::int`,
-    })
-      .from(clubs)
-      .leftJoin(platformTransactions, eq(platformTransactions.clubId, clubs.id))
-      .groupBy(clubs.id, clubs.name, clubs.city, clubs.commissionType, clubs.commissionValue)
-      .orderBy(asc(clubs.name));
+    const [commissionRates, monthlyPlatformRevenue, revenueByCity] = await Promise.all([
+      db.select({
+        clubId: clubs.id,
+        clubName: clubs.name,
+        city: clubs.city,
+        commissionType: clubs.commissionType,
+        commissionValue: clubs.commissionValue,
+        totalTickets: sql<number>`coalesce(count(${platformTransactions.id}), 0)::int`,
+        totalEarned: sql<number>`coalesce(sum(${platformTransactions.platformFee}), 0)::int`,
+      })
+        .from(clubs)
+        .leftJoin(platformTransactions, eq(platformTransactions.clubId, clubs.id))
+        .groupBy(clubs.id, clubs.name, clubs.city, clubs.commissionType, clubs.commissionValue)
+        .orderBy(asc(clubs.name)),
+
+      db.select({
+        month: sql<string>`to_char(date_trunc('month', ${platformTransactions.createdAt}), 'YYYY-MM')`,
+        revenue: sql<number>`coalesce(sum(${platformTransactions.platformFee}), 0)::int`,
+      })
+        .from(platformTransactions)
+        .where(sql`${platformTransactions.createdAt} >= date_trunc('month', now()) - interval '5 months'`)
+        .groupBy(sql`date_trunc('month', ${platformTransactions.createdAt})`)
+        .orderBy(asc(sql`date_trunc('month', ${platformTransactions.createdAt})`)),
+
+      db.select({
+        city: clubs.city,
+        totalVolume: sql<number>`coalesce(sum(${platformTransactions.totalAmount}), 0)::int`,
+        platformEarned: sql<number>`coalesce(sum(${platformTransactions.platformFee}), 0)::int`,
+      })
+        .from(platformTransactions)
+        .leftJoin(clubs, eq(platformTransactions.clubId, clubs.id))
+        .groupBy(clubs.city)
+        .orderBy(desc(sql`sum(${platformTransactions.totalAmount})`))
+        .limit(10),
+    ]);
 
     return {
       platformRevenue: statsRow?.platformRevenue ?? 0,
@@ -272,6 +308,8 @@ export const paymentsStorage = {
       failedCount: statsRow?.failedCount ?? 0,
       topClubs: topClubs.map(r => ({ clubId: r.clubId, clubName: r.clubName ?? "Unknown", city: r.city ?? "", totalVolume: r.totalVolume, organizerReceived: r.organizerReceived, platformEarned: r.platformEarned })),
       commissionRates: commissionRates.map(r => ({ clubId: r.clubId, clubName: r.clubName, city: r.city, commissionType: r.commissionType, commissionValue: r.commissionValue, totalTickets: r.totalTickets, totalEarned: r.totalEarned })),
+      monthlyPlatformRevenue: monthlyPlatformRevenue.map(r => ({ month: r.month, revenue: r.revenue })),
+      revenueByCity: revenueByCity.map(r => ({ city: r.city ?? "Unknown", totalVolume: r.totalVolume, platformEarned: r.platformEarned })),
     };
   },
 

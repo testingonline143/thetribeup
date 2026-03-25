@@ -14,7 +14,7 @@ import {
 import { Link } from "wouter";
 import { formatDistanceToNow, format } from "date-fns";
 import {
-  AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
+  AreaChart, Area, BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer,
 } from "recharts";
 import type { JoinRequest, Club } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -1844,7 +1844,17 @@ function ProposalsTab() {
             </p>
           </div>
           <button
-            onClick={() => setExpandedId(isExpanded ? null : p.id)}
+            onClick={() => {
+              if (isExpanded) {
+                setExpandedId(null);
+              } else {
+                setExpandedId(p.id);
+                if (p.status === "pending" && !commissionStep[p.id]) {
+                  const suggestion = suggestCommission(p.city);
+                  setCommissionStep(prev => ({ ...prev, [p.id]: { type: suggestion.type, value: String(suggestion.value), note: "" } }));
+                }
+              }
+            }}
             className="p-1"
             data-testid={`toggle-proposal-${p.id}`}
           >
@@ -2053,6 +2063,8 @@ interface AdminPaymentsResponse {
   failedCount: number;
   topClubs: { clubId: string; clubName: string; city: string; totalVolume: number; organizerReceived: number; platformEarned: number }[];
   commissionRates: { clubId: string; clubName: string; city: string; commissionType: string | null; commissionValue: number | null; totalTickets: number; totalEarned: number }[];
+  monthlyPlatformRevenue: Array<{ month: string; revenue: number }>;
+  revenueByCity: Array<{ city: string; totalVolume: number; platformEarned: number }>;
   transactions: AdminTransaction[];
   total: number;
   page: number;
@@ -2080,7 +2092,7 @@ function PaymentsTab() {
   const { toast } = useToast();
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState("all");
-  const [activeView, setActiveView] = useState<"transactions" | "clubs" | "commissions">("transactions");
+  const [activeView, setActiveView] = useState<"transactions" | "clubs" | "commissions" | "charts">("transactions");
   const limit = 20;
 
   const { data, isLoading, refetch } = useQuery<AdminPaymentsResponse>({
@@ -2246,6 +2258,7 @@ function PaymentsTab() {
           { key: "transactions", label: "Transactions", icon: IndianRupee },
           { key: "clubs",        label: "Top Clubs",    icon: Award },
           { key: "commissions",  label: "Commissions",  icon: BarChart2 },
+          { key: "charts",       label: "Charts",       icon: TrendingUp },
         ] as const).map(({ key, label, icon: Icon }) => (
           <button
             key={key}
@@ -2434,6 +2447,93 @@ function PaymentsTab() {
       {/* ── Commissions view ─────────────────────────────────────────────── */}
       {activeView === "commissions" && data?.commissionRates && data.commissionRates.length > 0 && (
         <CommissionRatesSection commissionRates={data.commissionRates} onUpdated={() => refetch()} />
+      )}
+
+      {/* ── Charts view ───────────────────────────────────────────────────── */}
+      {activeView === "charts" && (
+        <div className="space-y-4" data-testid="section-revenue-charts">
+          {/* Monthly platform revenue chart */}
+          <div
+            className="rounded-[22px] p-4"
+            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+            data-testid="chart-monthly-revenue"
+          >
+            <div className="flex items-center gap-2 mb-4">
+              <TrendingUp className="w-4 h-4" style={{ color: "var(--terra)" }} />
+              <h3 className="text-sm font-bold text-foreground">Monthly Platform Revenue</h3>
+              <span className="text-[10px] ml-auto" style={{ color: "var(--muted-warm)" }}>last 6 months</span>
+            </div>
+            {isLoading ? (
+              <div className="h-40 rounded-xl animate-pulse" style={{ background: "var(--cream)" }} />
+            ) : !data?.monthlyPlatformRevenue?.length ? (
+              <div className="h-40 flex items-center justify-center rounded-xl" style={{ background: "var(--cream)" }}>
+                <p className="text-xs" style={{ color: "var(--muted-warm)" }}>No revenue data yet</p>
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={160}>
+                <BarChart data={data.monthlyPlatformRevenue.map(r => ({ ...r, label: r.month.slice(5), displayRevenue: r.revenue / 100 }))} barSize={28}>
+                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-warm)" }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 10, fill: "var(--muted-warm)" }} axisLine={false} tickLine={false} tickFormatter={v => `₹${v >= 1000 ? `${(v/1000).toFixed(0)}K` : v}`} width={42} />
+                  <Tooltip
+                    formatter={(val: number) => [`₹${val.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`, "Revenue"]}
+                    contentStyle={{ background: "var(--ink)", border: "none", borderRadius: 10, fontSize: 11, color: "#fff" }}
+                    cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                  />
+                  <Bar dataKey="displayRevenue" radius={[6, 6, 0, 0]}>
+                    {data.monthlyPlatformRevenue.map((_, i) => (
+                      <Cell key={i} fill={i === data.monthlyPlatformRevenue.length - 1 ? "var(--terra)" : "rgba(180,130,70,0.35)"} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+
+          {/* Revenue by city chart */}
+          <div
+            className="rounded-[22px] p-4"
+            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+            data-testid="chart-city-revenue"
+          >
+            <div className="flex items-center gap-2 mb-4">
+              <BarChart2 className="w-4 h-4" style={{ color: "var(--terra)" }} />
+              <h3 className="text-sm font-bold text-foreground">Revenue by City</h3>
+            </div>
+            {isLoading ? (
+              <div className="h-40 rounded-xl animate-pulse" style={{ background: "var(--cream)" }} />
+            ) : !data?.revenueByCity?.length ? (
+              <div className="h-40 flex items-center justify-center rounded-xl" style={{ background: "var(--cream)" }}>
+                <p className="text-xs" style={{ color: "var(--muted-warm)" }}>No city data yet</p>
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={Math.max(160, data.revenueByCity.length * 44)}>
+                <BarChart data={data.revenueByCity.map(r => ({ ...r, displayVolume: r.totalVolume / 100, displayFee: r.platformEarned / 100 }))} layout="vertical" barSize={14} barCategoryGap="30%">
+                  <XAxis type="number" tick={{ fontSize: 10, fill: "var(--muted-warm)" }} axisLine={false} tickLine={false} tickFormatter={v => `₹${v >= 1000 ? `${(v/1000).toFixed(0)}K` : v}`} />
+                  <YAxis type="category" dataKey="city" tick={{ fontSize: 10, fill: "var(--muted-warm)" }} axisLine={false} tickLine={false} width={72} />
+                  <Tooltip
+                    formatter={(val: number, name: string) => [`₹${val.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`, name === "displayVolume" ? "Total GMV" : "Platform Fee"]}
+                    contentStyle={{ background: "var(--ink)", border: "none", borderRadius: 10, fontSize: 11, color: "#fff" }}
+                    cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                  />
+                  <Bar dataKey="displayVolume" name="displayVolume" fill="rgba(180,130,70,0.25)" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="displayFee" name="displayFee" fill="var(--terra)" radius={[0, 4, 4, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+            {data?.revenueByCity && data.revenueByCity.length > 0 && (
+              <div className="flex items-center gap-4 mt-3 justify-center">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-3 h-3 rounded-sm" style={{ background: "rgba(180,130,70,0.25)" }} />
+                  <span className="text-[10px]" style={{ color: "var(--muted-warm)" }}>Total GMV</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-3 h-3 rounded-sm" style={{ background: "var(--terra)" }} />
+                  <span className="text-[10px]" style={{ color: "var(--muted-warm)" }}>Platform Fee</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

@@ -8,6 +8,9 @@ import {
   ArrowRight, Wallet, Sparkles, ChevronRight, Lock,
   ShieldCheck, CircleDot, X, Ticket, ChevronDown, ChevronUp
 } from "lucide-react";
+import {
+  BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer,
+} from "recharts";
 import type { Club } from "@shared/schema";
 
 interface TicketTypeBreakdown {
@@ -32,6 +35,7 @@ interface EarningsSummary {
   totalFailed: number;
   recentTransactions: EarningTransaction[];
   grandTotal: number;
+  monthlyRevenue: Array<{ month: string; revenue: number }>;
   eventBreakdown: EventBreakdown[];
 }
 
@@ -280,6 +284,49 @@ export default function EarningsTab({ club }: { club: Club }) {
             icon={Clock}
             accent={hasPending ? "rgba(245,158,11,0.05)" : undefined}
           />
+        </div>
+      )}
+
+      {/* ── Monthly Earnings Chart ───────────────────────────────────────── */}
+      {earnings?.monthlyRevenue && earnings.monthlyRevenue.length > 0 && (
+        <div
+          className="rounded-[22px] p-4"
+          style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+          data-testid="section-monthly-chart"
+        >
+          <div className="flex items-center gap-2 mb-4">
+            <TrendingUp className="w-4 h-4" style={{ color: "var(--terra)" }} />
+            <h3 className="text-sm font-bold text-foreground">Monthly Earnings</h3>
+            <span className="text-[10px] ml-auto" style={{ color: "var(--muted-warm)" }}>last 6 months</span>
+          </div>
+          <ResponsiveContainer width="100%" height={150}>
+            <BarChart
+              data={earnings.monthlyRevenue.map(r => ({ ...r, label: r.month.slice(5), displayRevenue: r.revenue / 100 }))}
+              barSize={26}
+            >
+              <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-warm)" }} axisLine={false} tickLine={false} />
+              <YAxis
+                tick={{ fontSize: 10, fill: "var(--muted-warm)" }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={v => `₹${v >= 1000 ? `${(v / 1000).toFixed(0)}K` : v}`}
+                width={40}
+              />
+              <Tooltip
+                formatter={(val: number) => [`₹${val.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`, "Earnings"]}
+                contentStyle={{ background: "var(--ink)", border: "none", borderRadius: 10, fontSize: 11, color: "#fff" }}
+                cursor={{ fill: "rgba(0,0,0,0.04)" }}
+              />
+              <Bar dataKey="displayRevenue" radius={[6, 6, 0, 0]}>
+                {earnings.monthlyRevenue.map((_, i) => (
+                  <Cell
+                    key={i}
+                    fill={i === earnings.monthlyRevenue.length - 1 ? "var(--terra)" : "rgba(180,130,70,0.3)"}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       )}
 

@@ -212,6 +212,7 @@ export interface IStorage {
     totalFailed: number;
     recentTransactions: (PlatformTransaction & { eventTitle: string })[];
     grandTotal: number;
+    monthlyRevenue: Array<{ month: string; revenue: number }>;
     eventBreakdown: Array<{
       eventId: string;
       eventTitle: string;
@@ -229,6 +230,8 @@ export interface IStorage {
     failedCount: number;
     topClubs: { clubId: string; clubName: string; city: string; totalVolume: number; organizerReceived: number; platformEarned: number }[];
     commissionRates: { clubId: string; clubName: string; city: string; commissionType: string | null; commissionValue: number | null; totalTickets: number; totalEarned: number }[];
+    monthlyPlatformRevenue: Array<{ month: string; revenue: number }>;
+    revenueByCity: Array<{ city: string; totalVolume: number; platformEarned: number }>;
   }>;
   updateClubCommission(clubId: string, data: { commissionType: string; commissionValue: number; commissionSetByAdmin: boolean; commissionNote?: string }): Promise<Club | undefined>;
   updateClubPayoutSetup(clubId: string, data: { razorpayContactId?: string; razorpayFundAccountId?: string; bankAccountName?: string; bankAccountNumber?: string; bankIfsc?: string; upiId?: string; payoutMethod?: string; payoutsEnabled?: boolean }): Promise<Club | undefined>;
