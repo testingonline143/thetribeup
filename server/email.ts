@@ -4,7 +4,9 @@ const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
 
-const FROM_ADDRESS = "noreply@cultfam.in";
+// Use RESEND_FROM_EMAIL in production (requires verified domain in Resend dashboard).
+// Falls back to the Resend sandbox address which works without domain verification.
+const FROM_ADDRESS = process.env.RESEND_FROM_EMAIL ?? "onboarding@resend.dev";
 
 export async function sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
   if (!resend) {
