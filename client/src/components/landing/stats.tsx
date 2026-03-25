@@ -1,108 +1,121 @@
-import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Users, Building2, MapPin, Calendar } from "lucide-react";
+import { Star, MapPin, Users, Sparkles } from "lucide-react";
 
-const STATS = [
-  { icon: Building2, value: 200,  suffix: "+", label: "Active Clubs",    color: "#a78bfa" },
-  { icon: MapPin,    value: 20,   suffix: "+", label: "Indian Cities",   color: "#60a5fa" },
-  { icon: Users,     value: 5000, suffix: "+", label: "Members",         color: "#34d399" },
-  { icon: Calendar,  value: 1000, suffix: "+", label: "Events Hosted",   color: "#fb923c" },
+const BENEFITS = [
+  {
+    icon: Star,
+    color: "#facc15",
+    label: "Founding Member status",
+    desc: "Early members shape the culture, the vibe, and the rules of every club they join. That's not something you can buy later.",
+  },
+  {
+    icon: MapPin,
+    color: "#a78bfa",
+    label: "First in your city",
+    desc: "Most Indian cities have zero hobby clubs online. Whoever joins first owns that identity. Be that person.",
+  },
+  {
+    icon: Users,
+    color: "#34d399",
+    label: "Real humans. Real meetups.",
+    desc: "No algorithm, no infinite scroll. Just a group chat, a time, and a place you'll actually look forward to.",
+  },
+  {
+    icon: Sparkles,
+    color: "#60a5fa",
+    label: "Free forever for members",
+    desc: "Members never pay to join. No subscription, no paywall — the club organizer handles costs if any arise.",
+  },
 ];
 
-function useCountUp(target: number, isVisible: boolean, duration = 1400) {
-  const [count, setCount] = useState(0);
-  const rafRef = useRef<number>(0);
-  const startRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (!isVisible) return;
-    startRef.current = null;
-
-    function tick(ts: number) {
-      if (startRef.current === null) startRef.current = ts;
-      const progress = Math.min((ts - startRef.current) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.round(target * eased));
-      if (progress < 1) rafRef.current = requestAnimationFrame(tick);
-    }
-
-    rafRef.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [isVisible, target, duration]);
-
-  return count;
-}
-
-function StatItem({
-  stat,
-  index,
-  isVisible,
-}: {
-  stat: (typeof STATS)[number];
-  index: number;
-  isVisible: boolean;
-}) {
-  const Icon = stat.icon;
-  const count = useCountUp(stat.value, isVisible, 1200 + index * 100);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="flex flex-col items-center text-center px-4 py-2"
-      data-testid={`stat-${stat.label.toLowerCase().replace(/\s+/g, "-")}`}
-    >
-      <div
-        className="w-10 h-10 rounded-xl flex items-center justify-center mb-3"
-        style={{ background: `${stat.color}18`, border: `1px solid ${stat.color}30` }}
-      >
-        <Icon style={{ width: 18, height: 18, color: stat.color }} strokeWidth={1.8} />
-      </div>
-      <div
-        className="font-display font-black tabular-nums leading-none mb-1"
-        style={{ fontSize: "clamp(28px, 4vw, 44px)", color: "#FAFAFA" }}
-        data-testid={`stat-value-${stat.label.toLowerCase().replace(/\s+/g, "-")}`}
-      >
-        {count.toLocaleString("en-IN")}{stat.suffix}
-      </div>
-      <div
-        className="text-[12px] font-medium tracking-wide uppercase"
-        style={{ color: "rgba(255,255,255,0.35)", letterSpacing: "0.08em" }}
-      >
-        {stat.label}
-      </div>
-    </motion.div>
-  );
-}
-
 export function LandingStats() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setIsVisible(true); obs.disconnect(); } },
-      { threshold: 0.3 },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
   return (
     <section
-      ref={ref}
-      className="py-10 relative overflow-hidden"
-      style={{ background: "#0a0a0a", borderTop: "1px solid rgba(255,255,255,0.05)", borderBottom: "1px solid rgba(255,255,255,0.05)" }}
+      className="py-16 sm:py-20"
+      style={{ background: "#000000" }}
       data-testid="section-stats"
     >
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-0 sm:divide-x sm:divide-white/[0.06]">
-          {STATS.map((stat, i) => (
-            <StatItem key={stat.label} stat={stat} index={i} isVisible={isVisible} />
-          ))}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.5 }}
+          className="text-center mb-10"
+        >
+          <div
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-bold tracking-widest uppercase mb-4"
+            style={{
+              background: "rgba(250,204,21,0.08)",
+              border: "1px solid rgba(250,204,21,0.2)",
+              color: "#facc15",
+            }}
+            data-testid="badge-early-access"
+          >
+            <Star className="w-3 h-3" />
+            Early Access — Limited cities live
+          </div>
+          <h2
+            className="font-display font-extrabold"
+            style={{
+              fontSize: "clamp(26px, 4vw, 38px)",
+              color: "#FAFAFA",
+              letterSpacing: "-0.5px",
+            }}
+            data-testid="text-stats-heading"
+          >
+            Why join now, not later?
+          </h2>
+          <p
+            className="mt-3 text-[14px] max-w-lg mx-auto"
+            style={{ color: "rgba(255,255,255,0.4)" }}
+          >
+            We're intentionally small. The founding members of every club define its identity — that slot disappears once they're full.
+          </p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          {BENEFITS.map((b, i) => {
+            const Icon = b.icon;
+            return (
+              <motion.div
+                key={b.label}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.45, delay: i * 0.08 }}
+                className="flex gap-4 p-5 rounded-2xl"
+                style={{
+                  background: "#0f0f0f",
+                  border: "1px solid rgba(255,255,255,0.06)",
+                }}
+                data-testid={`card-benefit-${i}`}
+              >
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
+                  style={{ background: `${b.color}15`, border: `1px solid ${b.color}28` }}
+                >
+                  <Icon style={{ width: 18, height: 18, color: b.color }} />
+                </div>
+                <div>
+                  <div
+                    className="text-[14px] font-bold mb-1"
+                    style={{ color: "#FAFAFA" }}
+                    data-testid={`text-benefit-label-${i}`}
+                  >
+                    {b.label}
+                  </div>
+                  <div
+                    className="text-[13px] leading-relaxed"
+                    style={{ color: "rgba(255,255,255,0.42)" }}
+                    data-testid={`text-benefit-desc-${i}`}
+                  >
+                    {b.desc}
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>

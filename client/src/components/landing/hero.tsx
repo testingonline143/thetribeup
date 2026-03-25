@@ -307,7 +307,7 @@ export function LandingHero() {
           style={{ fontSize: "clamp(15px, 2vw, 19px)", color: "rgba(255,255,255,0.5)" }}
           data-testid="text-hero-subheadline"
         >
-          Join hobby clubs across 20+ Indian cities. Real people, real meetups — no algorithm, just your people.
+          We're just getting started — and that's exactly the right time to join. Real people, real meetups — no algorithm, just your people.
         </motion.p>
 
         <motion.div
