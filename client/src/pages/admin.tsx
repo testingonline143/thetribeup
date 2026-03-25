@@ -113,53 +113,53 @@ function AdminSetupScreen({ userId }: { userId: string }) {
   ];
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6" style={{ background: "var(--cream)" }}>
-      <div className="w-full max-w-md space-y-6">
+    <div className="min-h-screen flex items-center justify-center p-6" style={{ background: "#0A0A0A" }}>
+      <div className="w-full max-w-md space-y-4">
         <div className="text-center space-y-3">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto" style={{ background: "var(--ink)" }}>
-            <Shield className="w-8 h-8" style={{ color: "var(--terra)" }} />
+          <div className="w-16 h-16 rounded-[20px] flex items-center justify-center mx-auto" style={{ background: "#161616" }}>
+            <Shield className="w-8 h-8 text-white" />
           </div>
-          <h1 className="font-display text-2xl font-bold text-foreground">One Step to Admin Access</h1>
-          <p className="text-sm leading-relaxed" style={{ color: "var(--muted-warm)" }}>
+          <h1 className="font-display text-2xl font-bold text-white">One Step to Admin Access</h1>
+          <p className="text-sm leading-relaxed" style={{ color: "#555" }}>
             You're signed in. Now set your Admin ID as a secret so only you can access the dashboard.
           </p>
         </div>
-        <div className="rounded-[18px] p-5 space-y-3" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} data-testid="card-admin-id">
+        <div className="rounded-[20px] p-5 space-y-3" style={{ background: "#161616" }} data-testid="card-admin-id">
           <div className="flex items-center gap-2 mb-1">
-            <div className="w-2 h-2 rounded-full" style={{ background: "#16a34a" }} />
-            <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--muted-warm)" }}>Your Admin ID</span>
+            <div className="w-2 h-2 rounded-full" style={{ background: "#34d399" }} />
+            <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "#555" }}>Your Admin ID</span>
           </div>
           {userId ? (
             <>
-              <div className="w-full px-4 py-3 rounded-xl font-mono text-sm break-all select-all" style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }} data-testid="text-admin-user-id">{userId}</div>
+              <div className="w-full px-4 py-3 rounded-[14px] font-mono text-sm break-all select-all text-white" style={{ background: "#1A1A1A" }} data-testid="text-admin-user-id">{userId}</div>
               <button
                 onClick={handleCopy}
-                className="w-full flex items-center justify-center gap-2 rounded-full py-3 text-sm font-bold transition-all"
-                style={copied ? { background: "#16a34a", color: "white" } : { background: "var(--terra)", color: "#000" }}
+                className="w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold transition-all"
+                style={copied ? { background: "#34d399", color: "#000" } : { background: "#fff", color: "#000" }}
                 data-testid="button-copy-admin-id"
               >
                 {copied ? <><Check className="w-4 h-4" /> Copied!</> : <><Copy className="w-4 h-4" /> Copy Admin ID</>}
               </button>
             </>
           ) : (
-            <div className="text-sm text-center py-2" style={{ color: "var(--muted-warm)" }}>Loading your ID...</div>
+            <div className="text-sm text-center py-2" style={{ color: "#555" }}>Loading your ID...</div>
           )}
         </div>
-        <div className="rounded-[18px] p-5 space-y-3" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}>
-          <p className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: "var(--terra)" }}>How to activate</p>
+        <div className="rounded-[20px] p-5 space-y-3" style={{ background: "#161616" }}>
+          <p className="text-[10px] font-bold uppercase tracking-wider mb-3" style={{ color: "#555" }}>How to activate</p>
           {steps.map((step) => (
             <div key={step.num} className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[11px] font-black text-black mt-0.5" style={{ background: "var(--terra)" }}>{step.num}</div>
-              <p className="text-sm leading-snug text-foreground">{step.text}</p>
+              <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[11px] font-black text-black mt-0.5" style={{ background: "#fff" }}>{step.num}</div>
+              <p className="text-sm leading-snug text-white">{step.text}</p>
             </div>
           ))}
         </div>
-        <div className="rounded-[18px] p-4 flex items-center gap-3" style={{ background: "rgba(255,255,255,0.05)", border: "1.5px solid rgba(255,255,255,0.12)" }}>
-          <Shield className="w-4 h-4 shrink-0" style={{ color: "var(--terra)" }} />
-          <p className="text-xs" style={{ color: "var(--terra)" }}>The secret name must be exactly: <span className="font-bold font-mono">ADMIN_USER_ID</span></p>
+        <div className="rounded-[16px] p-4 flex items-center gap-3" style={{ background: "#1A1A1A" }}>
+          <Shield className="w-4 h-4 shrink-0" style={{ color: "#888" }} />
+          <p className="text-xs text-white">The secret name must be exactly: <span className="font-bold font-mono text-white">ADMIN_USER_ID</span></p>
         </div>
         <div className="text-center">
-          <a href="/api/logout" className="text-xs" style={{ color: "var(--muted-warm)" }}>Not you? Sign out</a>
+          <a href="/api/logout" className="text-xs" style={{ color: "#444" }}>Not you? Sign out</a>
         </div>
       </div>
     </div>
@@ -169,6 +169,46 @@ function AdminSetupScreen({ userId }: { userId: string }) {
 type AdminGroupTab = "overview" | "people" | "clubs-events" | "payments" | "broadcast";
 type ClubsEventsSection = "clubs" | "events" | "proposals";
 type PeopleSection = "users" | "requests";
+
+function SegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+  badges,
+  testIdPrefix,
+}: {
+  options: { key: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  badges?: Partial<Record<T, number>>;
+  testIdPrefix?: string;
+}) {
+  return (
+    <div className="flex p-1 rounded-2xl" style={{ background: "#1A1A1A" }}>
+      {options.map((opt) => {
+        const active = value === opt.key;
+        const badge = badges?.[opt.key];
+        return (
+          <button
+            key={opt.key}
+            onClick={() => onChange(opt.key)}
+            className="flex-1 py-2 rounded-xl text-[12px] font-bold transition-all flex items-center justify-center gap-1.5"
+            style={active ? { background: "#2A2A2A", color: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,0.4)" } : { color: "#555" }}
+            data-testid={testIdPrefix ? `${testIdPrefix}-${opt.key}` : undefined}
+          >
+            {opt.label}
+            {badge != null && badge > 0 && (
+              <span className="inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[9px] font-black"
+                style={active ? { background: "#fff", color: "#000" } : { background: "#333", color: "#fff" }}>
+                {badge}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function Admin() {
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
@@ -196,20 +236,13 @@ export default function Admin() {
   });
   const pendingProposalCount = proposalCountData?.count ?? 0;
 
-  const { data: analytics } = useQuery<AdminAnalytics>({
-    queryKey: ["/api/admin/analytics"],
-    enabled: isAuthenticated && adminStatus?.isCurrentUserAdmin === true,
-    retry: false,
-  });
-
   if (authLoading || (isAuthenticated && statusLoading)) {
     return (
-      <div className="min-h-screen" style={{ background: "var(--cream)" }}>
-        <div className="max-w-4xl mx-auto px-4 py-8 space-y-4">
-          <Skeleton className="h-8 w-48 rounded-xl" />
-          <Skeleton className="h-4 w-64 rounded-xl" />
-          <div className="grid grid-cols-2 gap-3 mt-4">
-            {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-24 rounded-[18px]" />)}
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "#0A0A0A" }}>
+        <div className="space-y-3 w-full max-w-sm px-6">
+          <Skeleton className="h-8 w-32 rounded-xl" />
+          <div className="grid grid-cols-2 gap-3">
+            {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-28 rounded-[20px]" />)}
           </div>
         </div>
       </div>
@@ -218,14 +251,20 @@ export default function Admin() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: "var(--cream)" }}>
-        <div className="w-full max-w-sm space-y-4 text-center">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}>
-            <Shield className="w-8 h-8" style={{ color: "var(--terra)" }} />
+      <div className="min-h-screen flex items-center justify-center p-6" style={{ background: "#0A0A0A" }}>
+        <div className="w-full max-w-xs space-y-6 text-center">
+          <div className="w-20 h-20 rounded-[24px] flex items-center justify-center mx-auto" style={{ background: "#1A1A1A" }}>
+            <Shield className="w-9 h-9 text-white" />
           </div>
-          <h1 className="font-display text-2xl font-bold" style={{ color: "var(--terra)" }} data-testid="text-admin-title">Admin Dashboard</h1>
-          <p className="text-sm" style={{ color: "var(--muted-warm)" }}>Sign in to access the admin dashboard</p>
-          <a href="/api/login?returnTo=/admin" className="inline-block w-full rounded-full py-3 text-sm font-bold text-black text-center" style={{ background: "var(--terra)" }} data-testid="button-admin-login">
+          <div>
+            <h1 className="text-2xl font-black text-white mb-2" data-testid="text-admin-title">Admin</h1>
+            <p className="text-sm" style={{ color: "#555" }}>Sign in to access the dashboard</p>
+          </div>
+          <a href="/api/login?returnTo=/admin"
+            className="block w-full rounded-2xl py-4 text-sm font-bold text-black text-center"
+            style={{ background: "#fff" }}
+            data-testid="button-admin-login"
+          >
             Sign In
           </a>
         </div>
@@ -239,183 +278,149 @@ export default function Admin() {
 
   if (adminStatus?.isCurrentUserAdmin === false) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: "var(--cream)" }}>
-        <div className="w-full max-w-sm space-y-4 text-center">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto" style={{ background: "rgba(220,38,38,0.1)" }}>
-            <ShieldAlert className="w-8 h-8 text-destructive" />
+      <div className="min-h-screen flex items-center justify-center p-6" style={{ background: "#0A0A0A" }}>
+        <div className="w-full max-w-xs space-y-4 text-center">
+          <div className="w-16 h-16 rounded-[20px] flex items-center justify-center mx-auto" style={{ background: "rgba(220,38,38,0.12)" }}>
+            <ShieldAlert className="w-8 h-8" style={{ color: "#dc2626" }} />
           </div>
-          <h2 className="font-display text-xl font-bold" data-testid="text-access-denied">Access Denied</h2>
-          <p className="text-sm" style={{ color: "var(--muted-warm)" }}>You don't have admin privileges.</p>
-          <Link href="/home" className="inline-block text-sm font-semibold" style={{ color: "var(--terra)" }} data-testid="link-go-home">Go Home</Link>
+          <h2 className="text-xl font-black text-white" data-testid="text-access-denied">Access Denied</h2>
+          <p className="text-sm" style={{ color: "#555" }}>You don't have admin privileges.</p>
+          <Link href="/home" className="inline-block text-sm font-semibold text-white" data-testid="link-go-home">← Go Home</Link>
         </div>
       </div>
     );
   }
 
-  // 5 grouped tabs: Overview | People (Users+Requests) | Clubs & Events (Clubs+Events+Proposals) | Payments | Broadcast
-  const groupTabs: { key: AdminGroupTab; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }[] = [
-    { key: "overview",     label: "Overview",       icon: BarChart2 },
-    { key: "people",       label: "People",         icon: Users,    badge: pendingCount > 0 ? pendingCount : undefined },
-    { key: "clubs-events", label: "Clubs & Events", icon: Building2, badge: pendingProposalCount > 0 ? pendingProposalCount : undefined },
-    { key: "payments",     label: "Payments",       icon: Wallet },
-    { key: "broadcast",    label: "Broadcast",      icon: Megaphone },
+  const sectionMeta: Record<AdminGroupTab, { label: string; sub?: string }> = {
+    overview:       { label: "Overview",   sub: "Platform health at a glance" },
+    people:         { label: "People",     sub: "Users & join requests" },
+    "clubs-events": { label: "Clubs",      sub: "Clubs, events & proposals" },
+    payments:       { label: "Payments",   sub: "Transactions & commissions" },
+    broadcast:      { label: "Broadcast",  sub: "Send platform-wide messages" },
+  };
+
+  const navItems: { key: AdminGroupTab; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; label: string; badge?: number }[] = [
+    { key: "overview",     icon: BarChart2,  label: "Overview" },
+    { key: "people",       icon: Users,      label: "People",  badge: pendingCount },
+    { key: "clubs-events", icon: Building2,  label: "Clubs",   badge: pendingProposalCount },
+    { key: "payments",     icon: Wallet,     label: "Payments" },
+    { key: "broadcast",    icon: Megaphone,  label: "Broadcast" },
   ];
 
   const displayName = user?.firstName || user?.email?.split("@")[0] || "Admin";
-  const initials = displayName.charAt(0).toUpperCase();
+  const meta = sectionMeta[activeGroupTab];
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--cream)" }}>
-      {/* Header — single compact row */}
-      <div className="sticky top-0 z-40" style={{ background: "var(--ink)" }}>
-        <div className="px-4 py-2.5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              {user?.profileImageUrl ? (
-                <img src={user.profileImageUrl} alt={displayName} className="w-9 h-9 rounded-full object-cover shrink-0" style={{ border: "2px solid var(--terra)" }} />
-              ) : (
-                <div className="w-9 h-9 rounded-full flex items-center justify-center text-black font-black text-sm shrink-0" style={{ background: "var(--terra)" }}>
-                  {initials}
-                </div>
-              )}
-              <div className="flex items-center gap-1.5">
-                <Shield className="w-3 h-3 shrink-0" style={{ color: "var(--terra)" }} />
-                <p className="font-display font-bold text-white text-[15px] leading-none">{displayName}</p>
-              </div>
-            </div>
-            <Link href="/home" data-testid="link-admin-home">
-              <div className="w-11 h-11 flex items-center justify-center rounded-full transition-all active:opacity-70" style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)" }}>
-                <ArrowLeft className="w-4 h-4 text-white" />
-              </div>
-            </Link>
+    <div className="min-h-screen flex flex-col" style={{ background: "#0A0A0A" }}>
+
+      {/* ── Top header ── */}
+      <div className="sticky top-0 z-40 px-5 pt-5 pb-4" style={{ background: "#0A0A0A", borderBottom: "1px solid #1A1A1A" }}>
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-widest mb-0.5" style={{ color: "#444" }}>CultFam Admin</p>
+            <h1 className="text-[26px] font-black text-white leading-none">{meta.label}</h1>
+            <p className="text-[12px] mt-1" style={{ color: "#555" }}>{meta.sub}</p>
           </div>
+          <Link href="/home" data-testid="link-admin-home">
+            <div className="w-10 h-10 flex items-center justify-center rounded-2xl mt-1 transition-all active:opacity-60" style={{ background: "#1A1A1A" }}>
+              <ArrowLeft className="w-4 h-4 text-white" />
+            </div>
+          </Link>
         </div>
       </div>
 
-      {/* Group tab bar — icon + label pill style */}
-      <div
-        className="flex overflow-x-auto gap-2 px-4 py-2.5 sticky top-[56px] z-30"
-        style={{ background: "var(--cream)", borderBottom: "1.5px solid var(--warm-border)", scrollbarWidth: "none" }}
-      >
-        {groupTabs.map((tab) => {
-          const isActive = activeGroupTab === tab.key;
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.key}
-              onClick={() => setActiveGroupTab(tab.key)}
-              className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full text-[12px] font-bold whitespace-nowrap shrink-0 transition-all min-h-[44px]"
-              style={isActive
-                ? { background: "var(--terra)", color: "#000" }
-                : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }
-              }
-              data-testid={`tab-admin-${tab.key}`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {tab.label}
-              {tab.badge !== undefined && tab.badge > 0 && (
-                <span
-                  className="inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-black"
-                  style={isActive
-                    ? { background: "rgba(255,255,255,0.25)", color: "white" }
-                    : { background: "var(--terra)", color: "#000" }
-                  }
-                >
-                  {tab.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
+      {/* ── Content ── */}
+      <div className="flex-1 overflow-y-auto pb-32">
+        <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">
+
+          {/* Sub-nav for sections that have sub-tabs */}
+          {activeGroupTab === "people" && (
+            <SegmentedControl
+              options={[{ key: "users" as PeopleSection, label: "Users" }, { key: "requests" as PeopleSection, label: "Requests" }]}
+              value={peopleSection}
+              onChange={setPeopleSection}
+              badges={{ requests: pendingCount }}
+              testIdPrefix="tab-admin-people"
+            />
+          )}
+          {activeGroupTab === "clubs-events" && (
+            <SegmentedControl
+              options={[
+                { key: "clubs" as ClubsEventsSection, label: "Clubs" },
+                { key: "events" as ClubsEventsSection, label: "Events" },
+                { key: "proposals" as ClubsEventsSection, label: "Proposals" },
+              ]}
+              value={clubsEventsSection}
+              onChange={setClubsEventsSection}
+              badges={{ proposals: pendingProposalCount }}
+              testIdPrefix="tab-admin-clubs"
+            />
+          )}
+
+          {activeGroupTab === "overview" && <AnalyticsTab />}
+          {activeGroupTab === "people" && peopleSection === "users" && <UsersTab />}
+          {activeGroupTab === "people" && peopleSection === "requests" && <JoinRequestsTab />}
+          {activeGroupTab === "clubs-events" && clubsEventsSection === "clubs" && <ClubsMonitorTab />}
+          {activeGroupTab === "clubs-events" && clubsEventsSection === "events" && <EventsTab />}
+          {activeGroupTab === "clubs-events" && clubsEventsSection === "proposals" && <ProposalsTab />}
+          {activeGroupTab === "payments" && <PaymentsTab />}
+          {activeGroupTab === "broadcast" && <BroadcastTab />}
+        </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-5 pb-24">
-        {activeGroupTab === "overview" && <AnalyticsTab />}
-
-        {activeGroupTab === "people" && (
-          <div className="space-y-4">
-            <div className="flex rounded-2xl overflow-hidden" style={{ border: "1.5px solid var(--warm-border)", background: "var(--warm-white)" }}>
-              {(["users", "requests"] as const).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setPeopleSection(s)}
-                  className="flex-1 min-h-[44px] py-2.5 text-[12px] font-bold inline-flex items-center justify-center gap-1.5 transition-all"
-                  style={peopleSection === s
-                    ? { background: "var(--terra)", color: "#000" }
-                    : { color: "var(--muted-warm)" }}
-                  data-testid={`tab-admin-people-${s}`}
-                >
-                  {s === "users" ? "Users" : "Requests"}
-                  {s === "requests" && pendingCount > 0 && (
+      {/* ── Bottom Navigation Bar ── */}
+      <div className="fixed bottom-0 left-0 right-0 z-50" style={{ background: "#111", borderTop: "1px solid #1E1E1E" }}>
+        <div className="flex max-w-2xl mx-auto">
+          {navItems.map((item) => {
+            const active = activeGroupTab === item.key;
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.key}
+                onClick={() => setActiveGroupTab(item.key)}
+                className="flex-1 flex flex-col items-center py-3 gap-0.5 relative transition-all active:opacity-60"
+                data-testid={`tab-admin-${item.key}`}
+              >
+                <div className="relative">
+                  <Icon
+                    className="w-5 h-5"
+                    style={{ color: active ? "#fff" : "#444" }}
+                  />
+                  {item.badge != null && item.badge > 0 && (
                     <span
-                      className="inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-black"
-                      style={peopleSection === "requests"
-                        ? { background: "rgba(255,255,255,0.25)", color: "white" }
-                        : { background: "var(--terra)", color: "#000" }}
+                      className="absolute -top-1.5 -right-2 min-w-[14px] h-[14px] flex items-center justify-center rounded-full text-[8px] font-black px-[3px]"
+                      style={{ background: "#dc2626", color: "#fff" }}
                     >
-                      {pendingCount}
+                      {item.badge}
                     </span>
                   )}
-                </button>
-              ))}
-            </div>
-            {peopleSection === "users" && <UsersTab />}
-            {peopleSection === "requests" && <JoinRequestsTab />}
-          </div>
-        )}
-
-        {activeGroupTab === "clubs-events" && (
-          <div className="space-y-4">
-            <div className="flex rounded-2xl overflow-hidden" style={{ border: "1.5px solid var(--warm-border)", background: "var(--warm-white)" }}>
-              {(["clubs", "events", "proposals"] as const).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setClubsEventsSection(s)}
-                  className="flex-1 min-h-[44px] py-2.5 text-[12px] font-bold inline-flex items-center justify-center gap-1.5 transition-all"
-                  style={clubsEventsSection === s
-                    ? { background: "var(--terra)", color: "#000" }
-                    : { color: "var(--muted-warm)" }}
-                  data-testid={`tab-admin-clubs-${s}`}
-                >
-                  {s === "clubs" ? "Clubs" : s === "events" ? "Events" : "Proposals"}
-                  {s === "proposals" && pendingProposalCount > 0 && (
-                    <span
-                      className="inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-black"
-                      style={clubsEventsSection === "proposals"
-                        ? { background: "rgba(255,255,255,0.25)", color: "white" }
-                        : { background: "var(--terra)", color: "#000" }}
-                    >
-                      {pendingProposalCount}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-            {clubsEventsSection === "clubs" && <ClubsMonitorTab />}
-            {clubsEventsSection === "events" && <EventsTab />}
-            {clubsEventsSection === "proposals" && <ProposalsTab />}
-          </div>
-        )}
-
-        {activeGroupTab === "payments" && <PaymentsTab />}
-        {activeGroupTab === "broadcast" && <BroadcastTab />}
+                </div>
+                <span className="text-[9px] font-bold tracking-wide" style={{ color: active ? "#fff" : "#444" }}>{item.label}</span>
+                {active && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-[2px] rounded-full" style={{ background: "#fff" }} />}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
 }
 
 function StatCard({ icon, label, value, color, sub }: { icon: React.ReactNode; label: string; value: number | string; color?: string; sub?: string }) {
+  const c = color || "#fff";
   return (
     <div
-      className="rounded-[18px] p-4 relative overflow-hidden"
-      style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", borderLeft: `4px solid ${color || "var(--terra)"}` }}
+      className="rounded-[20px] p-4 flex flex-col gap-3"
+      style={{ background: "#161616" }}
     >
-      <div className="absolute top-3 right-3 opacity-[0.06]">
-        <span style={{ color: color || "var(--terra)", fontSize: 44 }}>{icon}</span>
+      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: c + "18" }}>
+        <span style={{ color: c }}>{icon}</span>
       </div>
-      <div className="text-[32px] font-black font-mono leading-none mb-1.5" style={{ color: color || "var(--terra)" }}>{value}</div>
-      <div className="text-[12px] font-semibold" style={{ color: "var(--muted-warm)" }}>{label}</div>
-      {sub && <div className="text-[11px] mt-0.5" style={{ color: "var(--muted-warm2)" }}>{sub}</div>}
+      <div>
+        <div className="text-[28px] font-black leading-none text-white">{value}</div>
+        <div className="text-[11px] font-semibold mt-1" style={{ color: "#555" }}>{label}</div>
+        {sub && <div className="text-[10px] mt-0.5" style={{ color: "#444" }}>{sub}</div>}
+      </div>
     </div>
   );
 }
@@ -440,68 +445,70 @@ function BroadcastModal({ onClose }: { onClose: () => void }) {
     },
   });
 
+  const inputStyle = { background: "#1A1A1A", color: "#fff", outline: "none", border: "1px solid #2A2A2A" };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4" style={{ background: "rgba(26,20,16,0.7)", backdropFilter: "blur(4px)" }}>
-      <div className="w-full max-w-md rounded-[28px] overflow-hidden shadow-2xl" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}>
-        <div className="px-6 pt-6 pb-4" style={{ background: "var(--ink)" }}>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.85)", backdropFilter: "blur(6px)" }}>
+      <div className="w-full max-w-md rounded-[28px] overflow-hidden shadow-2xl" style={{ background: "#161616" }}>
+        <div className="px-5 pt-5 pb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "rgba(255,255,255,0.12)" }}>
-                <Megaphone className="w-5 h-5" style={{ color: "var(--terra)" }} />
+              <div className="w-10 h-10 rounded-[14px] flex items-center justify-center" style={{ background: "#2A2A2A" }}>
+                <Megaphone className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h2 className="font-display font-bold text-white text-lg">Send Broadcast</h2>
-                <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.5)" }}>Notify all platform users</p>
+                <h2 className="font-black text-white text-base">Send Broadcast</h2>
+                <p className="text-[11px]" style={{ color: "#555" }}>Notify all platform users</p>
               </div>
             </div>
-            <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: "rgba(255,255,255,0.1)" }} data-testid="button-close-broadcast">
+            <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: "#2A2A2A" }} data-testid="button-close-broadcast">
               <X className="w-4 h-4 text-white" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-4">
+        <div className="px-5 pb-6 space-y-3">
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider mb-2 block" style={{ color: "var(--muted-warm)" }}>Title *</label>
+            <label className="text-[10px] font-bold uppercase tracking-wider mb-2 block" style={{ color: "#555" }}>Title *</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. New city going live!"
-              className="w-full px-4 py-3 rounded-xl text-sm focus:outline-none transition-all"
-              style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }}
+              className="w-full px-4 py-3 rounded-[14px] text-sm transition-all"
+              style={inputStyle}
               data-testid="input-broadcast-title"
             />
           </div>
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider mb-2 block" style={{ color: "var(--muted-warm)" }}>Message *</label>
+            <label className="text-[10px] font-bold uppercase tracking-wider mb-2 block" style={{ color: "#555" }}>Message *</label>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Write your announcement..."
               rows={3}
-              className="w-full px-4 py-3 rounded-xl text-sm focus:outline-none resize-none transition-all"
-              style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }}
+              className="w-full px-4 py-3 rounded-[14px] text-sm resize-none transition-all"
+              style={inputStyle}
               data-testid="input-broadcast-message"
             />
           </div>
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider mb-2 block" style={{ color: "var(--muted-warm)" }}>Link URL <span className="normal-case tracking-normal font-normal">(optional)</span></label>
+            <label className="text-[10px] font-bold uppercase tracking-wider mb-2 block" style={{ color: "#555" }}>Link <span className="normal-case font-normal tracking-normal">(optional)</span></label>
             <input
               type="text"
               value={linkUrl}
               onChange={(e) => setLinkUrl(e.target.value)}
               placeholder="https://..."
-              className="w-full px-4 py-3 rounded-xl text-sm focus:outline-none transition-all"
-              style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }}
+              className="w-full px-4 py-3 rounded-[14px] text-sm transition-all"
+              style={inputStyle}
               data-testid="input-broadcast-link"
             />
           </div>
           <button
             onClick={() => broadcastMutation.mutate()}
             disabled={broadcastMutation.isPending || title.trim().length < 2 || message.trim().length < 5}
-            className="w-full rounded-full py-3.5 text-sm font-bold text-black flex items-center justify-center gap-2 transition-opacity disabled:opacity-40"
-            style={{ background: "var(--terra)" }}
+            className="w-full rounded-2xl py-4 text-sm font-black text-black flex items-center justify-center gap-2 transition-opacity disabled:opacity-30"
+            style={{ background: "#fff" }}
             data-testid="button-send-broadcast"
           >
             <Send className="w-4 h-4" />
@@ -533,35 +540,35 @@ function UserDetailDrawer({ userId, user: userRow, onClose }: { userId: string; 
       <div className="fixed inset-0 z-40" style={{ background: "rgba(26,20,16,0.5)", backdropFilter: "blur(2px)" }} onClick={onClose} />
       <div
         className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-sm overflow-y-auto shadow-2xl"
-        style={{ background: "var(--warm-white)" }}
+        style={{ background: "#0A0A0A" }}
         data-testid="drawer-user-detail"
       >
         {/* Drawer header */}
-        <div className="px-5 pt-6 pb-5" style={{ background: "var(--ink)" }}>
+        <div className="px-5 pt-6 pb-5" style={{ background: "#161616" }}>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full flex items-center justify-center text-black font-black text-lg shrink-0" style={{ background: "var(--terra)" }}>
+              <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-black text-lg shrink-0" style={{ background: getAvatarColor(userRow.firstName || userRow.email || "A") }}>
                 {initials}
               </div>
               <div>
-                <p className="font-display font-bold text-white text-base leading-tight">{userRow.firstName || "No Name"}</p>
-                <p className="text-[11px] mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>{userRow.email || "No email"}</p>
+                <p className="font-black text-white text-base leading-tight">{userRow.firstName || "No Name"}</p>
+                <p className="text-[11px] mt-0.5" style={{ color: "#555" }}>{userRow.email || "No email"}</p>
               </div>
             </div>
-            <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: "rgba(255,255,255,0.1)" }} data-testid="button-close-drawer">
+            <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: "#2A2A2A" }} data-testid="button-close-drawer">
               <X className="w-4 h-4 text-white" />
             </button>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {userRow.city && (
-              <span className="flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full" style={{ background: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.7)" }}>
+              <span className="flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full" style={{ background: "#2A2A2A", color: "#888" }}>
                 <MapPin className="w-3 h-3" />{userRow.city}
               </span>
             )}
-            <span className="text-[11px] px-2.5 py-1 rounded-full font-semibold" style={{ background: "rgba(255,255,255,0.15)", color: "var(--terra)" }}>
+            <span className="text-[11px] px-2.5 py-1 rounded-full font-semibold" style={{ background: "#2A2A2A", color: "#60a5fa" }}>
               {userRow.clubCount} club{userRow.clubCount !== 1 ? "s" : ""}
             </span>
-            <span className="text-[11px] px-2.5 py-1 rounded-full capitalize" style={{ background: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.7)" }}>
+            <span className="text-[11px] px-2.5 py-1 rounded-full capitalize" style={{ background: "#2A2A2A", color: "#888" }}>
               {userRow.role || "user"}
             </span>
           </div>
@@ -573,19 +580,19 @@ function UserDetailDrawer({ userId, user: userRow, onClose }: { userId: string; 
           <div className="p-5 space-y-6">
             {/* Clubs */}
             <div>
-              <h3 className="text-[11px] font-black tracking-wider uppercase mb-3 flex items-center gap-1.5" style={{ color: "var(--terra)" }}>
+              <h3 className="text-[10px] font-black tracking-wider uppercase mb-3 flex items-center gap-1.5" style={{ color: "#444" }}>
                 <Building2 className="w-3.5 h-3.5" /> Clubs Joined ({detail.clubs.length})
               </h3>
               {detail.clubs.length === 0 ? (
-                <p className="text-xs" style={{ color: "var(--muted-warm)" }}>No clubs joined yet</p>
+                <p className="text-xs" style={{ color: "#444" }}>No clubs joined yet</p>
               ) : (
                 <div className="space-y-2">
                   {detail.clubs.map((c) => (
-                    <div key={c.clubId} className="flex items-center gap-3 p-3 rounded-xl" style={{ background: "var(--cream)", border: "1px solid var(--warm-border)" }}>
-                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-lg" style={{ background: "var(--warm-white)" }}>{c.clubEmoji}</div>
+                    <div key={c.clubId} className="flex items-center gap-3 p-3 rounded-[14px]" style={{ background: "#161616" }}>
+                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-lg" style={{ background: "#2A2A2A" }}>{c.clubEmoji}</div>
                       <div>
-                        <p className="text-[13px] font-semibold text-foreground">{c.clubName}</p>
-                        {c.joinedAt && <p className="text-[10px]" style={{ color: "var(--muted-warm)" }}>Joined {new Date(c.joinedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p>}
+                        <p className="text-[13px] font-semibold text-white">{c.clubName}</p>
+                        {c.joinedAt && <p className="text-[10px]" style={{ color: "#555" }}>Joined {new Date(c.joinedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p>}
                       </div>
                     </div>
                   ))}
@@ -595,20 +602,20 @@ function UserDetailDrawer({ userId, user: userRow, onClose }: { userId: string; 
 
             {/* Events */}
             <div>
-              <h3 className="text-[11px] font-black tracking-wider uppercase mb-3 flex items-center gap-1.5" style={{ color: "var(--terra)" }}>
+              <h3 className="text-[10px] font-black tracking-wider uppercase mb-3 flex items-center gap-1.5" style={{ color: "#444" }}>
                 <Calendar className="w-3.5 h-3.5" /> Events Joined ({detail.events.length})
               </h3>
               {detail.events.length === 0 ? (
-                <p className="text-xs" style={{ color: "var(--muted-warm)" }}>No sign-ups yet</p>
+                <p className="text-xs" style={{ color: "#444" }}>No sign-ups yet</p>
               ) : (
                 <div className="space-y-2">
                   {detail.events.map((e) => (
-                    <div key={e.id} className="flex items-start justify-between p-3 rounded-xl" style={{ background: "var(--cream)", border: "1px solid var(--warm-border)" }}>
+                    <div key={e.id} className="flex items-start justify-between p-3 rounded-[14px]" style={{ background: "#161616" }}>
                       <div>
-                        <p className="text-[13px] font-semibold text-foreground">{e.title}</p>
-                        <p className="text-[10px]" style={{ color: "var(--muted-warm)" }}>{e.clubName}</p>
+                        <p className="text-[13px] font-semibold text-white">{e.title}</p>
+                        <p className="text-[10px]" style={{ color: "#555" }}>{e.clubName}</p>
                       </div>
-                      <p className="text-[10px] shrink-0 mt-0.5 font-semibold" style={{ color: "var(--terra)" }}>{new Date(e.startsAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p>
+                      <p className="text-[10px] shrink-0 mt-0.5 font-semibold" style={{ color: "#60a5fa" }}>{new Date(e.startsAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p>
                     </div>
                   ))}
                 </div>
@@ -618,14 +625,14 @@ function UserDetailDrawer({ userId, user: userRow, onClose }: { userId: string; 
             {/* Moments */}
             {detail.moments.length > 0 && (
               <div>
-                <h3 className="text-[11px] font-black tracking-wider uppercase mb-3 flex items-center gap-1.5" style={{ color: "var(--terra)" }}>
+                <h3 className="text-[10px] font-black tracking-wider uppercase mb-3 flex items-center gap-1.5" style={{ color: "#444" }}>
                   <Camera className="w-3.5 h-3.5" /> Moments ({detail.moments.length})
                 </h3>
                 <div className="space-y-2">
                   {detail.moments.map((m) => (
-                    <div key={m.id} className="p-3 rounded-xl" style={{ background: "var(--cream)", border: "1px solid var(--warm-border)" }}>
-                      <p className="text-[12px] text-foreground">{m.caption || "No caption"}</p>
-                      {m.createdAt && <p className="text-[10px] mt-0.5" style={{ color: "var(--muted-warm)" }}>{formatDistanceToNow(new Date(m.createdAt), { addSuffix: true })}</p>}
+                    <div key={m.id} className="p-3 rounded-[14px]" style={{ background: "#161616" }}>
+                      <p className="text-[12px] text-white">{m.caption || "No caption"}</p>
+                      {m.createdAt && <p className="text-[10px] mt-0.5" style={{ color: "#555" }}>{formatDistanceToNow(new Date(m.createdAt), { addSuffix: true })}</p>}
                     </div>
                   ))}
                 </div>
@@ -634,18 +641,18 @@ function UserDetailDrawer({ userId, user: userRow, onClose }: { userId: string; 
 
             {/* Join History */}
             <div>
-              <h3 className="text-[11px] font-black tracking-wider uppercase mb-3 flex items-center gap-1.5" style={{ color: "var(--terra)" }}>
+              <h3 className="text-[10px] font-black tracking-wider uppercase mb-3 flex items-center gap-1.5" style={{ color: "#444" }}>
                 <UserCheck className="w-3.5 h-3.5" /> Join History ({detail.joinRequests.length})
               </h3>
               {detail.joinRequests.length === 0 ? (
-                <p className="text-xs" style={{ color: "var(--muted-warm)" }}>No requests</p>
+                <p className="text-xs" style={{ color: "#444" }}>No requests</p>
               ) : (
                 <div className="space-y-2">
                   {detail.joinRequests.map((r, i) => {
                     const ss = statusColor(r.status);
                     return (
-                      <div key={i} className="flex items-center justify-between p-3 rounded-xl" style={{ background: "var(--cream)", border: "1px solid var(--warm-border)" }}>
-                        <p className="text-[13px] font-semibold text-foreground">{r.clubName}</p>
+                      <div key={i} className="flex items-center justify-between p-3 rounded-[14px]" style={{ background: "#161616" }}>
+                        <p className="text-[13px] font-semibold text-white">{r.clubName}</p>
                         <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full" style={{ background: ss.bg, color: ss.color }}>{r.status}</span>
                       </div>
                     );
@@ -662,12 +669,12 @@ function UserDetailDrawer({ userId, user: userRow, onClose }: { userId: string; 
 
 function SectionEmptyState({ icon, title, desc }: { icon: React.ReactNode; title: string; desc?: string }) {
   return (
-    <div className="text-center py-14 space-y-3">
-      <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto" style={{ background: "var(--terra-pale)" }}>
-        <span style={{ color: "var(--terra)" }}>{icon}</span>
+    <div className="text-center py-16 space-y-3">
+      <div className="w-14 h-14 rounded-[18px] flex items-center justify-center mx-auto" style={{ background: "#1A1A1A" }}>
+        <span style={{ color: "#555" }}>{icon}</span>
       </div>
-      <h3 className="font-display font-bold text-base text-foreground">{title}</h3>
-      {desc && <p className="text-sm" style={{ color: "var(--muted-warm)" }}>{desc}</p>}
+      <h3 className="font-bold text-base text-white">{title}</h3>
+      {desc && <p className="text-sm" style={{ color: "#555" }}>{desc}</p>}
     </div>
   );
 }
@@ -692,10 +699,12 @@ function AnalyticsTab() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
-          {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-24 rounded-[18px]" />)}
+          {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-28 rounded-[20px]" />)}
         </div>
+        <Skeleton className="h-32 rounded-[20px]" />
+        <Skeleton className="h-48 rounded-[20px]" />
       </div>
     );
   }
@@ -705,127 +714,115 @@ function AnalyticsTab() {
   );
   if (!analytics) return null;
 
-  const statsRow1: StatRowItem[] = [
-    { label: "Total Users", value: analytics.totalUsers, icon: <Users className="w-6 h-6" /> },
-    { label: "Active Clubs", value: analytics.activeClubs, icon: <Building2 className="w-6 h-6" />, color: "#16a34a" },
-    { label: "Total Events", value: analytics.totalEvents, icon: <Calendar className="w-6 h-6" /> },
-    { label: "Total Sign-ups", value: analytics.totalRsvps, icon: <CheckCircle2 className="w-6 h-6" /> },
-    { label: "Check-ins", value: analytics.totalCheckins, icon: <Zap className="w-6 h-6" />, color: "#C9A84C" },
-    { label: "Moments", value: analytics.totalMoments, icon: <Camera className="w-6 h-6" /> },
-    { label: "Comments", value: analytics.totalComments, icon: <MessageSquare className="w-6 h-6" /> },
-    { label: "All Clubs", value: analytics.totalClubs, icon: <Activity className="w-6 h-6" /> },
-  ];
-
   return (
-    <div className="space-y-6" data-testid="section-analytics">
-      {/* Stats grid */}
+    <div className="space-y-3" data-testid="section-analytics">
+
+      {/* ── Primary stats bento ── */}
       <div className="grid grid-cols-2 gap-3">
-        {statsRow1.map((stat) => (
-          <StatCard key={stat.label} icon={stat.icon} label={stat.label} value={stat.value} color={stat.color} />
+        <StatCard icon={<Users className="w-4 h-4" />} label="Total Users" value={analytics.totalUsers} color="#60a5fa" />
+        <StatCard icon={<Building2 className="w-4 h-4" />} label="Active Clubs" value={analytics.activeClubs} color="#34d399" />
+        <StatCard icon={<Calendar className="w-4 h-4" />} label="Total Events" value={analytics.totalEvents} color="#a78bfa" />
+        <StatCard icon={<CheckCircle2 className="w-4 h-4" />} label="Total Sign-ups" value={analytics.totalRsvps} color="#fb923c" />
+      </div>
+
+      {/* ── Secondary stats row ── */}
+      <div className="grid grid-cols-3 gap-3">
+        {[
+          { label: "Check-ins", value: analytics.totalCheckins, color: "#facc15", icon: <Zap className="w-3.5 h-3.5" /> },
+          { label: "Moments", value: analytics.totalMoments, color: "#f472b6", icon: <Camera className="w-3.5 h-3.5" /> },
+          { label: "Comments", value: analytics.totalComments, color: "#94a3b8", icon: <MessageSquare className="w-3.5 h-3.5" /> },
+        ].map(s => (
+          <div key={s.label} className="rounded-[18px] p-3.5" style={{ background: "#161616" }}>
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center mb-2.5" style={{ background: s.color + "18" }}>
+              <span style={{ color: s.color }}>{s.icon}</span>
+            </div>
+            <div className="text-[22px] font-black text-white leading-none">{s.value}</div>
+            <div className="text-[10px] font-semibold mt-1" style={{ color: "#555" }}>{s.label}</div>
+          </div>
         ))}
       </div>
 
-      {/* This Week */}
-      <div className="rounded-[20px] p-5 relative overflow-hidden" style={{ background: "var(--ink)" }}>
-        <div
-          className="absolute inset-0 opacity-5"
-          style={{ backgroundImage: "repeating-linear-gradient(45deg, var(--terra) 0, var(--terra) 1px, transparent 0, transparent 50%)", backgroundSize: "12px 12px" }}
-        />
-        <div className="relative">
-          <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="w-4 h-4" style={{ color: "var(--terra)" }} />
-            <span className="text-[10px] font-black tracking-[2.5px] uppercase" style={{ color: "var(--terra)" }}>This Week</span>
-          </div>
-          <div className="grid grid-cols-3 gap-4 text-center">
-            {[
-              { value: analytics.newUsersThisWeek, label: "New Users" },
-              { value: analytics.newJoinsThisWeek, label: "New Members" },
-              { value: analytics.newEventsThisWeek, label: "New Events" },
-            ].map((item) => (
-              <div key={item.label}>
-                <p className="text-4xl font-black text-white font-mono leading-none">+{item.value}</p>
-                <p className="text-[11px] mt-1.5 font-medium" style={{ color: "var(--muted-warm2)" }}>{item.label}</p>
-              </div>
-            ))}
-          </div>
+      {/* ── This Week spotlight ── */}
+      <div className="rounded-[20px] p-5" style={{ background: "#161616" }}>
+        <div className="flex items-center gap-2 mb-4">
+          <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#34d399" }} />
+          <span className="text-[10px] font-black tracking-[2px] uppercase text-white">This Week</span>
+        </div>
+        <div className="grid grid-cols-3 gap-4 text-center">
+          {[
+            { value: analytics.newUsersThisWeek, label: "New Users", color: "#60a5fa" },
+            { value: analytics.newJoinsThisWeek, label: "Members", color: "#34d399" },
+            { value: analytics.newEventsThisWeek, label: "Events", color: "#a78bfa" },
+          ].map((item) => (
+            <div key={item.label}>
+              <p className="text-3xl font-black leading-none" style={{ color: item.color }}>+{item.value}</p>
+              <p className="text-[11px] mt-2 font-semibold" style={{ color: "#555" }}>{item.label}</p>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Growth Chart */}
+      {/* ── Growth chart ── */}
       {growth && growth.length > 0 && (
-        <div className="rounded-[20px] p-5" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} data-testid="card-growth-chart">
-          <div className="mb-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <BarChart2 className="w-3.5 h-3.5" style={{ color: "var(--terra)" }} />
-                  <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: "var(--terra)" }}>Platform Growth</span>
-                </div>
-                <p className="text-[11px] mt-0.5" style={{ color: "var(--muted-warm)" }}>Last 8 weeks activity</p>
-              </div>
+        <div className="rounded-[20px] p-5" style={{ background: "#161616" }} data-testid="card-growth-chart">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <p className="text-[13px] font-black text-white">Platform Growth</p>
+              <p className="text-[11px]" style={{ color: "#555" }}>Last 8 weeks</p>
             </div>
-            <div className="flex items-center gap-3 mt-3">
-              {[
-                { label: "Users", color: "#C4622D" },
-                { label: "Events", color: "#C9A84C" },
-                { label: "Moments", color: "#3D6B45" },
-              ].map((l) => (
-                <span key={l.label} className="flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full" style={{ background: l.color + "18", color: l.color }}>
-                  <span className="w-2 h-2 rounded-full inline-block" style={{ background: l.color }} />{l.label}
+            <div className="flex items-center gap-2">
+              {[{ label: "Users", color: "#60a5fa" }, { label: "Events", color: "#a78bfa" }, { label: "Moments", color: "#34d399" }].map(l => (
+                <span key={l.label} className="flex items-center gap-1 text-[10px] font-semibold" style={{ color: l.color }}>
+                  <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: l.color }} />{l.label}
                 </span>
               ))}
             </div>
           </div>
-          <ResponsiveContainer width="100%" height={180}>
-            <AreaChart data={growth} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+          <ResponsiveContainer width="100%" height={160}>
+            <AreaChart data={growth} margin={{ top: 5, right: 0, left: -28, bottom: 0 }}>
               <defs>
-                <linearGradient id="colorUsers" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#C4622D" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#C4622D" stopOpacity={0} />
+                <linearGradient id="gU" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#60a5fa" stopOpacity={0.3} /><stop offset="95%" stopColor="#60a5fa" stopOpacity={0} />
                 </linearGradient>
-                <linearGradient id="colorEvents" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#C9A84C" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#C9A84C" stopOpacity={0} />
+                <linearGradient id="gE" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#a78bfa" stopOpacity={0.3} /><stop offset="95%" stopColor="#a78bfa" stopOpacity={0} />
                 </linearGradient>
-                <linearGradient id="colorMoments" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3D6B45" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#3D6B45" stopOpacity={0} />
+                <linearGradient id="gM" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#34d399" stopOpacity={0.3} /><stop offset="95%" stopColor="#34d399" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="week" tick={{ fontSize: 10, fill: "#8A7A6A" }} tickLine={false} axisLine={false} />
-              <YAxis tick={{ fontSize: 10, fill: "#8A7A6A" }} tickLine={false} axisLine={false} allowDecimals={false} />
+              <XAxis dataKey="week" tick={{ fontSize: 9, fill: "#444" }} tickLine={false} axisLine={false} />
+              <YAxis tick={{ fontSize: 9, fill: "#444" }} tickLine={false} axisLine={false} allowDecimals={false} />
               <Tooltip
-                contentStyle={{ background: "#FDFAF5", border: "1px solid #E8E0D4", borderRadius: 12, fontSize: 11 }}
-                labelStyle={{ color: "#1A1410", fontWeight: 700 }}
+                contentStyle={{ background: "#1E1E1E", border: "1px solid #2A2A2A", borderRadius: 12, fontSize: 11, color: "#fff" }}
+                labelStyle={{ color: "#aaa", fontWeight: 700 }}
               />
-              <Area type="monotone" dataKey="users" stroke="#C4622D" strokeWidth={2} fill="url(#colorUsers)" dot={false} />
-              <Area type="monotone" dataKey="events" stroke="#C9A84C" strokeWidth={2} fill="url(#colorEvents)" dot={false} />
-              <Area type="monotone" dataKey="moments" stroke="#3D6B45" strokeWidth={2} fill="url(#colorMoments)" dot={false} />
+              <Area type="monotone" dataKey="users" stroke="#60a5fa" strokeWidth={2} fill="url(#gU)" dot={false} />
+              <Area type="monotone" dataKey="events" stroke="#a78bfa" strokeWidth={2} fill="url(#gE)" dot={false} />
+              <Area type="monotone" dataKey="moments" stroke="#34d399" strokeWidth={2} fill="url(#gM)" dot={false} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
       )}
 
-      {/* City breakdown */}
+      {/* ── City breakdown ── */}
       {analytics.cityCounts.length > 0 && (
-        <div className="rounded-[20px] p-5" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} data-testid="card-city-breakdown">
-          <div className="flex items-center gap-1.5 mb-4">
-            <MapPin className="w-3.5 h-3.5" style={{ color: "var(--terra)" }} />
-            <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: "var(--terra)" }}>Clubs by City</span>
+        <div className="rounded-[20px] p-5" style={{ background: "#161616" }} data-testid="card-city-breakdown">
+          <div className="flex items-center gap-2 mb-4">
+            <MapPin className="w-3.5 h-3.5" style={{ color: "#60a5fa" }} />
+            <p className="text-[13px] font-black text-white">Clubs by City</p>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-4">
             {analytics.cityCounts.map((city) => {
               const pct = Math.round((city.count / Math.max(...analytics.cityCounts.map(c => c.count))) * 100);
               return (
                 <div key={city.city}>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-semibold flex items-center gap-1.5 text-foreground">
-                      <MapPin className="w-3 h-3" style={{ color: "var(--muted-warm)" }} />{city.city}
-                    </span>
-                    <span className="text-xs font-black font-mono" style={{ color: "var(--terra)" }}>{city.count} clubs · {pct}%</span>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-sm font-semibold text-white">{city.city}</span>
+                    <span className="text-[11px] font-black" style={{ color: "#60a5fa" }}>{city.count} clubs</span>
                   </div>
-                  <div className="w-full h-3 rounded-full overflow-hidden" style={{ background: "var(--cream)" }}>
-                    <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: `linear-gradient(90deg, var(--terra), var(--terra-light))` }} />
+                  <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: "#222" }}>
+                    <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "linear-gradient(90deg, #60a5fa, #a78bfa)" }} />
                   </div>
                 </div>
               );
@@ -834,67 +831,66 @@ function AnalyticsTab() {
         </div>
       )}
 
-      {/* Platform Pulse */}
+      {/* ── Platform Pulse ── */}
       {feed && (
-        <div>
-          <div className="flex items-center gap-2 mb-3">
-            <Activity className="w-3.5 h-3.5" style={{ color: "var(--terra)" }} />
-            <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: "var(--terra)" }}>Platform Pulse</span>
-            <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#16a34a" }} />
+        <div className="rounded-[20px] overflow-hidden" style={{ background: "#161616" }}>
+          <div className="flex items-center gap-2 px-5 pt-5 pb-4">
+            <Activity className="w-3.5 h-3.5" style={{ color: "#34d399" }} />
+            <p className="text-[13px] font-black text-white">Platform Pulse</p>
+            <div className="w-1.5 h-1.5 rounded-full animate-pulse ml-0.5" style={{ background: "#34d399" }} />
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-[18px] p-4" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", borderLeft: "4px solid var(--terra)" }}>
-              <div className="flex items-center gap-2 mb-3">
-                <span style={{ color: "var(--terra)" }}><UserCheck className="w-3.5 h-3.5" /></span>
-                <span className="text-[10px] font-black tracking-widest uppercase" style={{ color: "var(--terra)" }}>Recent Joins</span>
-              </div>
-              <div className="space-y-2.5">
-                {feed.recentJoins.length === 0 && <p className="text-xs" style={{ color: "var(--muted-warm)" }}>No joins yet</p>}
-                {feed.recentJoins.map((j, i) => (
-                  <div key={i} className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-[13px] font-semibold leading-tight text-foreground">{j.name}</p>
-                      <p className="text-[11px]" style={{ color: "var(--muted-warm)" }}>{j.clubName}</p>
-                    </div>
-                    {j.createdAt && <span className="text-[10px] shrink-0 mt-0.5" style={{ color: "var(--muted-warm)" }}>{formatDistanceToNow(new Date(j.createdAt), { addSuffix: true })}</span>}
+
+          {[
+            {
+              icon: <UserCheck className="w-3.5 h-3.5" />, title: "Recent Joins", color: "#34d399",
+              items: feed.recentJoins.map((j, i) => (
+                <div key={i} className="flex items-start justify-between gap-2 py-2.5" style={{ borderTop: i > 0 ? "1px solid #1E1E1E" : undefined }}>
+                  <div>
+                    <p className="text-[13px] font-semibold text-white leading-tight">{j.name}</p>
+                    <p className="text-[11px] mt-0.5" style={{ color: "#555" }}>{j.clubName}</p>
                   </div>
-                ))}
+                  {j.createdAt && <span className="text-[10px] shrink-0" style={{ color: "#444" }}>{formatDistanceToNow(new Date(j.createdAt), { addSuffix: true })}</span>}
+                </div>
+              )),
+              empty: "No joins yet",
+            },
+            {
+              icon: <Building2 className="w-3.5 h-3.5" />, title: "New Clubs", color: "#60a5fa",
+              items: feed.recentClubs.map((c, i) => (
+                <div key={i} className="flex items-center gap-2.5 py-2.5" style={{ borderTop: i > 0 ? "1px solid #1E1E1E" : undefined }}>
+                  <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-lg" style={{ background: "#222" }}>{c.emoji}</div>
+                  <div>
+                    <p className="text-[13px] font-semibold text-white leading-tight">{c.name}</p>
+                    <p className="text-[11px]" style={{ color: "#555" }}>{c.city}</p>
+                  </div>
+                </div>
+              )),
+              empty: "No clubs yet",
+            },
+            {
+              icon: <Calendar className="w-3.5 h-3.5" />, title: "New Events", color: "#a78bfa",
+              items: feed.recentEvents.map((e, i) => (
+                <div key={i} className="flex items-start justify-between gap-2 py-2.5" style={{ borderTop: i > 0 ? "1px solid #1E1E1E" : undefined }}>
+                  <div>
+                    <p className="text-[13px] font-semibold text-white leading-tight">{e.title}</p>
+                    <p className="text-[11px]" style={{ color: "#555" }}>{e.clubName}</p>
+                  </div>
+                  <span className="text-[11px] font-semibold shrink-0" style={{ color: "#a78bfa" }}>{format(new Date(e.startsAt), "d MMM")}</span>
+                </div>
+              )),
+              empty: "No events yet",
+            },
+          ].map((section) => (
+            <div key={section.title} className="px-5 pb-4">
+              <div className="flex items-center gap-1.5 mb-2">
+                <span style={{ color: section.color }}>{section.icon}</span>
+                <span className="text-[10px] font-black tracking-widest uppercase" style={{ color: section.color }}>{section.title}</span>
+              </div>
+              <div className="rounded-[14px] px-3" style={{ background: "#1A1A1A" }}>
+                {section.items.length > 0 ? section.items : <p className="text-xs py-3" style={{ color: "#444" }}>{section.empty}</p>}
               </div>
             </div>
-            <div className="rounded-[18px] p-4" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", borderLeft: "4px solid var(--terra)" }}>
-              <div className="flex items-center gap-2 mb-3">
-                <span style={{ color: "var(--terra)" }}><Building2 className="w-3.5 h-3.5" /></span>
-                <span className="text-[10px] font-black tracking-widest uppercase" style={{ color: "var(--terra)" }}>New Clubs</span>
-              </div>
-              <div className="space-y-2.5">
-                {feed.recentClubs.length === 0 && <p className="text-xs" style={{ color: "var(--muted-warm)" }}>No clubs yet</p>}
-                {feed.recentClubs.map((c, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-base" style={{ background: "var(--cream)" }}>{c.emoji}</div>
-                    <div>
-                      <p className="text-[13px] font-semibold leading-tight text-foreground">{c.name}</p>
-                      <p className="text-[11px]" style={{ color: "var(--muted-warm)" }}>{c.city}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="rounded-[18px] p-4" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", borderLeft: "4px solid var(--terra)" }}>
-              <div className="flex items-center gap-2 mb-3">
-                <span style={{ color: "var(--terra)" }}><Calendar className="w-3.5 h-3.5" /></span>
-                <span className="text-[10px] font-black tracking-widest uppercase" style={{ color: "var(--terra)" }}>New Events</span>
-              </div>
-              <div className="space-y-2.5">
-                {feed.recentEvents.length === 0 && <p className="text-xs" style={{ color: "var(--muted-warm)" }}>No events yet</p>}
-                {feed.recentEvents.map((e, i) => (
-                  <div key={i}>
-                    <p className="text-[13px] font-semibold leading-tight text-foreground">{e.title}</p>
-                    <p className="text-[11px]" style={{ color: "var(--muted-warm)" }}>{e.clubName} · {format(new Date(e.startsAt), "d MMM")}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       )}
     </div>
@@ -923,74 +919,74 @@ function BroadcastTab() {
     },
   });
 
-  return (
-    <div className="space-y-6" data-testid="section-broadcast">
-      <div className="rounded-[20px] overflow-hidden shadow-sm" style={{ border: "1.5px solid var(--warm-border)" }}>
-        <div className="px-6 pt-5 pb-4" style={{ background: "var(--ink)" }}>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "rgba(255,255,255,0.12)" }}>
-              <Megaphone className="w-5 h-5" style={{ color: "var(--terra)" }} />
-            </div>
-            <div>
-              <h2 className="font-display font-bold text-white text-base">Send Broadcast</h2>
-              <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.5)" }}>Notify all platform users instantly</p>
-            </div>
-          </div>
-        </div>
+  const inputStyle = { background: "#1A1A1A", color: "#fff", outline: "none", border: "1px solid #2A2A2A" };
 
-        <div className="p-6 space-y-4" style={{ background: "var(--warm-white)" }}>
-          <div>
-            <label className="text-xs font-bold uppercase tracking-wider mb-2 block" style={{ color: "var(--muted-warm)" }}>Title *</label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. New city going live!"
-              className="w-full px-4 py-3 rounded-xl text-sm focus:outline-none transition-all"
-              style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }}
-              data-testid="input-broadcast-title"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-bold uppercase tracking-wider mb-2 block" style={{ color: "var(--muted-warm)" }}>Message *</label>
-            <textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Write your announcement..."
-              rows={4}
-              className="w-full px-4 py-3 rounded-xl text-sm focus:outline-none resize-none transition-all"
-              style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }}
-              data-testid="input-broadcast-message"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-bold uppercase tracking-wider mb-2 block" style={{ color: "var(--muted-warm)" }}>Link URL <span className="normal-case tracking-normal font-normal">(optional)</span></label>
-            <input
-              type="text"
-              value={linkUrl}
-              onChange={(e) => setLinkUrl(e.target.value)}
-              placeholder="https://..."
-              className="w-full px-4 py-3 rounded-xl text-sm focus:outline-none transition-all"
-              style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }}
-              data-testid="input-broadcast-link"
-            />
-          </div>
-          <button
-            onClick={() => broadcastMutation.mutate()}
-            disabled={broadcastMutation.isPending || title.trim().length < 2 || message.trim().length < 5}
-            className="w-full rounded-full py-3.5 text-sm font-bold text-black flex items-center justify-center gap-2 transition-opacity disabled:opacity-40"
-            style={{ background: "var(--terra)" }}
-            data-testid="button-send-broadcast"
-          >
-            <Send className="w-4 h-4" />
-            {broadcastMutation.isPending ? "Sending..." : "Send to All Users"}
-          </button>
+  return (
+    <div className="space-y-3" data-testid="section-broadcast">
+      {/* Icon header */}
+      <div className="flex items-center gap-3 px-1 py-2">
+        <div className="w-11 h-11 rounded-[14px] flex items-center justify-center" style={{ background: "#1A1A1A" }}>
+          <Megaphone className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <p className="text-[15px] font-black text-white">Send Broadcast</p>
+          <p className="text-[11px]" style={{ color: "#555" }}>Notify all platform users instantly</p>
         </div>
       </div>
 
-      <div className="rounded-[18px] p-4" style={{ background: "var(--terra-pale)", border: "1.5px solid rgba(255,255,255,0.1)" }}>
-        <p className="text-xs font-semibold" style={{ color: "var(--terra)" }}>
-          Broadcasts are delivered as push notifications to all registered users. Use sparingly for important platform-wide announcements.
+      {/* Form card */}
+      <div className="rounded-[20px] p-5 space-y-4" style={{ background: "#161616" }}>
+        <div>
+          <label className="text-[10px] font-bold uppercase tracking-wider mb-2 block" style={{ color: "#555" }}>Title *</label>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. New city going live!"
+            className="w-full px-4 py-3 rounded-[14px] text-sm transition-all"
+            style={inputStyle}
+            data-testid="input-broadcast-title"
+          />
+        </div>
+        <div>
+          <label className="text-[10px] font-bold uppercase tracking-wider mb-2 block" style={{ color: "#555" }}>Message *</label>
+          <textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Write your announcement..."
+            rows={4}
+            className="w-full px-4 py-3 rounded-[14px] text-sm resize-none transition-all"
+            style={inputStyle}
+            data-testid="input-broadcast-message"
+          />
+        </div>
+        <div>
+          <label className="text-[10px] font-bold uppercase tracking-wider mb-2 block" style={{ color: "#555" }}>Link <span className="normal-case font-normal tracking-normal">(optional)</span></label>
+          <input
+            type="text"
+            value={linkUrl}
+            onChange={(e) => setLinkUrl(e.target.value)}
+            placeholder="https://..."
+            className="w-full px-4 py-3 rounded-[14px] text-sm transition-all"
+            style={inputStyle}
+            data-testid="input-broadcast-link"
+          />
+        </div>
+        <button
+          onClick={() => broadcastMutation.mutate()}
+          disabled={broadcastMutation.isPending || title.trim().length < 2 || message.trim().length < 5}
+          className="w-full rounded-2xl py-4 text-sm font-black text-black flex items-center justify-center gap-2 transition-opacity disabled:opacity-30"
+          style={{ background: "#fff" }}
+          data-testid="button-send-broadcast"
+        >
+          <Send className="w-4 h-4" />
+          {broadcastMutation.isPending ? "Sending..." : "Send to All Users"}
+        </button>
+      </div>
+
+      <div className="rounded-[16px] p-4" style={{ background: "#1A1A1A" }}>
+        <p className="text-[12px] leading-relaxed" style={{ color: "#555" }}>
+          Broadcasts are delivered as push notifications to all registered users. Use sparingly for important announcements only.
         </p>
       </div>
     </div>
@@ -1064,21 +1060,21 @@ function ClubsMonitorTab() {
 
       <div className="flex items-center gap-2">
         <div className="flex-1 relative">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--muted-warm)" }} />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#555" }} />
           <input
             type="text"
             placeholder="Search clubs..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 rounded-full text-sm focus:outline-none"
-            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+            className="w-full pl-10 pr-4 py-3 rounded-2xl text-sm text-white focus:outline-none"
+            style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
             data-testid="input-search-clubs"
           />
         </div>
-        <span className="text-xs font-semibold whitespace-nowrap px-3 py-2 rounded-full" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: "var(--muted-warm)" }}>{filtered.length}</span>
+        <span className="text-xs font-bold whitespace-nowrap px-3 py-2 rounded-xl" style={{ background: "#1A1A1A", color: "#555" }}>{filtered.length}</span>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filtered.map((club) => {
           const foundingPct = club.foundingTotal && club.foundingTotal > 0
             ? Math.round(((club.foundingTaken ?? 0) / club.foundingTotal) * 100)
@@ -1088,21 +1084,21 @@ function ClubsMonitorTab() {
           return (
             <div
               key={club.id}
-              className={`rounded-[18px] transition-all ${club.isActive === false ? "opacity-50" : ""}`}
-              style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+              className={`rounded-[20px] transition-all ${club.isActive === false ? "opacity-40" : ""}`}
+              style={{ background: "#161616" }}
               data-testid={`row-admin-club-${club.id}`}
             >
               <div className="p-4">
                 <div className="flex items-start gap-3">
                   <Link href={`/club/${club.id}`}>
-                    <div className="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0" style={{ background: club.bgColor || "var(--terra-pale)" }}>
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0" style={{ background: club.bgColor || "#1A1A1A" }}>
                       {club.emoji}
                     </div>
                   </Link>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       <Link href={`/club/${club.id}`}>
-                        <span className="font-bold text-[15px] hover:underline text-foreground">{club.name}</span>
+                        <span className="font-bold text-[15px] hover:underline text-white">{club.name}</span>
                       </Link>
                       {/* Health pill */}
                       <button
@@ -1118,7 +1114,7 @@ function ClubsMonitorTab() {
                         <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full" style={{ background: "rgba(220,38,38,0.1)", color: "#dc2626" }}>Paused</span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 text-[11px] flex-wrap" style={{ color: "var(--muted-warm)" }}>
+                    <div className="flex items-center gap-2 text-[11px] flex-wrap" style={{ color: "#555" }}>
                       <span>{club.category}</span>
                       <span>·</span>
                       <span className="flex items-center gap-1"><Users className="w-3 h-3" />{club.memberCount}</span>
@@ -1129,10 +1125,10 @@ function ClubsMonitorTab() {
                     </div>
                     {foundingPct !== null && (
                       <div className="flex items-center gap-2 mt-2">
-                        <div className="w-20 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--cream)" }}>
-                          <div className="h-full rounded-full" style={{ width: `${foundingPct}%`, background: foundingPct >= 100 ? "#16a34a" : foundingPct >= 50 ? "#C9A84C" : "var(--terra)" }} />
+                        <div className="w-20 h-1.5 rounded-full overflow-hidden" style={{ background: "#2A2A2A" }}>
+                          <div className="h-full rounded-full" style={{ width: `${foundingPct}%`, background: foundingPct >= 100 ? "#34d399" : foundingPct >= 50 ? "#facc15" : "#fb923c" }} />
                         </div>
-                        <span className="text-[10px] font-semibold" style={{ color: "var(--muted-warm)" }}>{club.foundingTaken}/{club.foundingTotal} founding</span>
+                        <span className="text-[10px] font-semibold" style={{ color: "#555" }}>{club.foundingTaken}/{club.foundingTotal} founding</span>
                       </div>
                     )}
                   </div>
@@ -1149,8 +1145,8 @@ function ClubsMonitorTab() {
                 <div className="flex items-center gap-2 mt-2 flex-wrap">
                   <button
                     onClick={() => setCommissionPickerId(commissionPickerId === club.id ? null : club.id)}
-                    className="text-[10px] font-bold px-2 py-0.5 rounded-full transition-all"
-                    style={{ background: "rgba(255,255,255,0.06)", color: "var(--terra)", border: "1px solid rgba(255,255,255,0.12)" }}
+                    className="text-[10px] font-bold px-2 py-0.5 rounded-lg transition-all"
+                    style={{ background: "#2A2A2A", color: "#a78bfa" }}
                     data-testid={`button-commission-${club.id}`}
                   >
                     {club.commissionSetByAdmin
@@ -1173,8 +1169,8 @@ function ClubsMonitorTab() {
 
                 {/* Health picker */}
                 {healthPickerId === club.id && (
-                  <div className="flex items-center gap-2 mt-3 pt-3" style={{ borderTop: "1px dashed var(--warm-border)" }}>
-                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--muted-warm)" }}>Set:</span>
+                  <div className="flex items-center gap-2 mt-3 pt-3" style={{ borderTop: "1px solid #2A2A2A" }}>
+                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#444" }}>Health:</span>
                     {HEALTH_OPTIONS.map((opt) => {
                       const isSelected = club.healthStatus === opt.status;
                       return (
@@ -1183,7 +1179,7 @@ function ClubsMonitorTab() {
                           onClick={() => healthMutation.mutate({ id: club.id, status: opt.status, label: opt.label })}
                           disabled={healthMutation.isPending}
                           className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full transition-all"
-                          style={{ background: isSelected ? opt.color + "22" : "var(--cream)", color: isSelected ? opt.color : "var(--muted-warm)", border: `1.5px solid ${isSelected ? opt.color : "transparent"}` }}
+                          style={{ background: isSelected ? opt.color + "22" : "#2A2A2A", color: isSelected ? opt.color : "#555", border: `1.5px solid ${isSelected ? opt.color + "66" : "transparent"}` }}
                           data-testid={`button-set-health-${club.id}-${opt.status}`}
                         >
                           <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: opt.color }} />
@@ -1252,22 +1248,22 @@ function UsersTab() {
 
       <div className="flex items-center gap-2">
         <div className="flex-1 relative">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--muted-warm)" }} />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#555" }} />
           <input
             type="text"
             placeholder="Search by name or email..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 rounded-full text-sm focus:outline-none"
-            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+            className="w-full pl-10 pr-4 py-3 rounded-2xl text-sm text-white focus:outline-none"
+            style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
             data-testid="input-search-users"
           />
         </div>
-        <span className="text-xs font-semibold whitespace-nowrap px-3 py-2 rounded-full" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: "var(--muted-warm)" }}>{filteredUsers.length}</span>
+        <span className="text-xs font-bold whitespace-nowrap px-3 py-2 rounded-xl" style={{ background: "#1A1A1A", color: "#555" }}>{filteredUsers.length}</span>
         <button
           onClick={handleExportCSV}
-          className="flex items-center gap-1.5 px-3 py-2.5 rounded-full text-xs font-bold transition-all"
-          style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: "var(--muted-warm)" }}
+          className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all"
+          style={{ background: "#1A1A1A", color: "#888", border: "1px solid #2A2A2A" }}
           data-testid="button-export-users-csv"
         >
           <Download className="w-3.5 h-3.5" />
@@ -1282,8 +1278,8 @@ function UsersTab() {
           return (
             <div
               key={u.id}
-              className="rounded-[18px] p-4 cursor-pointer transition-all"
-              style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+              className="rounded-[20px] p-4 cursor-pointer transition-all active:opacity-70"
+              style={{ background: "#161616" }}
               data-testid={`row-admin-user-${u.id}`}
               onClick={() => setSelectedUser(u)}
             >
@@ -1292,8 +1288,8 @@ function UsersTab() {
                   {(u.firstName || u.email || "?").charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-bold text-[15px] text-foreground" data-testid={`text-user-name-${u.id}`}>{u.firstName || "No Name"}</p>
-                  <div className="flex items-center gap-2 mt-0.5 flex-wrap text-[11px]" style={{ color: "var(--muted-warm)" }}>
+                  <p className="font-bold text-[15px] text-white" data-testid={`text-user-name-${u.id}`}>{u.firstName || "No Name"}</p>
+                  <div className="flex items-center gap-2 mt-0.5 flex-wrap text-[11px]" style={{ color: "#555" }}>
                     {u.email && <span className="truncate max-w-[140px]">{u.email}</span>}
                     {u.city && <span className="flex items-center gap-0.5"><MapPin className="w-2.5 h-2.5" />{u.city}</span>}
                     <span>{u.clubCount} club{u.clubCount !== 1 ? "s" : ""}</span>
@@ -1310,10 +1306,10 @@ function UsersTab() {
                         key={role}
                         onClick={() => !isActive && roleMutation.mutate({ userId: u.id, role })}
                         disabled={roleMutation.isPending}
-                        className="text-[10px] font-black px-2 py-1 rounded-full transition-all whitespace-nowrap"
+                        className="text-[10px] font-black px-2 py-1 rounded-lg transition-all whitespace-nowrap"
                         style={isActive
-                          ? { background: role === "admin" ? "var(--terra)" : role === "organiser" ? "var(--terra-pale)" : "var(--cream)", color: role === "admin" ? "white" : "var(--terra)", border: `1.5px solid ${role === "admin" ? "var(--terra)" : "rgba(255,255,255,0.15)"}` }
-                          : { background: "transparent", color: "var(--muted-warm2)", border: "1.5px solid transparent" }
+                          ? { background: role === "admin" ? "#fff" : "#2A2A2A", color: role === "admin" ? "#000" : "#fff" }
+                          : { background: "transparent", color: "#444" }
                         }
                         data-testid={`button-role-${role}-${u.id}`}
                       >
@@ -1321,7 +1317,7 @@ function UsersTab() {
                       </button>
                     );
                   })}
-                  <ChevronRight className="w-4 h-4" style={{ color: "var(--muted-warm)" }} />
+                  <ChevronRight className="w-4 h-4" style={{ color: "#333" }} />
                 </div>
               </div>
             </div>
@@ -1414,18 +1410,18 @@ function EventsTab() {
 
       <div className="flex items-center gap-2">
         <div className="flex-1 relative">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--muted-warm)" }} />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#555" }} />
           <input
             type="text"
             placeholder="Search events or clubs..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 rounded-full text-sm focus:outline-none"
-            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+            className="w-full pl-10 pr-4 py-3 rounded-2xl text-sm text-white focus:outline-none"
+            style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
             data-testid="input-search-events"
           />
         </div>
-        <span className="text-xs font-semibold whitespace-nowrap px-3 py-2 rounded-full" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: "var(--muted-warm)" }}>{filtered.length}</span>
+        <span className="text-xs font-bold whitespace-nowrap px-3 py-2 rounded-xl" style={{ background: "#1A1A1A", color: "#555" }}>{filtered.length}</span>
       </div>
 
       <div className="space-y-2">
@@ -1435,49 +1431,49 @@ function EventsTab() {
           const attendanceRate = event.rsvpCount > 0 ? Math.round((event.checkedInCount / event.rsvpCount) * 100) : 0;
           const capacityPct = event.maxCapacity > 0 ? Math.round((event.rsvpCount / event.maxCapacity) * 100) : 0;
 
-          const borderColor = event.isCancelled ? "#dc2626" : isPast ? "var(--warm-border)" : "#16a34a";
+          const accentColor = event.isCancelled ? "#dc2626" : isPast ? "#2A2A2A" : "#16a34a";
 
           return (
             <div
               key={event.id}
-              className={`rounded-[18px] transition-all ${event.isCancelled ? "opacity-60" : isPast ? "opacity-80" : ""}`}
-              style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", borderLeft: `4px solid ${borderColor}` }}
+              className={`rounded-[20px] transition-all ${event.isCancelled ? "opacity-50" : isPast ? "opacity-70" : ""}`}
+              style={{ background: "#161616", borderLeft: `3px solid ${accentColor}` }}
               data-testid={`row-admin-event-${event.id}`}
             >
               <div className="p-4">
                 <div className="flex items-start gap-3">
                   {/* Date chip */}
-                  <div className="shrink-0 w-11 flex flex-col items-center justify-center rounded-xl py-1.5" style={{ background: "var(--terra-pale)", minHeight: 44 }}>
-                    <span className="text-[18px] font-black leading-none" style={{ color: "var(--terra)" }}>{format(d, "d")}</span>
-                    <span className="text-[9px] font-bold uppercase tracking-wide" style={{ color: "var(--terra)" }}>{format(d, "MMM")}</span>
+                  <div className="shrink-0 w-11 flex flex-col items-center justify-center rounded-[12px] py-1.5" style={{ background: "#1A1A1A", minHeight: 44 }}>
+                    <span className="text-[18px] font-black leading-none text-white">{format(d, "d")}</span>
+                    <span className="text-[9px] font-bold uppercase tracking-wide" style={{ color: "#666" }}>{format(d, "MMM")}</span>
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <Link href={`/event/${event.id}`}>
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <span className="font-bold text-[14px] hover:underline text-foreground">{event.title}</span>
-                        {event.isCancelled && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full" style={{ background: "rgba(220,38,38,0.1)", color: "#dc2626" }}>Cancelled</span>}
-                        {!event.isCancelled && !isPast && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full" style={{ background: "rgba(22,163,74,0.1)", color: "#16a34a" }}>Live</span>}
-                        {!event.isCancelled && isPast && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full" style={{ background: "var(--cream)", color: "var(--muted-warm)" }}>Past</span>}
+                        <span className="font-bold text-[14px] hover:underline text-white">{event.title}</span>
+                        {event.isCancelled && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full" style={{ background: "rgba(220,38,38,0.15)", color: "#dc2626" }}>Cancelled</span>}
+                        {!event.isCancelled && !isPast && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full" style={{ background: "rgba(22,163,74,0.15)", color: "#16a34a" }}>Live</span>}
+                        {!event.isCancelled && isPast && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full" style={{ background: "#2A2A2A", color: "#555" }}>Past</span>}
                       </div>
                     </Link>
-                    <p className="text-[11px] mb-2" style={{ color: "var(--muted-warm)" }}>
+                    <p className="text-[11px] mb-2" style={{ color: "#555" }}>
                       {event.clubEmoji} {event.clubName} · {format(d, "h:mm a")}
                     </p>
                     {/* RSVP bar */}
                     <div className="flex items-center gap-2">
-                      <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--cream)" }}>
-                        <div className="h-full rounded-full" style={{ width: `${Math.min(capacityPct, 100)}%`, background: capacityPct >= 90 ? "#dc2626" : capacityPct >= 60 ? "#C9A84C" : "#16a34a" }} />
+                      <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "#2A2A2A" }}>
+                        <div className="h-full rounded-full" style={{ width: `${Math.min(capacityPct, 100)}%`, background: capacityPct >= 90 ? "#dc2626" : capacityPct >= 60 ? "#facc15" : "#16a34a" }} />
                       </div>
-                      <span className="text-[10px] font-semibold shrink-0" style={{ color: "var(--muted-warm)" }}>{event.rsvpCount}/{event.maxCapacity}</span>
+                      <span className="text-[10px] font-semibold shrink-0" style={{ color: "#555" }}>{event.rsvpCount}/{event.maxCapacity}</span>
                     </div>
                   </div>
 
                   <div className="shrink-0 flex flex-col items-end gap-2">
                     {isPast && event.rsvpCount > 0 && (
                       <div className="text-right">
-                        <div className="text-[20px] font-black leading-none font-mono" style={{ color: attendanceRate >= 70 ? "#16a34a" : "var(--terra)" }}>{attendanceRate}%</div>
-                        <div className="text-[9px]" style={{ color: "var(--muted-warm)" }}>attended</div>
+                        <div className="text-[20px] font-black leading-none font-mono" style={{ color: attendanceRate >= 70 ? "#34d399" : "#fb923c" }}>{attendanceRate}%</div>
+                        <div className="text-[9px]" style={{ color: "#555" }}>attended</div>
                       </div>
                     )}
                     {event.isCancelled && (
@@ -1489,7 +1485,7 @@ function EventsTab() {
                       confirmingCancel === event.id ? (
                         <div className="flex items-center gap-1">
                           <button onClick={() => cancelEventMutation.mutate(event.id)} disabled={cancelEventMutation.isPending} className="text-[10px] font-bold px-2.5 py-1.5 rounded-full whitespace-nowrap" style={{ background: "rgba(220,38,38,0.1)", color: "#dc2626", border: "1px solid rgba(220,38,38,0.3)" }} data-testid={`button-confirm-cancel-event-${event.id}`}>{cancelEventMutation.isPending ? "..." : "Confirm"}</button>
-                          <button onClick={() => setConfirmingCancel(null)} className="text-[10px] font-bold px-2.5 py-1.5 rounded-full whitespace-nowrap" style={{ background: "var(--cream)", color: "var(--muted-warm)" }} data-testid={`button-undo-cancel-event-${event.id}`}>Back</button>
+                          <button onClick={() => setConfirmingCancel(null)} className="text-[10px] font-bold px-2.5 py-1.5 rounded-full whitespace-nowrap" style={{ background: "#2A2A2A", color: "#888" }} data-testid={`button-undo-cancel-event-${event.id}`}>Back</button>
                         </div>
                       ) : (
                         <button onClick={() => setConfirmingCancel(event.id)} className="text-[10px] font-bold px-2.5 py-1.5 rounded-full whitespace-nowrap" style={{ background: "rgba(220,38,38,0.08)", color: "#dc2626", border: "1px solid rgba(220,38,38,0.2)" }} data-testid={`button-cancel-event-${event.id}`}>Cancel</button>
@@ -1505,8 +1501,8 @@ function EventsTab() {
                       }}
                       className="flex items-center gap-1 text-[10px] font-bold px-2.5 py-1.5 rounded-full whitespace-nowrap transition-all"
                       style={event.commissionType
-                        ? { background: "rgba(201,168,76,0.15)", color: "#C9A84C", border: "1px solid rgba(201,168,76,0.4)" }
-                        : { background: "var(--cream)", color: "var(--muted-warm)", border: "1px solid var(--warm-border)" }}
+                        ? { background: "rgba(167,139,250,0.1)", color: "#a78bfa" }
+                        : { background: "#1A1A1A", color: "#555" }}
                       data-testid={`button-commission-event-${event.id}`}
                     >
                       <Percent className="w-2.5 h-2.5" />
@@ -1516,16 +1512,16 @@ function EventsTab() {
                 </div>
 
                 {editingCommission === event.id && (
-                  <div className="mt-3 pt-3 border-t" style={{ borderColor: "var(--warm-border)" }}>
+                  <div className="mt-3 pt-3 border-t" style={{ borderColor: "#2A2A2A" }}>
                     <div className="flex items-center gap-2 mb-2">
-                      <Percent className="w-3 h-3" style={{ color: "var(--terra)" }} />
-                      <span className="text-[11px] font-bold text-foreground">Commission Override for this Event</span>
+                      <Percent className="w-3 h-3" style={{ color: "#a78bfa" }} />
+                      <span className="text-[11px] font-bold text-white">Commission Override</span>
                       {event.commissionType && (
                         <button
                           onClick={() => eventCommissionMutation.mutate({ eventId: event.id, reset: true })}
                           disabled={eventCommissionMutation.isPending}
-                          className="ml-auto text-[9px] font-bold px-2 py-0.5 rounded-full"
-                          style={{ background: "rgba(220,38,38,0.08)", color: "#dc2626", border: "1px solid rgba(220,38,38,0.2)" }}
+                          className="ml-auto text-[9px] font-bold px-2 py-0.5 rounded-lg"
+                          style={{ background: "rgba(220,38,38,0.1)", color: "#f87171" }}
                           data-testid={`button-reset-commission-${event.id}`}
                         >
                           Reset to club default
@@ -1533,16 +1529,17 @@ function EventsTab() {
                       )}
                     </div>
                     <div className="flex gap-2 mb-2 flex-wrap">
-                      <div className="flex rounded-xl overflow-hidden border-[1.5px] border-[var(--warm-border)]">
-                        <button onClick={() => setCommType("percentage")} className="px-3 py-1.5 text-[11px] font-bold transition-all" style={commType === "percentage" ? { background: "var(--terra)", color: "#000" } : { background: "var(--cream)", color: "var(--muted-warm)" }} data-testid={`button-evcomm-pct-${event.id}`}>%</button>
-                        <button onClick={() => setCommType("fixed")} className="px-3 py-1.5 text-[11px] font-bold transition-all" style={commType === "fixed" ? { background: "var(--terra)", color: "#000" } : { background: "var(--cream)", color: "var(--muted-warm)" }} data-testid={`button-evcomm-fixed-${event.id}`}>₹</button>
+                      <div className="flex rounded-xl overflow-hidden" style={{ background: "#1A1A1A" }}>
+                        <button onClick={() => setCommType("percentage")} className="px-3 py-1.5 text-[11px] font-bold transition-all" style={commType === "percentage" ? { background: "#fff", color: "#000" } : { color: "#555" }} data-testid={`button-evcomm-pct-${event.id}`}>%</button>
+                        <button onClick={() => setCommType("fixed")} className="px-3 py-1.5 text-[11px] font-bold transition-all" style={commType === "fixed" ? { background: "#fff", color: "#000" } : { color: "#555" }} data-testid={`button-evcomm-fixed-${event.id}`}>₹</button>
                       </div>
                       <input
                         type="number"
                         value={commVal}
                         onChange={e => setCommVal(e.target.value)}
                         placeholder={commType === "percentage" ? "e.g. 5" : "e.g. 50"}
-                        className="w-24 px-3 py-1.5 rounded-xl text-xs font-semibold border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)]"
+                        className="w-24 px-3 py-1.5 rounded-xl text-xs font-semibold text-white focus:outline-none"
+                        style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
                         data-testid={`input-evcomm-val-${event.id}`}
                       />
                       <input
@@ -1550,20 +1547,21 @@ function EventsTab() {
                         value={commNote}
                         onChange={e => setCommNote(e.target.value)}
                         placeholder="Note (optional)"
-                        className="flex-1 min-w-[120px] px-3 py-1.5 rounded-xl text-xs font-semibold border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)]"
+                        className="flex-1 min-w-[120px] px-3 py-1.5 rounded-xl text-xs font-semibold text-white focus:outline-none"
+                        style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
                         data-testid={`input-evcomm-note-${event.id}`}
                       />
                       <button
                         onClick={() => eventCommissionMutation.mutate({ eventId: event.id })}
                         disabled={eventCommissionMutation.isPending || !commVal}
-                        className="px-4 py-1.5 rounded-xl text-xs font-bold transition-all disabled:opacity-50"
-                        style={{ background: "var(--terra)", color: "#000" }}
+                        className="px-4 py-1.5 rounded-xl text-xs font-bold transition-all disabled:opacity-30 text-black"
+                        style={{ background: "#fff" }}
                         data-testid={`button-evcomm-save-${event.id}`}
                       >
                         {eventCommissionMutation.isPending ? "Saving..." : "Save Override"}
                       </button>
                     </div>
-                    <p className="text-[10px]" style={{ color: "var(--muted-warm)" }}>
+                    <p className="text-[10px]" style={{ color: "#555" }}>
                       This overrides the club-level commission rate only for this event.
                     </p>
                   </div>
@@ -1640,29 +1638,28 @@ function JoinRequestsTab() {
     return (
       <div
         key={req.id}
-        className={`rounded-[18px] transition-all ${req.markedDone ? "opacity-40" : ""}`}
+        className={`rounded-[20px] transition-all ${req.markedDone ? "opacity-40" : ""}`}
         style={{
-          background: "var(--warm-white)",
-          border: "1.5px solid var(--warm-border)",
-          borderLeft: isPending ? "4px solid var(--terra)" : "1.5px solid var(--warm-border)",
+          background: "#161616",
+          borderLeft: isPending ? "3px solid #60a5fa" : "3px solid #2A2A2A",
         }}
         data-testid={`row-join-request-${req.id}`}
       >
         <div className="p-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 font-black text-sm text-black" style={{ background: "var(--terra)" }}>
+            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 font-black text-sm text-white" style={{ background: "#2A2A2A" }}>
               {(req.name || "?").charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                <span className="font-bold text-[14px] text-foreground" data-testid={`text-join-name-${req.id}`}>{req.name}</span>
+                <span className="font-bold text-[14px] text-white" data-testid={`text-join-name-${req.id}`}>{req.name}</span>
                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full" style={{ background: ss.bg, color: ss.color }}>{req.status}</span>
-                {req.markedDone && <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full" style={{ background: "var(--cream)", color: "var(--muted-warm)" }}>Done</span>}
+                {req.markedDone && <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full" style={{ background: "#2A2A2A", color: "#555" }}>Done</span>}
               </div>
-              <div className="flex items-center gap-1.5 flex-wrap text-[11px]" style={{ color: "var(--muted-warm)" }}>
+              <div className="flex items-center gap-1.5 flex-wrap text-[11px]" style={{ color: "#555" }}>
                 <span data-testid={`text-join-phone-${req.id}`}>{req.phone}</span>
                 <span>·</span>
-                <span className="font-semibold" style={{ color: "var(--terra)" }} data-testid={`text-join-club-${req.id}`}>{req.clubName}</span>
+                <span className="font-semibold text-white" data-testid={`text-join-club-${req.id}`}>{req.clubName}</span>
                 <span>·</span>
                 <span>{req.createdAt ? new Date(req.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "—"}</span>
               </div>
@@ -1674,8 +1671,8 @@ function JoinRequestsTab() {
               <button
                 onClick={() => approveMutation.mutate({ id: req.id, clubId: req.clubId })}
                 disabled={approveMutation.isPending}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-full font-bold text-sm transition-all active:scale-95 disabled:opacity-50"
-                style={{ background: "rgba(22,163,74,0.12)", color: "#16a34a", border: "1.5px solid rgba(22,163,74,0.3)" }}
+                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-2xl font-bold text-sm transition-all active:opacity-70 disabled:opacity-40"
+                style={{ background: "rgba(52,211,153,0.12)", color: "#34d399" }}
                 data-testid={`button-approve-${req.id}`}
               >
                 <CheckCircle2 className="w-4 h-4" /> Approve
@@ -1683,8 +1680,8 @@ function JoinRequestsTab() {
               <button
                 onClick={() => rejectMutation.mutate(req.id)}
                 disabled={rejectMutation.isPending}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-full font-bold text-sm transition-all active:scale-95 disabled:opacity-50"
-                style={{ background: "rgba(220,38,38,0.08)", color: "#dc2626", border: "1.5px solid rgba(220,38,38,0.3)" }}
+                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-2xl font-bold text-sm transition-all active:opacity-70 disabled:opacity-40"
+                style={{ background: "rgba(220,38,38,0.1)", color: "#f87171" }}
                 data-testid={`button-reject-${req.id}`}
               >
                 <XCircle className="w-4 h-4" /> Reject
@@ -1697,8 +1694,8 @@ function JoinRequestsTab() {
               <button
                 onClick={() => markDoneMutation.mutate(req.id)}
                 disabled={markDoneMutation.isPending}
-                className="text-[11px] font-bold px-3 py-1.5 rounded-full whitespace-nowrap"
-                style={{ background: "var(--terra-pale)", color: "var(--terra)" }}
+                className="text-[11px] font-bold px-3 py-1.5 rounded-xl whitespace-nowrap"
+                style={{ background: "#2A2A2A", color: "#888" }}
                 data-testid={`button-mark-done-${req.id}`}
               >
                 Mark Done
@@ -1715,8 +1712,8 @@ function JoinRequestsTab() {
       <div className="flex justify-end">
         <button
           onClick={handleExportCSV}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold transition-all"
-          style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: "var(--muted-warm)" }}
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all"
+          style={{ background: "#1A1A1A", color: "#888", border: "1px solid #2A2A2A" }}
           data-testid="button-export-requests-csv"
         >
           <Download className="w-3.5 h-3.5" />
@@ -1727,7 +1724,7 @@ function JoinRequestsTab() {
       {pending.length > 0 && (
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: "var(--terra)" }}>Needs Action</span>
+            <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: "#fb923c" }}>Needs Action</span>
             <span className="text-[10px] font-black px-2 py-0.5 rounded-full text-white" style={{ background: "#e53e3e" }}>{pending.length}</span>
           </div>
           <div className="space-y-2">{pending.map(renderRequest)}</div>
@@ -1735,7 +1732,7 @@ function JoinRequestsTab() {
       )}
       {rest.length > 0 && (
         <div>
-          <span className="text-[11px] font-black uppercase tracking-wider mb-3 block" style={{ color: "var(--muted-warm)" }}>All Requests</span>
+          <span className="text-[11px] font-black uppercase tracking-wider mb-3 block" style={{ color: "#555" }}>All Requests</span>
           <div className="space-y-2">{rest.map(renderRequest)}</div>
         </div>
       )}
@@ -1809,16 +1806,18 @@ function CommissionEditPopover({
   const placeholder = type === "percentage" ? "e.g. 7" : "e.g. 10";
 
   return (
-    <div className="rounded-xl p-3 space-y-2.5 mt-2" style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }} data-testid="commission-edit-popover">
-      <div className="flex rounded-lg overflow-hidden border-[1.5px] border-[var(--warm-border)]">
+    <div className="rounded-[16px] p-3 space-y-2.5 mt-2" style={{ background: "#1A1A1A" }} data-testid="commission-edit-popover">
+      <div className="flex rounded-xl overflow-hidden" style={{ background: "#0A0A0A" }}>
         <button
           onClick={() => setType("percentage")}
-          className={`flex-1 py-1.5 text-xs font-bold transition-all ${type === "percentage" ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
+          className={`flex-1 py-1.5 text-xs font-bold transition-all rounded-xl`}
+          style={type === "percentage" ? { background: "#fff", color: "#000" } : { color: "#555" }}
           data-testid="button-commission-type-percentage"
         >Percentage</button>
         <button
           onClick={() => setType("fixed")}
-          className={`flex-1 py-1.5 text-xs font-bold transition-all ${type === "fixed" ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
+          className={`flex-1 py-1.5 text-xs font-bold transition-all rounded-xl`}
+          style={type === "fixed" ? { background: "#fff", color: "#000" } : { color: "#555" }}
           data-testid="button-commission-type-fixed"
         >Fixed</button>
       </div>
@@ -1830,24 +1829,26 @@ function CommissionEditPopover({
           value={rawValue}
           onChange={e => setRawValue(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 px-3 py-2 rounded-lg text-sm border-[1.5px] border-[var(--warm-border)] focus:outline-none bg-[var(--warm-white)]"
+          className="flex-1 px-3 py-2 rounded-xl text-sm text-white focus:outline-none"
+          style={{ background: "#0A0A0A", border: "1px solid #2A2A2A" }}
           data-testid="input-commission-value"
         />
-        <span className="text-sm font-bold text-[var(--muted-warm)]">{suffix}</span>
+        <span className="text-sm font-bold" style={{ color: "#888" }}>{suffix}</span>
       </div>
       <input
         type="text"
         value={note}
         onChange={e => setNote(e.target.value)}
         placeholder="Optional note (internal)..."
-        className="w-full px-3 py-1.5 rounded-lg text-xs border-[1.5px] border-[var(--warm-border)] focus:outline-none bg-[var(--warm-white)]"
+        className="w-full px-3 py-1.5 rounded-xl text-xs text-white focus:outline-none"
+        style={{ background: "#0A0A0A", border: "1px solid #2A2A2A" }}
         data-testid="input-commission-note"
       />
       <button
         onClick={() => updateMutation.mutate()}
         disabled={updateMutation.isPending || !rawValue}
-        className="w-full py-2 rounded-lg text-xs font-bold text-white disabled:opacity-50"
-        style={{ background: "var(--ink)" }}
+        className="w-full py-2 rounded-xl text-xs font-bold text-black disabled:opacity-30"
+        style={{ background: "#fff" }}
         data-testid="button-save-commission"
       >
         {updateMutation.isPending ? "Saving..." : "Save Commission"}
@@ -1931,17 +1932,17 @@ function ProposalsTab() {
     return (
       <div
         key={p.id}
-        className="rounded-[18px] p-4 space-y-3"
-        style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+        className="rounded-[20px] p-4 space-y-3"
+        style={{ background: "#161616" }}
         data-testid={`admin-proposal-${p.id}`}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-display font-bold text-base text-foreground">{p.clubName}</h3>
+              <h3 className="font-bold text-base text-white">{p.clubName}</h3>
               {statusBadge(p.status)}
             </div>
-            <p className="text-xs mt-1" style={{ color: "var(--muted-warm)" }}>
+            <p className="text-xs mt-1" style={{ color: "#555" }}>
               by {p.userName || "Unknown"} ({p.userEmail || "no email"})
               {p.createdAt && <> &middot; {formatDistanceToNow(new Date(p.createdAt), { addSuffix: true })}</>}
             </p>
@@ -1961,59 +1962,61 @@ function ProposalsTab() {
             className="p-1"
             data-testid={`toggle-proposal-${p.id}`}
           >
-            <ChevronRight className={`w-4 h-4 transition-transform ${isExpanded ? "rotate-90" : ""}`} style={{ color: "var(--muted-warm)" }} />
+            <ChevronRight className={`w-4 h-4 transition-transform ${isExpanded ? "rotate-90" : ""}`} style={{ color: "#444" }} />
           </button>
         </div>
 
         {isExpanded && (
           <div className="space-y-2 pt-1">
             <div className="grid grid-cols-3 gap-2 text-xs">
-              <div className="rounded-lg p-2" style={{ background: "var(--cream)" }}>
-                <span className="block font-bold" style={{ color: "var(--muted-warm)" }}>Category</span>
-                <span className="text-foreground">{p.category}</span>
+              <div className="rounded-xl p-2" style={{ background: "#1A1A1A" }}>
+                <span className="block font-bold mb-0.5" style={{ color: "#555" }}>Category</span>
+                <span className="text-white">{p.category}</span>
               </div>
-              <div className="rounded-lg p-2" style={{ background: "var(--cream)" }}>
-                <span className="block font-bold" style={{ color: "var(--muted-warm)" }}>Vibe</span>
-                <span className="capitalize text-foreground">{p.vibe}</span>
+              <div className="rounded-xl p-2" style={{ background: "#1A1A1A" }}>
+                <span className="block font-bold mb-0.5" style={{ color: "#555" }}>Vibe</span>
+                <span className="capitalize text-white">{p.vibe}</span>
               </div>
-              <div className="rounded-lg p-2" style={{ background: "var(--cream)" }}>
-                <span className="block font-bold" style={{ color: "var(--muted-warm)" }}>City</span>
-                <span className="text-foreground">{p.city}</span>
+              <div className="rounded-xl p-2" style={{ background: "#1A1A1A" }}>
+                <span className="block font-bold mb-0.5" style={{ color: "#555" }}>City</span>
+                <span className="text-white">{p.city}</span>
               </div>
             </div>
-            <div className="text-xs rounded-lg p-2" style={{ background: "var(--cream)" }}>
-              <span className="block font-bold mb-0.5" style={{ color: "var(--muted-warm)" }}>Description</span>
-              <span className="text-foreground">{p.shortDesc}</span>
+            <div className="text-xs rounded-xl p-2" style={{ background: "#1A1A1A" }}>
+              <span className="block font-bold mb-0.5" style={{ color: "#555" }}>Description</span>
+              <span className="text-white">{p.shortDesc}</span>
             </div>
-            <div className="text-xs rounded-lg p-2" style={{ background: "var(--cream)" }}>
-              <span className="block font-bold mb-0.5" style={{ color: "var(--muted-warm)" }}>Schedule</span>
-              <span className="text-foreground">{p.schedule}</span>
+            <div className="text-xs rounded-xl p-2" style={{ background: "#1A1A1A" }}>
+              <span className="block font-bold mb-0.5" style={{ color: "#555" }}>Schedule</span>
+              <span className="text-white">{p.schedule}</span>
             </div>
-            <div className="text-xs rounded-lg p-2" style={{ background: "var(--cream)" }}>
-              <span className="block font-bold mb-0.5" style={{ color: "var(--muted-warm)" }}>Motivation</span>
-              <span className="text-foreground">{p.motivation}</span>
+            <div className="text-xs rounded-xl p-2" style={{ background: "#1A1A1A" }}>
+              <span className="block font-bold mb-0.5" style={{ color: "#555" }}>Motivation</span>
+              <span className="text-white">{p.motivation}</span>
             </div>
 
             {p.status === "pending" && (
               <div className="space-y-2 pt-2">
                 {commissionStep[p.id] ? (
-                  <div className="rounded-xl p-3 space-y-2.5" style={{ background: "rgba(22,163,74,0.04)", border: "1.5px solid rgba(22,163,74,0.2)" }} data-testid={`commission-step-${p.id}`}>
+                  <div className="rounded-[16px] p-3 space-y-2.5" style={{ background: "#1A1A1A" }} data-testid={`commission-step-${p.id}`}>
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-green-800">Commission Settings</span>
-                      <button onClick={() => setCommissionStep(prev => { const n = { ...prev }; delete n[p.id]; return n; })} className="text-[10px] text-[var(--muted-warm)]">Cancel</button>
+                      <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "#34d399" }}>Commission Settings</span>
+                      <button onClick={() => setCommissionStep(prev => { const n = { ...prev }; delete n[p.id]; return n; })} className="text-[10px]" style={{ color: "#555" }}>Cancel</button>
                     </div>
-                    <div className="rounded-lg px-3 py-1.5 text-[11px] font-semibold" style={{ background: "rgba(22,163,74,0.1)", color: "#15803d" }}>
+                    <div className="rounded-xl px-3 py-1.5 text-[11px] font-semibold" style={{ background: "rgba(52,211,153,0.1)", color: "#34d399" }}>
                       💡 {suggestCommission(p.city).label}
                     </div>
-                    <div className="flex rounded-lg overflow-hidden border-[1.5px] border-[var(--warm-border)]">
+                    <div className="flex rounded-xl overflow-hidden" style={{ background: "#0A0A0A" }}>
                       <button
                         onClick={() => setCommissionStep(prev => ({ ...prev, [p.id]: { ...prev[p.id], type: "percentage" } }))}
-                        className={`flex-1 py-1.5 text-xs font-bold ${commissionStep[p.id].type === "percentage" ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
+                        className="flex-1 py-1.5 text-xs font-bold rounded-xl transition-all"
+                        style={commissionStep[p.id].type === "percentage" ? { background: "#fff", color: "#000" } : { color: "#555" }}
                         data-testid={`button-commission-percentage-${p.id}`}
                       >%</button>
                       <button
                         onClick={() => setCommissionStep(prev => ({ ...prev, [p.id]: { ...prev[p.id], type: "fixed" } }))}
-                        className={`flex-1 py-1.5 text-xs font-bold ${commissionStep[p.id].type === "fixed" ? "bg-[var(--terra)] text-black" : "bg-[var(--warm-white)] text-[var(--muted-warm)]"}`}
+                        className="flex-1 py-1.5 text-xs font-bold rounded-xl transition-all"
+                        style={commissionStep[p.id].type === "fixed" ? { background: "#fff", color: "#000" } : { color: "#555" }}
                         data-testid={`button-commission-fixed-${p.id}`}
                       >₹ Fixed</button>
                     </div>
@@ -2025,17 +2028,19 @@ function ProposalsTab() {
                         value={commissionStep[p.id].value}
                         onChange={e => setCommissionStep(prev => ({ ...prev, [p.id]: { ...prev[p.id], value: e.target.value } }))}
                         placeholder={commissionStep[p.id].type === "percentage" ? "e.g. 7" : "e.g. 10"}
-                        className="flex-1 px-3 py-2 rounded-lg text-sm border-[1.5px] border-[var(--warm-border)] focus:outline-none bg-[var(--warm-white)]"
+                        className="flex-1 px-3 py-2 rounded-xl text-sm text-white focus:outline-none"
+                        style={{ background: "#0A0A0A", border: "1px solid #2A2A2A" }}
                         data-testid={`input-commission-value-${p.id}`}
                       />
-                      <span className="text-sm font-bold text-[var(--muted-warm)]">{commissionStep[p.id].type === "percentage" ? "%" : "₹"}</span>
+                      <span className="text-sm font-bold" style={{ color: "#888" }}>{commissionStep[p.id].type === "percentage" ? "%" : "₹"}</span>
                     </div>
                     <input
                       type="text"
                       value={commissionStep[p.id].note}
                       onChange={e => setCommissionStep(prev => ({ ...prev, [p.id]: { ...prev[p.id], note: e.target.value } }))}
                       placeholder="Internal note (optional)..."
-                      className="w-full px-3 py-1.5 rounded-lg text-xs border-[1.5px] border-[var(--warm-border)] focus:outline-none bg-[var(--warm-white)]"
+                      className="w-full px-3 py-1.5 rounded-xl text-xs text-white focus:outline-none"
+                      style={{ background: "#0A0A0A", border: "1px solid #2A2A2A" }}
                       data-testid={`input-commission-note-${p.id}`}
                     />
                     <button
@@ -2063,7 +2068,7 @@ function ProposalsTab() {
                       placeholder="Optional note (shown if rejected)..."
                       rows={2}
                       className="w-full px-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-2 resize-none text-foreground"
-                      style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)", "--tw-ring-color": "rgba(255,255,255,0.15)" } as React.CSSProperties}
+                      style={{ background: "#0A0A0A", border: "1px solid #2A2A2A", color: "#fff" } as React.CSSProperties}
                       data-testid={`input-reject-note-${p.id}`}
                     />
                     <div className="flex gap-2">
@@ -2111,18 +2116,18 @@ function ProposalsTab() {
     <div className="space-y-6" data-testid="section-proposals-tab">
       {proposals.length === 0 && (
         <div className="text-center py-16">
-          <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "var(--terra-pale)" }}>
-            <Send className="w-7 h-7" style={{ color: "var(--terra)" }} />
+          <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "#1A1A1A" }}>
+            <Send className="w-7 h-7" style={{ color: "#fb923c" }} />
           </div>
           <h3 className="font-display text-lg font-bold mb-1 text-foreground">No Proposals Yet</h3>
-          <p className="text-sm" style={{ color: "var(--muted-warm)" }}>Club proposals from users will appear here.</p>
+          <p className="text-sm" style={{ color: "#555" }}>Club proposals from users will appear here.</p>
         </div>
       )}
 
       {pending.length > 0 && (
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: "var(--terra)" }}>Pending Review</span>
+            <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: "#fb923c" }}>Pending Review</span>
             <span className="text-[10px] font-black px-2 py-0.5 rounded-full text-white" style={{ background: "#e53e3e" }}>{pending.length}</span>
           </div>
           <div className="space-y-3">{pending.map(renderProposal)}</div>
@@ -2131,7 +2136,7 @@ function ProposalsTab() {
 
       {reviewed.length > 0 && (
         <div>
-          <span className="text-[11px] font-black uppercase tracking-wider mb-3 block" style={{ color: "var(--muted-warm)" }}>Reviewed</span>
+          <span className="text-[11px] font-black uppercase tracking-wider mb-3 block" style={{ color: "#555" }}>Reviewed</span>
           <div className="space-y-3">{reviewed.map(renderProposal)}</div>
         </div>
       )}
@@ -2294,10 +2299,10 @@ function PaymentsTab() {
       {/* ── Revenue Hero ──────────────────────────────────────────────────── */}
       <div
         className="rounded-[22px] p-5 relative overflow-hidden"
-        style={{ background: "var(--ink)" }}
+        style={{ background: "#0A0A0A" }}
         data-testid="section-revenue-hero"
       >
-        <div className="absolute inset-0 opacity-[0.15]" style={{ background: "radial-gradient(ellipse at top right, var(--terra), transparent 60%)" }} />
+        <div className="absolute inset-0 opacity-[0.15]" style={{ background: "radial-gradient(ellipse at top right, #fb923c, transparent 60%)" }} />
         <div className="absolute bottom-0 left-0 w-40 h-40 rounded-full blur-3xl opacity-10" style={{ background: "var(--terra-light)", transform: "translate(-30%, 30%)" }} />
 
         <div className="relative flex items-start justify-between mb-4">
@@ -2404,29 +2409,29 @@ function PaymentsTab() {
         {/* Monthly platform revenue */}
         <div
           className="rounded-[22px] p-4"
-          style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+          style={{ background: "#161616" }}
           data-testid="chart-monthly-revenue"
         >
           <div className="flex items-center gap-2 mb-3">
-            <TrendingUp className="w-4 h-4" style={{ color: "var(--terra)" }} />
-            <h3 className="text-sm font-bold text-foreground">Monthly Platform Revenue</h3>
-            <span className="text-[10px] ml-auto" style={{ color: "var(--muted-warm)" }}>last 6 months</span>
+            <TrendingUp className="w-4 h-4" style={{ color: "#34d399" }} />
+            <h3 className="text-sm font-bold text-white">Monthly Platform Revenue</h3>
+            <span className="text-[10px] ml-auto" style={{ color: "#555" }}>last 6 months</span>
           </div>
           {isLoading ? (
-            <div className="h-36 rounded-xl animate-pulse" style={{ background: "var(--cream)" }} />
+            <div className="h-36 rounded-xl animate-pulse" style={{ background: "#1A1A1A" }} />
           ) : (
             <ResponsiveContainer width="100%" height={140}>
               <BarChart data={(data?.monthlyPlatformRevenue ?? []).map(r => ({ ...r, label: r.month.slice(5), displayRevenue: r.revenue / 100 }))} barSize={26}>
-                <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-warm)" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: "var(--muted-warm)" }} axisLine={false} tickLine={false} tickFormatter={v => `₹${v >= 1000 ? `${(v/1000).toFixed(0)}K` : v}`} width={42} />
+                <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#555" }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: "#555" }} axisLine={false} tickLine={false} tickFormatter={v => `₹${v >= 1000 ? `${(v/1000).toFixed(0)}K` : v}`} width={42} />
                 <Tooltip
                   formatter={(val: number) => [`₹${val.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`, "Revenue"]}
-                  contentStyle={{ background: "var(--ink)", border: "none", borderRadius: 10, fontSize: 11, color: "#fff" }}
-                  cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                  contentStyle={{ background: "#0A0A0A", border: "1px solid #2A2A2A", borderRadius: 10, fontSize: 11, color: "#fff" }}
+                  cursor={{ fill: "rgba(255,255,255,0.03)" }}
                 />
                 <Bar dataKey="displayRevenue" radius={[5, 5, 0, 0]}>
                   {(data?.monthlyPlatformRevenue ?? []).map((_, i) => (
-                    <Cell key={i} fill={i === (data?.monthlyPlatformRevenue?.length ?? 0) - 1 ? "var(--terra)" : "rgba(180,130,70,0.35)"} />
+                    <Cell key={i} fill={i === (data?.monthlyPlatformRevenue?.length ?? 0) - 1 ? "#34d399" : "rgba(52,211,153,0.2)"} />
                   ))}
                 </Bar>
               </BarChart>
@@ -2438,34 +2443,34 @@ function PaymentsTab() {
         {(data?.revenueByCity?.length ?? 0) > 0 && (
           <div
             className="rounded-[22px] p-4"
-            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+            style={{ background: "#161616" }}
             data-testid="chart-city-revenue"
           >
             <div className="flex items-center gap-2 mb-3">
-              <BarChart2 className="w-4 h-4" style={{ color: "var(--terra)" }} />
-              <h3 className="text-sm font-bold text-foreground">Revenue by City</h3>
+              <BarChart2 className="w-4 h-4" style={{ color: "#60a5fa" }} />
+              <h3 className="text-sm font-bold text-white">Revenue by City</h3>
             </div>
             <ResponsiveContainer width="100%" height={Math.max(120, (data?.revenueByCity?.length ?? 1) * 40)}>
               <BarChart data={data!.revenueByCity.map(r => ({ ...r, displayVolume: r.totalVolume / 100, displayFee: r.platformEarned / 100 }))} layout="vertical" barSize={12} barCategoryGap="30%">
-                <XAxis type="number" tick={{ fontSize: 10, fill: "var(--muted-warm)" }} axisLine={false} tickLine={false} tickFormatter={v => `₹${v >= 1000 ? `${(v/1000).toFixed(0)}K` : v}`} />
-                <YAxis type="category" dataKey="city" tick={{ fontSize: 10, fill: "var(--muted-warm)" }} axisLine={false} tickLine={false} width={68} />
+                <XAxis type="number" tick={{ fontSize: 10, fill: "#555" }} axisLine={false} tickLine={false} tickFormatter={v => `₹${v >= 1000 ? `${(v/1000).toFixed(0)}K` : v}`} />
+                <YAxis type="category" dataKey="city" tick={{ fontSize: 10, fill: "#555" }} axisLine={false} tickLine={false} width={68} />
                 <Tooltip
                   formatter={(val: number, name: string) => [`₹${val.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`, name === "displayVolume" ? "Total GMV" : "Platform Fee"]}
-                  contentStyle={{ background: "var(--ink)", border: "none", borderRadius: 10, fontSize: 11, color: "#fff" }}
-                  cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                  contentStyle={{ background: "#0A0A0A", border: "1px solid #2A2A2A", borderRadius: 10, fontSize: 11, color: "#fff" }}
+                  cursor={{ fill: "rgba(255,255,255,0.03)" }}
                 />
-                <Bar dataKey="displayVolume" name="displayVolume" fill="rgba(180,130,70,0.25)" radius={[0, 4, 4, 0]} />
-                <Bar dataKey="displayFee" name="displayFee" fill="var(--terra)" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="displayVolume" name="displayVolume" fill="rgba(96,165,250,0.15)" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="displayFee" name="displayFee" fill="#60a5fa" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
             <div className="flex items-center gap-4 mt-2 justify-center">
               <div className="flex items-center gap-1.5">
-                <div className="w-3 h-3 rounded-sm" style={{ background: "rgba(180,130,70,0.25)" }} />
-                <span className="text-[10px]" style={{ color: "var(--muted-warm)" }}>Total GMV</span>
+                <div className="w-3 h-3 rounded-sm" style={{ background: "rgba(96,165,250,0.15)" }} />
+                <span className="text-[10px]" style={{ color: "#555" }}>Total GMV</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="w-3 h-3 rounded-sm" style={{ background: "var(--terra)" }} />
-                <span className="text-[10px]" style={{ color: "var(--muted-warm)" }}>Platform Fee</span>
+                <div className="w-3 h-3 rounded-sm" style={{ background: "#60a5fa" }} />
+                <span className="text-[10px]" style={{ color: "#555" }}>Platform Fee</span>
               </div>
             </div>
           </div>
@@ -2473,51 +2478,41 @@ function PaymentsTab() {
       </div>
 
       {/* ── Sub-nav ───────────────────────────────────────────────────────── */}
-      <div className="flex rounded-2xl overflow-hidden" style={{ border: "1.5px solid var(--warm-border)", background: "var(--warm-white)" }}>
-        {([
-          { key: "transactions", label: "Transactions", icon: IndianRupee },
-          { key: "clubs",        label: "Top Clubs",    icon: Award },
-          { key: "commissions",  label: "Commissions",  icon: BarChart2 },
-          { key: "webhooks",     label: "Webhooks",     icon: Activity },
-        ] as const).map(({ key, label, icon: Icon }) => (
-          <button
-            key={key}
-            onClick={() => setActiveView(key)}
-            className="flex-1 py-2.5 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all"
-            style={activeView === key
-              ? { background: "var(--terra)", color: "#000" }
-              : { color: "var(--muted-warm)" }}
-            data-testid={`tab-admin-payments-${key}`}
-          >
-            <Icon className="w-3.5 h-3.5" />
-            {label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        options={[
+          { key: "transactions" as const, label: "Txns" },
+          { key: "clubs" as const, label: "Top Clubs" },
+          { key: "commissions" as const, label: "Commissions" },
+          { key: "webhooks" as const, label: "Webhooks" },
+        ]}
+        value={activeView}
+        onChange={setActiveView}
+        testIdPrefix="tab-admin-payments"
+      />
 
       {/* ── Transactions view ─────────────────────────────────────────────── */}
       {activeView === "transactions" && (
         <>
           {/* Search input */}
           <div className="relative" data-testid="section-search">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none" style={{ color: "var(--muted-warm)" }} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none" style={{ color: "#555" }} />
             <input
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search by event, club, user or payment ID…"
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm focus:outline-none transition-all"
-              style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+              className="w-full pl-9 pr-3 py-2.5 rounded-2xl text-sm text-white focus:outline-none transition-all"
+              style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
               data-testid="input-tx-search"
             />
             {search && (
               <button
                 onClick={() => setSearch("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center"
-                style={{ background: "var(--cream)" }}
+                style={{ background: "#2A2A2A" }}
                 data-testid="button-clear-search"
               >
-                <X className="w-3 h-3" style={{ color: "var(--muted-warm)" }} />
+                <X className="w-3 h-3" style={{ color: "#888" }} />
               </button>
             )}
           </div>
@@ -2531,8 +2526,8 @@ function PaymentsTab() {
                   onClick={() => { setStatusFilter(s); setPage(1); }}
                   className="px-3 py-1.5 rounded-full text-[11px] font-bold transition-all"
                   style={statusFilter === s
-                    ? { background: "var(--terra)", color: "#000" }
-                    : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }}
+                    ? { background: "#fff", color: "#000" }
+                    : { background: "#1A1A1A", color: "#555" }}
                   data-testid={`filter-${s}`}
                 >
                   {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -2540,29 +2535,29 @@ function PaymentsTab() {
               ))}
             </div>
             <div className="flex items-center gap-2">
-              <Calendar className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--muted-warm)" }} />
+              <Calendar className="w-3.5 h-3.5 shrink-0" style={{ color: "#555" }} />
               <input
                 type="date"
                 value={fromDate}
                 onChange={e => { setFromDate(e.target.value); setPage(1); }}
-                className="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium focus:outline-none transition-all"
-                style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: fromDate ? "var(--foreground)" : "var(--muted-warm)" }}
+                className="flex-1 px-2.5 py-1.5 rounded-xl text-[11px] font-medium text-white focus:outline-none transition-all"
+                style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
                 data-testid="input-date-from"
               />
-              <span className="text-[10px] font-bold" style={{ color: "var(--muted-warm)" }}>to</span>
+              <span className="text-[10px] font-bold" style={{ color: "#444" }}>to</span>
               <input
                 type="date"
                 value={toDate}
                 onChange={e => { setToDate(e.target.value); setPage(1); }}
-                className="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium focus:outline-none transition-all"
-                style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: toDate ? "var(--foreground)" : "var(--muted-warm)" }}
+                className="flex-1 px-2.5 py-1.5 rounded-xl text-[11px] font-medium text-white focus:outline-none transition-all"
+                style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
                 data-testid="input-date-to"
               />
               {(fromDate || toDate) && (
                 <button
                   onClick={() => { setFromDate(""); setToDate(""); setPage(1); }}
-                  className="px-2 py-1.5 rounded-lg text-[10px] font-bold transition-all"
-                  style={{ background: "var(--cream)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }}
+                  className="px-2 py-1.5 rounded-xl text-[10px] font-bold transition-all"
+                  style={{ background: "#2A2A2A", color: "#888" }}
                   data-testid="button-clear-dates"
                 >
                   Clear
@@ -2573,19 +2568,19 @@ function PaymentsTab() {
 
           {isLoading ? (
             <div className="space-y-2">
-              {[1,2,3].map(i => <div key={i} className="h-16 rounded-2xl animate-pulse" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} />)}
+              {[1,2,3].map(i => <div key={i} className="h-16 rounded-2xl animate-pulse" style={{ background: "#161616" }} />)}
             </div>
           ) : data && data.transactions.length === 0 ? (
-            <div className="rounded-[22px] p-10 text-center" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} data-testid="empty-payments">
-              <IndianRupee className="w-8 h-8 mx-auto mb-2 opacity-30" style={{ color: "var(--terra)" }} />
-              <p className="text-sm" style={{ color: "var(--muted-warm)" }}>No transactions found.</p>
+            <div className="rounded-[22px] p-10 text-center" style={{ background: "#161616" }} data-testid="empty-payments">
+              <IndianRupee className="w-8 h-8 mx-auto mb-2 opacity-20 text-white" />
+              <p className="text-sm" style={{ color: "#555" }}>No transactions found.</p>
             </div>
           ) : (
-            <div className="rounded-[18px] overflow-hidden" style={{ border: "1.5px solid var(--warm-border)" }} data-testid="section-transactions">
+            <div className="rounded-[20px] overflow-hidden" style={{ background: "#161616" }} data-testid="section-transactions">
               {/* Column headers */}
               <div
                 className="grid text-[9px] font-bold uppercase tracking-wider px-3 py-2"
-                style={{ background: "var(--cream)", color: "var(--muted-warm)", gridTemplateColumns: "1.6fr 1fr 0.9fr 0.7fr 0.8fr 0.65fr 0.65fr auto auto auto" }}
+                style={{ background: "#1A1A1A", color: "#555", gridTemplateColumns: "1.6fr 1fr 0.9fr 0.7fr 0.8fr 0.65fr 0.65fr auto auto auto" }}
               >
                 <span>Event / Date</span>
                 <span>User</span>
@@ -2603,24 +2598,24 @@ function PaymentsTab() {
                 <div
                   key={tx.id}
                   className="grid items-center px-3 py-2.5 text-xs"
-                  style={{ gridTemplateColumns: "1.6fr 1fr 0.9fr 0.7fr 0.8fr 0.65fr 0.65fr auto auto auto", borderTop: i > 0 ? "1px solid var(--warm-border)" : undefined, background: i % 2 === 0 ? "var(--warm-white)" : "var(--cream)" }}
+                  style={{ gridTemplateColumns: "1.6fr 1fr 0.9fr 0.7fr 0.8fr 0.65fr 0.65fr auto auto auto", borderTop: i > 0 ? "1px solid #1F1F1F" : undefined }}
                   data-testid={`admin-tx-${tx.id}`}
                 >
                   <div className="min-w-0 pr-2">
-                    <div className="font-bold truncate text-foreground">{tx.eventTitle || "Event"}</div>
-                    <div className="text-[10px]" style={{ color: "var(--muted-warm)" }}>
+                    <div className="font-bold truncate text-white">{tx.eventTitle || "Event"}</div>
+                    <div className="text-[10px]" style={{ color: "#555" }}>
                       {new Date(tx.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
                       <span className="font-mono ml-1 opacity-60">{tx.razorpayPaymentId.slice(-6)}</span>
                     </div>
                   </div>
-                  <div className="truncate pr-1 text-xs text-foreground">{tx.userName || "—"}</div>
-                  <div className="truncate pr-1 text-[11px]" style={{ color: "var(--muted-warm)" }}>{tx.clubName || "—"}</div>
-                  <div className="truncate pr-1 text-[10px]" style={{ color: tx.ticketTypeName ? "var(--muted-warm)" : "var(--muted-warm2)", fontStyle: tx.ticketTypeName ? undefined : "italic" }} data-testid={`tx-ticket-${tx.id}`}>
+                  <div className="truncate pr-1 text-xs text-white">{tx.userName || "—"}</div>
+                  <div className="truncate pr-1 text-[11px]" style={{ color: "#555" }}>{tx.clubName || "—"}</div>
+                  <div className="truncate pr-1 text-[10px]" style={{ color: "#555", fontStyle: tx.ticketTypeName ? undefined : "italic" }} data-testid={`tx-ticket-${tx.id}`}>
                     {tx.ticketTypeName || "—"}
                   </div>
-                  <div className="text-right font-bold text-xs text-foreground">{fmt(tx.totalAmount)}</div>
-                  <div className="text-right text-[11px] font-semibold" style={{ color: "var(--terra)" }}>{fmt(tx.platformFee)}</div>
-                  <div className="text-right text-[11px]" style={{ color: "var(--muted-warm)" }}>{fmt(tx.baseAmount)}</div>
+                  <div className="text-right font-bold text-xs text-white">{fmt(tx.totalAmount)}</div>
+                  <div className="text-right text-[11px] font-semibold" style={{ color: "#34d399" }}>{fmt(tx.platformFee)}</div>
+                  <div className="text-right text-[11px]" style={{ color: "#555" }}>{fmt(tx.baseAmount)}</div>
                   <div className="px-1"><TxStatusBadge status={tx.status} /></div>
                   <div>
                     {tx.status === "failed" && (
@@ -2628,7 +2623,7 @@ function PaymentsTab() {
                         onClick={() => retryMutation.mutate(tx.id)}
                         disabled={retryMutation.isPending}
                         className="px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all disabled:opacity-50"
-                        style={{ background: "rgba(220,38,38,0.08)", color: "#dc2626", border: "1px solid rgba(220,38,38,0.25)" }}
+                        style={{ background: "rgba(220,38,38,0.1)", color: "#f87171" }}
                         data-testid={`button-retry-${tx.id}`}
                       >
                         <RefreshCw className="w-2.5 h-2.5" />
@@ -2640,7 +2635,7 @@ function PaymentsTab() {
                     <button
                       onClick={() => window.open(`/api/payments/receipt/${tx.id}`, "_blank")}
                       className="px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all hover:opacity-80"
-                      style={{ background: "var(--cream)", color: "var(--muted-warm)", border: "1px solid var(--warm-border)" }}
+                      style={{ background: "#2A2A2A", color: "#888" }}
                       data-testid={`button-receipt-${tx.id}`}
                       title="View receipt"
                     >
@@ -2657,18 +2652,18 @@ function PaymentsTab() {
               <button
                 onClick={() => setPage(p => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="px-3 py-2 rounded-xl text-xs font-bold disabled:opacity-40"
-                style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+                className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-30"
+                style={{ background: "#1A1A1A" }}
                 data-testid="button-prev-page"
               >
                 ← Previous
               </button>
-              <span className="text-xs" style={{ color: "var(--muted-warm)" }}>Page {page} of {totalPages}</span>
+              <span className="text-xs" style={{ color: "#555" }}>Page {page} of {totalPages}</span>
               <button
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="px-3 py-2 rounded-xl text-xs font-bold disabled:opacity-40"
-                style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+                className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-30"
+                style={{ background: "#1A1A1A" }}
                 data-testid="button-next-page"
               >
                 Next →
@@ -2680,52 +2675,52 @@ function PaymentsTab() {
 
       {/* ── Top Clubs view ────────────────────────────────────────────────── */}
       {activeView === "clubs" && (
-        <div className="rounded-[22px] overflow-hidden" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} data-testid="section-top-clubs">
-          <div className="px-4 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--warm-border)" }}>
-            <Award className="w-4 h-4" style={{ color: "var(--terra)" }} />
-            <h3 className="text-sm font-bold text-foreground">Top Clubs by Revenue</h3>
+        <div className="rounded-[22px] overflow-hidden" style={{ background: "#161616" }} data-testid="section-top-clubs">
+          <div className="px-4 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid #2A2A2A" }}>
+            <Award className="w-4 h-4" style={{ color: "#60a5fa" }} />
+            <h3 className="text-sm font-bold text-white">Top Clubs by Revenue</h3>
           </div>
           {isLoading ? (
             <div className="p-4 space-y-3">
-              {[1,2,3,4,5].map(i => <div key={i} className="h-14 rounded-xl animate-pulse" style={{ background: "var(--cream)" }} />)}
+              {[1,2,3,4,5].map(i => <div key={i} className="h-14 rounded-xl animate-pulse" style={{ background: "#1A1A1A" }} />)}
             </div>
           ) : !data?.topClubs?.length ? (
             <div className="p-10 text-center">
-              <IndianRupee className="w-8 h-8 mx-auto mb-2 opacity-30" style={{ color: "var(--terra)" }} />
-              <p className="text-sm" style={{ color: "var(--muted-warm)" }}>No revenue data yet.</p>
+              <IndianRupee className="w-8 h-8 mx-auto mb-2 opacity-20 text-white" />
+              <p className="text-sm" style={{ color: "#555" }}>No revenue data yet.</p>
             </div>
           ) : (
-            <div className="divide-y" style={{ borderColor: "var(--warm-border)" }}>
+            <div className="divide-y" style={{ borderColor: "#2A2A2A" }}>
               {data.topClubs.map((tc, i) => {
                 const pct = Math.max(4, Math.round((tc.totalVolume / maxClubVolume) * 100));
                 const medals = ["🥇", "🥈", "🥉"];
                 return (
                   <div key={tc.clubId} className="px-4 py-3.5" data-testid={`club-revenue-${tc.clubId}`}>
                     <div className="flex items-center gap-3 mb-2">
-                      <span className="text-base w-6 shrink-0 text-center">{medals[i] ?? <span className="text-[11px] font-bold" style={{ color: "var(--muted-warm)" }}>#{i+1}</span>}</span>
+                      <span className="text-base w-6 shrink-0 text-center">{medals[i] ?? <span className="text-[11px] font-bold" style={{ color: "#555" }}>#{i+1}</span>}</span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-bold truncate text-foreground">{tc.clubName}</span>
-                          <span className="text-sm font-black shrink-0" style={{ color: "var(--terra)" }}>
+                          <span className="text-[13px] font-bold truncate text-white">{tc.clubName}</span>
+                          <span className="text-sm font-black shrink-0 text-white">
                             {fmt(tc.totalVolume)}
                           </span>
                         </div>
-                        <div className="text-[10px] mt-0.5" style={{ color: "var(--muted-warm)" }}>{tc.city}</div>
+                        <div className="text-[10px] mt-0.5" style={{ color: "#555" }}>{tc.city}</div>
                       </div>
                     </div>
                     {/* Visual bar */}
                     <div className="flex items-center gap-2">
-                      <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--cream)" }}>
+                      <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "#2A2A2A" }}>
                         <div
                           className="h-full rounded-full transition-all"
-                          style={{ width: `${pct}%`, background: i === 0 ? "var(--terra)" : i === 1 ? "#b07a3d" : "#8a7a6a" }}
+                          style={{ width: `${pct}%`, background: i === 0 ? "#60a5fa" : i === 1 ? "#a78bfa" : "#34d399" }}
                         />
                       </div>
-                      <div className="text-[10px] font-semibold shrink-0 min-w-[6rem] text-right" style={{ color: "var(--muted-warm)" }}>
-                        CultFam: <span style={{ color: "var(--terra)" }}>{fmt(tc.platformEarned)}</span>
+                      <div className="text-[10px] font-semibold shrink-0 min-w-[6rem] text-right" style={{ color: "#555" }}>
+                        CultFam: <span style={{ color: "#34d399" }}>{fmt(tc.platformEarned)}</span>
                       </div>
                     </div>
-                    <div className="mt-1 text-[10px]" style={{ color: "var(--muted-warm)" }}>
+                    <div className="mt-1 text-[10px]" style={{ color: "#444" }}>
                       Organiser received: {fmt(tc.organizerReceived)}
                     </div>
                   </div>
@@ -2740,7 +2735,7 @@ function PaymentsTab() {
       {activeView === "commissions" && (
         isLoading ? (
           <div className="space-y-2">
-            {[1, 2, 3].map(i => <div key={i} className="h-14 rounded-2xl animate-pulse" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} />)}
+            {[1, 2, 3].map(i => <div key={i} className="h-14 rounded-2xl animate-pulse" style={{ background: "#161616" }} />)}
           </div>
         ) : data?.commissionRates && data.commissionRates.length > 0 ? (
           <>
@@ -2751,10 +2746,10 @@ function PaymentsTab() {
             <CommissionRatesSection commissionRates={data.commissionRates} onUpdated={() => refetch()} />
           </>
         ) : (
-          <div className="rounded-[22px] p-10 text-center" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} data-testid="empty-commissions">
-            <Tag className="w-8 h-8 mx-auto mb-3 opacity-30" style={{ color: "var(--terra)" }} />
-            <p className="text-sm font-semibold text-foreground mb-1">No clubs with paid tickets yet</p>
-            <p className="text-[12px]" style={{ color: "var(--muted-warm)" }}>Commission rates will appear here once a club sells its first ticket.</p>
+          <div className="rounded-[22px] p-10 text-center" style={{ background: "#161616" }} data-testid="empty-commissions">
+            <Tag className="w-8 h-8 mx-auto mb-3 opacity-20 text-white" />
+            <p className="text-sm font-semibold text-white mb-1">No clubs with paid tickets yet</p>
+            <p className="text-[12px]" style={{ color: "#555" }}>Commission rates will appear here once a club sells its first ticket.</p>
           </div>
         )
       )}
@@ -2805,10 +2800,10 @@ function WebhookLogsView() {
     <div className="space-y-3" data-testid="section-webhook-logs">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4" style={{ color: "var(--terra)" }} />
-          <h3 className="text-sm font-bold text-foreground">Webhook Event Log</h3>
+          <Activity className="w-4 h-4" style={{ color: "#60a5fa" }} />
+          <h3 className="text-sm font-bold text-white">Webhook Event Log</h3>
           {wTotal > 0 && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "var(--cream)", color: "var(--muted-warm)" }}>{wTotal} total</span>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "#2A2A2A", color: "#888" }}>{wTotal} total</span>
           )}
         </div>
       </div>
@@ -2820,8 +2815,8 @@ function WebhookLogsView() {
             onClick={() => { setWStatusFilter(s); setWPage(1); }}
             className="px-3 py-1 rounded-full text-[10px] font-bold transition-all"
             style={wStatusFilter === s
-              ? { background: "var(--terra)", color: "#000" }
-              : { background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }}
+              ? { background: "#fff", color: "#000" }
+              : { background: "#1A1A1A", color: "#555" }}
             data-testid={`filter-webhook-${s}`}
           >
             {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -2831,19 +2826,19 @@ function WebhookLogsView() {
 
       {wLoading ? (
         <div className="space-y-2">
-          {[1,2,3].map(i => <div key={i} className="h-14 rounded-2xl animate-pulse" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} />)}
+          {[1,2,3].map(i => <div key={i} className="h-14 rounded-2xl animate-pulse" style={{ background: "#161616" }} />)}
         </div>
       ) : !wData?.logs.length ? (
-        <div className="rounded-[22px] p-10 text-center" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}>
-          <Zap className="w-8 h-8 mx-auto mb-2 opacity-30" style={{ color: "var(--terra)" }} />
-          <p className="text-sm font-semibold text-foreground mb-1">No webhook events yet</p>
-          <p className="text-[12px]" style={{ color: "var(--muted-warm)" }}>Events are logged when Razorpay sends payment webhooks.</p>
+        <div className="rounded-[22px] p-10 text-center" style={{ background: "#161616" }}>
+          <Zap className="w-8 h-8 mx-auto mb-2 opacity-20 text-white" />
+          <p className="text-sm font-semibold text-white mb-1">No webhook events yet</p>
+          <p className="text-[12px]" style={{ color: "#555" }}>Events are logged when Razorpay sends payment webhooks.</p>
         </div>
       ) : (
-        <div className="rounded-[18px] overflow-hidden" style={{ border: "1.5px solid var(--warm-border)" }}>
+        <div className="rounded-[20px] overflow-hidden" style={{ background: "#161616" }}>
           <div
             className="grid text-[9px] font-bold uppercase tracking-wider px-3 py-2"
-            style={{ background: "var(--cream)", color: "var(--muted-warm)", gridTemplateColumns: "1.4fr 1fr 0.8fr 0.6fr 0.6fr 0.5fr" }}
+            style={{ background: "#1A1A1A", color: "#555", gridTemplateColumns: "1.4fr 1fr 0.8fr 0.6fr 0.6fr 0.5fr" }}
           >
             <span>Time</span>
             <span>Payment ID</span>
@@ -2853,32 +2848,32 @@ function WebhookLogsView() {
             <span />
           </div>
           {wData.logs.map((log, i) => {
-            const sc = statusCfg[log.status] ?? { bg: "rgba(0,0,0,0.05)", text: "var(--muted-warm)", label: log.status };
+            const sc = statusCfg[log.status] ?? { bg: "rgba(255,255,255,0.05)", text: "#888", label: log.status };
             return (
               <div
                 key={log.id}
                 className="grid items-center px-3 py-2.5 text-xs"
-                style={{ gridTemplateColumns: "1.4fr 1fr 0.8fr 0.6fr 0.6fr 0.5fr", borderTop: i > 0 ? "1px solid var(--warm-border)" : undefined, background: i % 2 === 0 ? "var(--warm-white)" : "var(--cream)" }}
+                style={{ gridTemplateColumns: "1.4fr 1fr 0.8fr 0.6fr 0.6fr 0.5fr", borderTop: i > 0 ? "1px solid #1F1F1F" : undefined }}
                 data-testid={`webhook-log-${log.id}`}
               >
                 <div className="min-w-0">
-                  <div className="text-[11px] font-semibold text-foreground">
+                  <div className="text-[11px] font-semibold text-white">
                     {new Date(log.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
                   </div>
-                  <div className="text-[10px]" style={{ color: "var(--muted-warm)" }}>
+                  <div className="text-[10px]" style={{ color: "#555" }}>
                     {new Date(log.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                   </div>
                 </div>
-                <div className="font-mono text-[10px] truncate pr-1" style={{ color: "var(--muted-warm)" }}>
+                <div className="font-mono text-[10px] truncate pr-1" style={{ color: "#555" }}>
                   {log.razorpayPaymentId ? log.razorpayPaymentId.slice(-12) : "—"}
                 </div>
-                <div className="text-[10px] truncate pr-1 font-medium text-foreground">{log.eventType}</div>
+                <div className="text-[10px] truncate pr-1 font-medium text-white">{log.eventType}</div>
                 <div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: sc.bg, color: sc.text }}>
                     {sc.label}
                   </span>
                 </div>
-                <div className="text-right text-[10px]" style={{ color: "var(--muted-warm)" }}>
+                <div className="text-right text-[10px]" style={{ color: "#555" }}>
                   {log.durationMs != null ? `${log.durationMs}ms` : "—"}
                 </div>
                 <div>
@@ -2886,7 +2881,7 @@ function WebhookLogsView() {
                     <button
                       title={log.errorMessage}
                       className="px-1.5 py-0.5 rounded-lg text-[9px] font-bold"
-                      style={{ background: "rgba(220,38,38,0.08)", color: "#dc2626", border: "1px solid rgba(220,38,38,0.2)" }}
+                      style={{ background: "rgba(248,113,113,0.1)", color: "#f87171" }}
                     >
                       Error
                     </button>
@@ -2903,18 +2898,18 @@ function WebhookLogsView() {
           <button
             onClick={() => setWPage(p => Math.max(1, p - 1))}
             disabled={wPage <= 1}
-            className="px-3 py-2 rounded-xl text-xs font-bold disabled:opacity-40"
-            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+            className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-30"
+            style={{ background: "#1A1A1A" }}
             data-testid="button-webhook-prev"
           >
             ← Previous
           </button>
-          <span className="text-xs" style={{ color: "var(--muted-warm)" }}>Page {wPage} of {wTotalPages}</span>
+          <span className="text-xs" style={{ color: "#555" }}>Page {wPage} of {wTotalPages}</span>
           <button
             onClick={() => setWPage(p => Math.min(wTotalPages, p + 1))}
             disabled={wPage >= wTotalPages}
-            className="px-3 py-2 rounded-xl text-xs font-bold disabled:opacity-40"
-            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+            className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-30"
+            style={{ background: "#1A1A1A" }}
             data-testid="button-webhook-next"
           >
             Next →
@@ -2960,31 +2955,32 @@ function BulkCommissionCard({ cities, onUpdated }: { cities: string[]; onUpdated
   const label = commType === "fixed" ? `₹${commValue || "0"} flat per ticket` : `${commValue || "0"}% of ticket price`;
 
   return (
-    <div className="rounded-[18px] p-4 mb-3" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} data-testid="section-bulk-commission">
+    <div className="rounded-[20px] p-4 mb-3" style={{ background: "#161616" }} data-testid="section-bulk-commission">
       <div className="flex items-center gap-2 mb-3">
-        <Zap className="w-4 h-4" style={{ color: "var(--terra)" }} />
-        <h3 className="text-sm font-bold text-foreground">Apply Rate to Entire City</h3>
+        <Zap className="w-4 h-4" style={{ color: "#facc15" }} />
+        <h3 className="text-sm font-bold text-white">Apply Rate to Entire City</h3>
       </div>
       <div className="flex gap-2 mb-3 flex-wrap">
         <select
           value={city}
           onChange={e => { setCity(e.target.value); setConfirmed(false); }}
-          className="flex-1 min-w-[110px] px-3 py-2 rounded-xl text-xs font-semibold border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)] transition-all"
+          className="flex-1 min-w-[110px] px-3 py-2 rounded-xl text-xs font-semibold text-white focus:outline-none transition-all"
+          style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
           data-testid="select-bulk-city"
         >
           {cities.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
-        <div className="flex rounded-xl overflow-hidden border-[1.5px] border-[var(--warm-border)]">
+        <div className="flex rounded-xl overflow-hidden" style={{ background: "#0A0A0A" }}>
           <button
             onClick={() => { setCommType("percentage"); setConfirmed(false); }}
-            className="px-3 py-2 text-xs font-bold transition-all"
-            style={commType === "percentage" ? { background: "var(--terra)", color: "#000" } : { background: "var(--cream)", color: "var(--muted-warm)" }}
+            className="px-3 py-2 text-xs font-bold rounded-xl transition-all"
+            style={commType === "percentage" ? { background: "#fff", color: "#000" } : { color: "#555" }}
             data-testid="button-bulk-type-percentage"
           >%</button>
           <button
             onClick={() => { setCommType("fixed"); setConfirmed(false); }}
-            className="px-3 py-2 text-xs font-bold transition-all"
-            style={commType === "fixed" ? { background: "var(--terra)", color: "#000" } : { background: "var(--cream)", color: "var(--muted-warm)" }}
+            className="px-3 py-2 text-xs font-bold rounded-xl transition-all"
+            style={commType === "fixed" ? { background: "#fff", color: "#000" } : { color: "#555" }}
             data-testid="button-bulk-type-fixed"
           >₹</button>
         </div>
@@ -2995,30 +2991,31 @@ function BulkCommissionCard({ cities, onUpdated }: { cities: string[]; onUpdated
           value={commValue}
           onChange={e => { setCommValue(e.target.value); setConfirmed(false); }}
           placeholder={commType === "percentage" ? "e.g. 10" : "e.g. 5000"}
-          className="w-24 px-3 py-2 rounded-xl text-xs font-mono border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)] transition-all"
+          className="w-24 px-3 py-2 rounded-xl text-xs font-mono text-white focus:outline-none transition-all"
+          style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
           data-testid="input-bulk-value"
         />
       </div>
       {commValue && !confirmed && (
         <button
           onClick={() => setConfirmed(true)}
-          className="w-full py-2 rounded-xl text-xs font-bold transition-all"
-          style={{ background: "rgba(var(--terra-rgb),0.1)", color: "var(--terra)", border: "1.5px solid var(--terra)" }}
+          className="w-full py-2 rounded-xl text-xs font-bold transition-all text-white"
+          style={{ background: "#1A1A1A", border: "1px solid #2A2A2A" }}
           data-testid="button-bulk-confirm-preview"
         >
           Apply {label} to all clubs in {city}
         </button>
       )}
       {confirmed && (
-        <div className="rounded-xl p-3 flex items-center justify-between gap-3" style={{ background: "rgba(220,38,38,0.06)", border: "1.5px solid rgba(220,38,38,0.2)" }}>
-          <p className="text-xs font-semibold" style={{ color: "#b91c1c" }}>
+        <div className="rounded-xl p-3 flex items-center justify-between gap-3" style={{ background: "rgba(248,113,113,0.06)" }}>
+          <p className="text-xs font-semibold" style={{ color: "#f87171" }}>
             This will overwrite commission for every club in {city}. Continue?
           </p>
           <div className="flex gap-2 shrink-0">
             <button
               onClick={() => setConfirmed(false)}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold"
-              style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold text-white"
+              style={{ background: "#2A2A2A" }}
               data-testid="button-bulk-cancel"
             >No</button>
             <button
@@ -3044,27 +3041,26 @@ function CommissionRatesSection({ commissionRates, onUpdated }: {
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
-    <div className="rounded-[18px] p-4" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} data-testid="section-commission-rates">
-      <h3 className="text-sm font-bold mb-3 text-foreground">Commission Rates by Club</h3>
+    <div className="rounded-[20px] p-4" style={{ background: "#161616" }} data-testid="section-commission-rates">
+      <h3 className="text-sm font-bold mb-3 text-white">Commission Rates by Club</h3>
       <div className="space-y-0">
         {commissionRates.map((cr, i) => (
-          <div key={cr.clubId} style={{ borderBottom: i < commissionRates.length - 1 ? "1px solid var(--warm-border)" : undefined }}>
+          <div key={cr.clubId} style={{ borderBottom: i < commissionRates.length - 1 ? "1px solid #222" : undefined }}>
             <div className="flex items-center justify-between py-2.5">
               <div className="flex items-center gap-2 flex-1 min-w-0">
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold truncate text-foreground">{cr.clubName}</div>
-                  <div className="text-[10px]" style={{ color: "var(--muted-warm)" }}>
+                  <div className="text-xs font-bold truncate text-white">{cr.clubName}</div>
+                  <div className="text-[10px]" style={{ color: "#555" }}>
                     {cr.city} · {cr.totalTickets} tickets
-                    {cr.totalEarned > 0 && <span className="font-semibold text-[var(--terra)]"> · CultFam: ₹{(cr.totalEarned / 100).toLocaleString("en-IN")}</span>}
+                    {cr.totalEarned > 0 && <span className="font-semibold" style={{ color: "#34d399" }}> · CultFam: ₹{(cr.totalEarned / 100).toLocaleString("en-IN")}</span>}
                   </div>
                 </div>
                 <span
                   className="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0"
                   style={{
-                    background: cr.commissionType ? "rgba(255,255,255,0.06)" : "var(--cream)",
-                    color: "var(--terra)",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                    opacity: cr.commissionType ? 1 : 0.65,
+                    background: cr.commissionType ? "rgba(96,165,250,0.1)" : "rgba(255,255,255,0.04)",
+                    color: cr.commissionType ? "#60a5fa" : "#555",
+                    opacity: cr.commissionType ? 1 : 0.8,
                   }}
                 >
                   {cr.commissionType === "fixed"
@@ -3076,8 +3072,8 @@ function CommissionRatesSection({ commissionRates, onUpdated }: {
               </div>
               <button
                 onClick={() => setOpenId(openId === cr.clubId ? null : cr.clubId)}
-                className="ml-2 shrink-0 text-[10px] font-semibold px-2 py-1 rounded-lg hover:opacity-70 transition-opacity"
-                style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }}
+                className="ml-2 shrink-0 text-[10px] font-semibold px-2 py-1 rounded-lg hover:opacity-70 transition-opacity text-white"
+                style={{ background: "#2A2A2A" }}
                 data-testid={`button-edit-commission-${cr.clubId}`}
               >
                 {openId === cr.clubId ? "Close" : "Edit"}
