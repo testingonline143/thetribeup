@@ -139,6 +139,7 @@ export default function Login() {
             <input
               required
               type="email"
+              autoComplete="email"
               className="w-full h-12 pl-11 pr-4 rounded-xl text-sm border focus:outline-none focus:ring-2 transition-all placeholder:text-muted-foreground/50"
               style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}
               placeholder="you@example.com"
@@ -185,6 +186,7 @@ export default function Login() {
                   <input
                     required
                     type="text"
+                    autoComplete="given-name"
                     className="w-full h-12 pl-11 pr-4 rounded-xl text-sm border focus:outline-none focus:ring-2 transition-all placeholder:text-muted-foreground/50"
                     style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}
                     placeholder="Bruce"
@@ -199,6 +201,7 @@ export default function Login() {
                 </label>
                 <input
                   type="text"
+                  autoComplete="family-name"
                   className="w-full h-12 px-4 rounded-xl text-sm border focus:outline-none focus:ring-2 transition-all placeholder:text-muted-foreground/50"
                   style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}
                   placeholder="Wayne (Optional)"
@@ -220,6 +223,7 @@ export default function Login() {
               <input
                 required
                 type="email"
+                autoComplete="email"
                 className="w-full h-12 pl-11 pr-4 rounded-xl text-sm border focus:outline-none focus:ring-2 transition-all placeholder:text-muted-foreground/50"
                 style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}
                 placeholder="you@example.com"
@@ -254,6 +258,7 @@ export default function Login() {
                 required
                 minLength={6}
                 type="password"
+                autoComplete={isSignUp ? "new-password" : "current-password"}
                 className="w-full h-12 pl-11 pr-4 rounded-xl text-sm border focus:outline-none focus:ring-2 transition-all placeholder:text-muted-foreground/50"
                 style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}
                 placeholder="••••••••"
