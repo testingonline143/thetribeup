@@ -479,7 +479,6 @@ export const eventsStorage = {
       commissionValue: events.commissionValue,
       commissionOverrideNote: events.commissionOverrideNote,
       rsvpCount: sql<number>`(select count(*)::int from ${eventRsvps} where ${eventRsvps.eventId} = ${events.id})`,
-      checkedInCount: sql<number>`(select count(*)::int from ${eventRsvps} where ${eventRsvps.eventId} = ${events.id} and ${eventRsvps.checkedIn} = true)`,
     })
       .from(events)
       .innerJoin(clubs, eq(events.clubId, clubs.id))

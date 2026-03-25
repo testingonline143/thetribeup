@@ -52,7 +52,6 @@ interface AdminEvent {
   clubEmoji: string;
   startsAt: string;
   rsvpCount: number;
-  checkedInCount: number;
   isCancelled: boolean | null;
   maxCapacity: number;
   commissionType: string | null;
@@ -1428,7 +1427,6 @@ function EventsTab() {
         {filtered.map((event) => {
           const d = new Date(event.startsAt);
           const isPast = d < now;
-          const attendanceRate = event.rsvpCount > 0 ? Math.round((event.checkedInCount / event.rsvpCount) * 100) : 0;
           const capacityPct = event.maxCapacity > 0 ? Math.round((event.rsvpCount / event.maxCapacity) * 100) : 0;
 
           const accentColor = event.isCancelled ? "#dc2626" : isPast ? "#2A2A2A" : "#16a34a";
@@ -1470,10 +1468,10 @@ function EventsTab() {
                   </div>
 
                   <div className="shrink-0 flex flex-col items-end gap-2">
-                    {isPast && event.rsvpCount > 0 && (
+                    {event.rsvpCount > 0 && event.maxCapacity > 0 && (
                       <div className="text-right">
-                        <div className="text-[20px] font-black leading-none font-mono" style={{ color: attendanceRate >= 70 ? "#34d399" : "#fb923c" }}>{attendanceRate}%</div>
-                        <div className="text-[9px]" style={{ color: "#555" }}>attended</div>
+                        <div className="text-[20px] font-black leading-none font-mono" style={{ color: capacityPct >= 70 ? "#34d399" : "#fb923c" }}>{capacityPct}%</div>
+                        <div className="text-[9px]" style={{ color: "#555" }}>filled</div>
                       </div>
                     )}
                     {event.isCancelled && (
