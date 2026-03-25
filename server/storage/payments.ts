@@ -5,6 +5,18 @@ import {
   type PlatformTransaction, type InsertPlatformTransaction,
 } from "@shared/schema";
 
+function padMonthlyRevenue(rows: { month: string; revenue: number }[], months = 6): { month: string; revenue: number }[] {
+  const map = new Map(rows.map(r => [r.month, r.revenue]));
+  const result: { month: string; revenue: number }[] = [];
+  const now = new Date();
+  for (let i = months - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    result.push({ month: key, revenue: map.get(key) ?? 0 });
+  }
+  return result;
+}
+
 export const paymentsStorage = {
   async createPlatformTransaction(data: InsertPlatformTransaction): Promise<PlatformTransaction> {
     const [created] = await db.insert(platformTransactions).values(data).returning();
@@ -194,7 +206,7 @@ export const paymentsStorage = {
       totalFailed: statsAndGrand?.totalFailed ?? 0,
       grandTotal: statsAndGrand?.grandTotal ?? 0,
       recentTransactions: recent.map(r => ({ ...r, eventTitle: r.eventTitle ?? "Unknown Event" })),
-      monthlyRevenue: monthlyRows.map(r => ({ month: r.month, revenue: r.revenue })),
+      monthlyRevenue: padMonthlyRevenue(monthlyRows),
       eventBreakdown: Array.from(eventMap.values()),
     };
   },
@@ -308,7 +320,7 @@ export const paymentsStorage = {
       failedCount: statsRow?.failedCount ?? 0,
       topClubs: topClubs.map(r => ({ clubId: r.clubId, clubName: r.clubName ?? "Unknown", city: r.city ?? "", totalVolume: r.totalVolume, organizerReceived: r.organizerReceived, platformEarned: r.platformEarned })),
       commissionRates: commissionRates.map(r => ({ clubId: r.clubId, clubName: r.clubName, city: r.city, commissionType: r.commissionType, commissionValue: r.commissionValue, totalTickets: r.totalTickets, totalEarned: r.totalEarned })),
-      monthlyPlatformRevenue: monthlyPlatformRevenue.map(r => ({ month: r.month, revenue: r.revenue })),
+      monthlyPlatformRevenue: padMonthlyRevenue(monthlyPlatformRevenue),
       revenueByCity: revenueByCity.map(r => ({ city: r.city ?? "Unknown", totalVolume: r.totalVolume, platformEarned: r.platformEarned })),
     };
   },

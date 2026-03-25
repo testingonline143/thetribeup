@@ -2267,13 +2267,9 @@ function PaymentsTab() {
           </div>
           {isLoading ? (
             <div className="h-36 rounded-xl animate-pulse" style={{ background: "var(--cream)" }} />
-          ) : !data?.monthlyPlatformRevenue?.length ? (
-            <div className="h-36 flex items-center justify-center rounded-xl" style={{ background: "var(--cream)" }}>
-              <p className="text-xs" style={{ color: "var(--muted-warm)" }}>No revenue data yet</p>
-            </div>
           ) : (
             <ResponsiveContainer width="100%" height={140}>
-              <BarChart data={data.monthlyPlatformRevenue.map(r => ({ ...r, label: r.month.slice(5), displayRevenue: r.revenue / 100 }))} barSize={26}>
+              <BarChart data={(data?.monthlyPlatformRevenue ?? []).map(r => ({ ...r, label: r.month.slice(5), displayRevenue: r.revenue / 100 }))} barSize={26}>
                 <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-warm)" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 10, fill: "var(--muted-warm)" }} axisLine={false} tickLine={false} tickFormatter={v => `₹${v >= 1000 ? `${(v/1000).toFixed(0)}K` : v}`} width={42} />
                 <Tooltip
@@ -2282,8 +2278,8 @@ function PaymentsTab() {
                   cursor={{ fill: "rgba(0,0,0,0.04)" }}
                 />
                 <Bar dataKey="displayRevenue" radius={[5, 5, 0, 0]}>
-                  {data.monthlyPlatformRevenue.map((_, i) => (
-                    <Cell key={i} fill={i === data.monthlyPlatformRevenue.length - 1 ? "var(--terra)" : "rgba(180,130,70,0.35)"} />
+                  {(data?.monthlyPlatformRevenue ?? []).map((_, i) => (
+                    <Cell key={i} fill={i === (data?.monthlyPlatformRevenue?.length ?? 0) - 1 ? "var(--terra)" : "rgba(180,130,70,0.35)"} />
                   ))}
                 </Bar>
               </BarChart>

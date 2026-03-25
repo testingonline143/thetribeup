@@ -288,7 +288,7 @@ export default function EarningsTab({ club }: { club: Club }) {
       )}
 
       {/* ── Monthly Earnings Chart ───────────────────────────────────────── */}
-      {earnings?.monthlyRevenue && earnings.monthlyRevenue.length > 0 && (
+      {earnings?.monthlyRevenue && (
         <div
           className="rounded-[22px] p-4"
           style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
