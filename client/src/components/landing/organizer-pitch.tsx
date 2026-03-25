@@ -4,11 +4,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLogin } from "@/hooks/use-login";
 import { ArrowRight, Users, CalendarDays, TrendingUp, CheckCircle2 } from "lucide-react";
 
-const AMBER = "#E8A020";
-const TEXT = "#F5EDD8";
-const BG = "#140F0A";
-const SURFACE = "#1E1710";
-
 const PERKS = [
   "Club page with your own URL",
   "Member management & approvals",
@@ -21,20 +16,17 @@ function MockDashboard() {
     <div
       className="rounded-2xl overflow-hidden"
       style={{
-        background: SURFACE,
-        border: "1px solid rgba(200,155,80,0.12)",
-        boxShadow: "0 24px 64px rgba(0,0,0,0.5)",
+        background: "#111111",
+        border: "1px solid rgba(255,255,255,0.08)",
+        boxShadow: "0 24px 64px rgba(0,0,0,0.6)",
       }}
     >
       <div
         className="px-5 py-4 flex items-center gap-2"
-        style={{ borderBottom: "1px solid rgba(200,155,80,0.08)" }}
+        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
-        <div
-          className="w-2 h-2 rounded-full"
-          style={{ background: "rgba(232,160,32,0.4)" }}
-        />
-        <span className="text-[11px] font-medium ml-2" style={{ color: "rgba(245,237,216,0.3)" }}>
+        <div className="w-2 h-2 rounded-full" style={{ background: "rgba(255,255,255,0.2)" }} />
+        <span className="text-[11px] font-medium ml-2" style={{ color: "rgba(255,255,255,0.3)" }}>
           Tirupati Trekkers · Dashboard
         </span>
       </div>
@@ -42,20 +34,20 @@ function MockDashboard() {
       <div className="p-5 space-y-4">
         <div className="grid grid-cols-3 gap-3">
           {[
-            { icon: Users,        val: "48",     label: "Members",  },
-            { icon: CalendarDays, val: "6",      label: "Events",   },
-            { icon: TrendingUp,   val: "₹8,400", label: "Earnings", },
+            { icon: Users,        val: "48",     label: "Members"  },
+            { icon: CalendarDays, val: "6",      label: "Events"   },
+            { icon: TrendingUp,   val: "₹8,400", label: "Earnings" },
           ].map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.label}
                 className="rounded-xl p-3 text-center"
-                style={{ background: "rgba(232,160,32,0.06)", border: "1px solid rgba(232,160,32,0.12)" }}
+                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
               >
-                <Icon style={{ width: 14, height: 14, color: AMBER, margin: "0 auto 4px" }} />
-                <div className="font-black text-sm" style={{ color: TEXT }}>{item.val}</div>
-                <div className="text-[9px] font-medium" style={{ color: "rgba(245,237,216,0.35)" }}>{item.label}</div>
+                <Icon style={{ width: 14, height: 14, color: "rgba(255,255,255,0.6)", margin: "0 auto 4px" }} />
+                <div className="font-black text-sm" style={{ color: "#FFFFFF" }}>{item.val}</div>
+                <div className="text-[9px] font-medium" style={{ color: "rgba(255,255,255,0.3)" }}>{item.label}</div>
               </div>
             );
           })}
@@ -63,9 +55,9 @@ function MockDashboard() {
 
         <div
           className="rounded-xl p-4"
-          style={{ background: "rgba(245,237,216,0.02)", border: "1px solid rgba(200,155,80,0.08)" }}
+          style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)" }}
         >
-          <div className="text-[11px] font-bold mb-3" style={{ color: "rgba(245,237,216,0.4)" }}>
+          <div className="text-[11px] font-bold mb-3" style={{ color: "rgba(255,255,255,0.35)" }}>
             Recent Join Requests
           </div>
           {["Priya K.", "Arjun R.", "Sneha M."].map((name) => (
@@ -73,15 +65,15 @@ function MockDashboard() {
               <div className="flex items-center gap-2">
                 <div
                   className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold"
-                  style={{ background: "rgba(232,160,32,0.12)", color: AMBER }}
+                  style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.7)" }}
                 >
                   {name[0]}
                 </div>
-                <span className="text-[12px]" style={{ color: "rgba(245,237,216,0.65)" }}>{name}</span>
+                <span className="text-[12px]" style={{ color: "rgba(255,255,255,0.6)" }}>{name}</span>
               </div>
               <span
                 className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                style={{ background: "rgba(232,160,32,0.1)", color: AMBER, border: "1px solid rgba(232,160,32,0.2)" }}
+                style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,255,255,0.12)" }}
                 data-testid="badge-mock-approve"
               >
                 Approve
@@ -107,7 +99,7 @@ export function LandingOrganizerPitch() {
   return (
     <section
       className="py-20 sm:py-28"
-      style={{ background: BG, borderTop: "1px solid rgba(200,155,80,0.08)" }}
+      style={{ background: "#0A0A0A", borderTop: "1px solid rgba(255,255,255,0.06)" }}
       data-testid="section-organizer"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
@@ -120,21 +112,21 @@ export function LandingOrganizerPitch() {
           >
             <div
               className="text-[11px] font-bold tracking-widest uppercase mb-4"
-              style={{ color: "rgba(232,160,32,0.65)" }}
+              style={{ color: "rgba(255,255,255,0.35)" }}
             >
-              For Organizers
+              For Organisers
             </div>
             <h2
               className="font-display font-black leading-[1.1] mb-5"
-              style={{ fontSize: "clamp(28px, 4vw, 44px)", color: TEXT, letterSpacing: "-0.5px" }}
+              style={{ fontSize: "clamp(28px, 4vw, 44px)", color: "#FFFFFF", letterSpacing: "-0.5px" }}
               data-testid="text-organizer-heading"
             >
               Got a hobby tribe?{" "}
-              <span style={{ color: AMBER }}>Bring them here.</span>
+              <span style={{ color: "rgba(255,255,255,0.45)" }}>Bring them here.</span>
             </h2>
             <p
               className="text-[15px] leading-relaxed mb-8"
-              style={{ color: "rgba(245,237,216,0.45)" }}
+              style={{ color: "rgba(255,255,255,0.38)" }}
             >
               Create your club page in minutes. Manage members, host paid events, and grow your community — all in one place. Free to start.
             </p>
@@ -142,8 +134,8 @@ export function LandingOrganizerPitch() {
             <ul className="space-y-3 mb-10">
               {PERKS.map((perk) => (
                 <li key={perk} className="flex items-center gap-3">
-                  <CheckCircle2 style={{ width: 16, height: 16, color: AMBER, flexShrink: 0 }} />
-                  <span className="text-[14px]" style={{ color: "rgba(245,237,216,0.6)" }}>{perk}</span>
+                  <CheckCircle2 style={{ width: 16, height: 16, color: "rgba(255,255,255,0.5)", flexShrink: 0 }} />
+                  <span className="text-[14px]" style={{ color: "rgba(255,255,255,0.55)" }}>{perk}</span>
                 </li>
               ))}
             </ul>
@@ -151,11 +143,7 @@ export function LandingOrganizerPitch() {
             <button
               onClick={handleCreate}
               className="group inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold transition-all duration-200 cursor-pointer"
-              style={{
-                background: AMBER,
-                color: "#0F0C09",
-                boxShadow: "0 4px 20px rgba(232,160,32,0.25)",
-              }}
+              style={{ background: "#FFFFFF", color: "#000000" }}
               data-testid="button-create-club-cta"
             >
               Create My Club — It's Free
@@ -170,11 +158,6 @@ export function LandingOrganizerPitch() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="relative"
           >
-            <div
-              className="absolute -inset-4 rounded-3xl pointer-events-none"
-              style={{ background: "radial-gradient(ellipse, rgba(232,160,32,0.05) 0%, transparent 70%)" }}
-              aria-hidden="true"
-            />
             <MockDashboard />
           </motion.div>
         </div>

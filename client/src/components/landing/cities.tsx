@@ -5,10 +5,6 @@ import { MapPin, Zap, Clock } from "lucide-react";
 import { CITIES } from "@shared/schema";
 import type { PlatformCity } from "@shared/schema";
 
-const AMBER = "#E8A020";
-const TEXT = "#F5EDD8";
-const BG = "#0F0C09";
-
 type CityStatRow = { city: string; clubCount: number };
 
 export function LandingCities() {
@@ -32,7 +28,7 @@ export function LandingCities() {
   return (
     <section
       className="py-16 sm:py-24"
-      style={{ background: BG, borderTop: "1px solid rgba(200,155,80,0.08)" }}
+      style={{ background: "#000000", borderTop: "1px solid rgba(255,255,255,0.06)" }}
       data-testid="section-cities"
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
@@ -45,22 +41,22 @@ export function LandingCities() {
         >
           <div
             className="text-[11px] font-bold tracking-widest uppercase mb-3"
-            style={{ color: "rgba(232,160,32,0.6)" }}
+            style={{ color: "rgba(255,255,255,0.3)" }}
           >
             Launching city by city
           </div>
           <h2
             className="font-display font-extrabold"
-            style={{ fontSize: "clamp(26px, 4vw, 38px)", color: TEXT, letterSpacing: "-0.5px" }}
+            style={{ fontSize: "clamp(26px, 4vw, 38px)", color: "#FFFFFF", letterSpacing: "-0.5px" }}
             data-testid="text-cities-heading"
           >
             Is your city on the map?
           </h2>
           <p
             className="mt-3 text-[14px] max-w-md mx-auto"
-            style={{ color: "rgba(245,237,216,0.4)" }}
+            style={{ color: "rgba(255,255,255,0.35)" }}
           >
-            We're rolling out one city at a time. The first organizer in each city sets the tone for everyone else.
+            We're rolling out one city at a time. The first organiser in each city sets the tone for everyone else.
           </p>
         </motion.div>
 
@@ -73,8 +69,8 @@ export function LandingCities() {
             className="mb-8"
           >
             <div className="flex items-center gap-2 mb-4">
-              <Zap className="w-3.5 h-3.5" style={{ color: AMBER }} />
-              <span className="text-[11px] font-bold tracking-widest uppercase" style={{ color: AMBER }}>
+              <Zap className="w-3.5 h-3.5" style={{ color: "#FFFFFF" }} />
+              <span className="text-[11px] font-bold tracking-widest uppercase" style={{ color: "rgba(255,255,255,0.6)" }}>
                 Live now
               </span>
             </div>
@@ -91,19 +87,18 @@ export function LandingCities() {
                       transition={{ type: "spring", stiffness: 300, damping: 20 }}
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold cursor-pointer"
                       style={{
-                        background: isHovered ? "rgba(232,160,32,0.14)" : "rgba(232,160,32,0.07)",
-                        border: `1px solid ${isHovered ? "rgba(232,160,32,0.45)" : "rgba(232,160,32,0.2)"}`,
-                        color: isHovered ? AMBER : "rgba(232,160,32,0.7)",
-                        boxShadow: isHovered ? "0 0 20px rgba(232,160,32,0.15)" : "none",
+                        background: isHovered ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.05)",
+                        border: `1px solid ${isHovered ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.12)"}`,
+                        color: isHovered ? "#FFFFFF" : "rgba(255,255,255,0.6)",
                       }}
                       data-testid={`pill-city-live-${city.toLowerCase().replace(/\s+/g, "-")}`}
                     >
-                      <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: AMBER }} />
+                      <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#FFFFFF" }} />
                       <MapPin style={{ width: 11, height: 11 }} />
                       {city}
                       <span
                         className="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
-                        style={{ background: "rgba(232,160,32,0.14)", color: AMBER }}
+                        style={{ background: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.7)" }}
                         data-testid={`badge-club-count-${city.toLowerCase().replace(/\s+/g, "-")}`}
                       >
                         {count} club{count !== 1 ? "s" : ""}
@@ -119,11 +114,11 @@ export function LandingCities() {
                           transition={{ duration: 0.15 }}
                           className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap pointer-events-none z-10"
                           style={{
-                            background: "rgba(232,160,32,0.12)",
-                            border: "1px solid rgba(232,160,32,0.3)",
-                            color: AMBER,
+                            background: "#1A1A1A",
+                            border: "1px solid rgba(255,255,255,0.15)",
+                            color: "rgba(255,255,255,0.8)",
                             backdropFilter: "blur(8px)",
-                            boxShadow: "0 4px 16px rgba(0,0,0,0.5)",
+                            boxShadow: "0 4px 16px rgba(0,0,0,0.6)",
                           }}
                           data-testid={`tooltip-city-${city.toLowerCase().replace(/\s+/g, "-")}`}
                         >
@@ -146,9 +141,9 @@ export function LandingCities() {
             transition={{ duration: 0.5, delay: 0.1 }}
           >
             <div className="flex items-center gap-2 mb-4">
-              <Clock className="w-3.5 h-3.5" style={{ color: "rgba(245,237,216,0.25)" }} />
-              <span className="text-[11px] font-bold tracking-widest uppercase" style={{ color: "rgba(245,237,216,0.25)" }}>
-                Waiting for their first organizer
+              <Clock className="w-3.5 h-3.5" style={{ color: "rgba(255,255,255,0.2)" }} />
+              <span className="text-[11px] font-bold tracking-widest uppercase" style={{ color: "rgba(255,255,255,0.2)" }}>
+                Waiting for their first organiser
               </span>
             </div>
             <div className="flex flex-wrap gap-2.5">
@@ -161,11 +156,11 @@ export function LandingCities() {
                       onMouseLeave={() => setHoveredCity(null)}
                       whileHover={{ y: -1 }}
                       transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-medium transition-all duration-200 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-medium cursor-pointer"
                       style={{
-                        background: isHovered ? "rgba(245,237,216,0.04)" : "rgba(245,237,216,0.02)",
-                        border: `1px solid ${isHovered ? "rgba(245,237,216,0.1)" : "rgba(245,237,216,0.05)"}`,
-                        color: isHovered ? "rgba(245,237,216,0.4)" : "rgba(245,237,216,0.2)",
+                        background: isHovered ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.02)",
+                        border: `1px solid ${isHovered ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.05)"}`,
+                        color: isHovered ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.18)",
                       }}
                       data-testid={`pill-city-coming-${city.toLowerCase().replace(/\s+/g, "-")}`}
                     >
@@ -182,11 +177,11 @@ export function LandingCities() {
                           transition={{ duration: 0.15 }}
                           className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap pointer-events-none z-10"
                           style={{
-                            background: "rgba(232,160,32,0.08)",
-                            border: "1px solid rgba(232,160,32,0.2)",
-                            color: AMBER,
+                            background: "#1A1A1A",
+                            border: "1px solid rgba(255,255,255,0.12)",
+                            color: "rgba(255,255,255,0.6)",
                             backdropFilter: "blur(8px)",
-                            boxShadow: "0 4px 16px rgba(0,0,0,0.5)",
+                            boxShadow: "0 4px 16px rgba(0,0,0,0.6)",
                           }}
                           data-testid={`tooltip-city-${city.toLowerCase().replace(/\s+/g, "-")}`}
                         >

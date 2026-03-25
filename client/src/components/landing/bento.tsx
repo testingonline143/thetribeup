@@ -9,63 +9,63 @@ const BENTO_ITEMS = [
     icon: Mountain,
     label: "Trekking",
     desc: "Weekend hikes, trail runs & summit chases",
-    gradient: "linear-gradient(135deg, #052e16 0%, #14532d 60%, #166534 100%)",
-    accent: "#34d399",
+    gradient: "linear-gradient(135deg, #0A0A0A 0%, #181818 100%)",
+    accent: "#FFFFFF",
     span: "col-span-1 row-span-2",
   },
   {
     icon: Camera,
     label: "Photography",
     desc: "Street, portrait & nature shoots",
-    gradient: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)",
-    accent: "#60a5fa",
+    gradient: "linear-gradient(135deg, #0A0A0A 0%, #161616 100%)",
+    accent: "#FFFFFF",
     span: "col-span-1",
   },
   {
     icon: Bike,
     label: "Cycling",
     desc: "Early morning rides & long-distance tours",
-    gradient: "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 100%)",
-    accent: "#a78bfa",
+    gradient: "linear-gradient(135deg, #0A0A0A 0%, #181818 100%)",
+    accent: "#FFFFFF",
     span: "col-span-1",
   },
   {
     icon: BookOpen,
     label: "Books",
     desc: "Monthly reads, lit discussions & author talks",
-    gradient: "linear-gradient(135deg, #1c0a00 0%, #7c2d12 100%)",
-    accent: "#fb923c",
+    gradient: "linear-gradient(135deg, #0A0A0A 0%, #161616 100%)",
+    accent: "#FFFFFF",
     span: "col-span-2",
   },
   {
     icon: Dumbbell,
     label: "Fitness",
     desc: "Group workouts & accountability crews",
-    gradient: "linear-gradient(135deg, #022c22 0%, #065f46 100%)",
-    accent: "#10b981",
+    gradient: "linear-gradient(135deg, #0A0A0A 0%, #181818 100%)",
+    accent: "#FFFFFF",
     span: "col-span-1",
   },
   {
     icon: Music,
     label: "Music",
     desc: "Jam sessions, concerts & open mics",
-    gradient: "linear-gradient(135deg, #27272a 0%, #3f3f46 100%)",
-    accent: "#f472b6",
+    gradient: "linear-gradient(135deg, #0A0A0A 0%, #161616 100%)",
+    accent: "#FFFFFF",
     span: "col-span-1",
   },
 ];
 
 const SCROLL_ITEMS = [
-  { icon: Mountain,  label: "Trekking",     accent: "#34d399", gradient: "linear-gradient(135deg, #052e16, #166534)" },
-  { icon: Camera,    label: "Photography",  accent: "#60a5fa", gradient: "linear-gradient(135deg, #0f172a, #1e3a8a)" },
-  { icon: Bike,      label: "Cycling",      accent: "#a78bfa", gradient: "linear-gradient(135deg, #1e1b4b, #4c1d95)" },
-  { icon: BookOpen,  label: "Books",        accent: "#fb923c", gradient: "linear-gradient(135deg, #1c0a00, #7c2d12)" },
-  { icon: Dumbbell,  label: "Fitness",      accent: "#10b981", gradient: "linear-gradient(135deg, #022c22, #065f46)" },
-  { icon: Music,     label: "Music",        accent: "#f472b6", gradient: "linear-gradient(135deg, #27272a, #3f3f46)" },
-  { icon: ChefHat,   label: "Cooking",      accent: "#fbbf24", gradient: "linear-gradient(135deg, #1c1400, #78350f)" },
-  { icon: Palette,   label: "Art",          accent: "#c084fc", gradient: "linear-gradient(135deg, #1a0030, #6b21a8)" },
-  { icon: Gamepad2,  label: "Gaming",       accent: "#38bdf8", gradient: "linear-gradient(135deg, #0c1a2e, #075985)" },
-  { icon: Flower2,   label: "Yoga",         accent: "#4ade80", gradient: "linear-gradient(135deg, #011c0a, #14532d)" },
+  { icon: Mountain,  label: "Trekking",     accent: "#FFFFFF", gradient: "linear-gradient(135deg, #0A0A0A, #181818)" },
+  { icon: Camera,    label: "Photography",  accent: "#FFFFFF", gradient: "linear-gradient(135deg, #0A0A0A, #161616)" },
+  { icon: Bike,      label: "Cycling",      accent: "#FFFFFF", gradient: "linear-gradient(135deg, #0A0A0A, #181818)" },
+  { icon: BookOpen,  label: "Books",        accent: "#FFFFFF", gradient: "linear-gradient(135deg, #0A0A0A, #161616)" },
+  { icon: Dumbbell,  label: "Fitness",      accent: "#FFFFFF", gradient: "linear-gradient(135deg, #0A0A0A, #181818)" },
+  { icon: Music,     label: "Music",        accent: "#FFFFFF", gradient: "linear-gradient(135deg, #0A0A0A, #161616)" },
+  { icon: ChefHat,   label: "Cooking",      accent: "#FFFFFF", gradient: "linear-gradient(135deg, #0A0A0A, #181818)" },
+  { icon: Palette,   label: "Art",          accent: "#FFFFFF", gradient: "linear-gradient(135deg, #0A0A0A, #161616)" },
+  { icon: Gamepad2,  label: "Gaming",       accent: "#FFFFFF", gradient: "linear-gradient(135deg, #0A0A0A, #181818)" },
+  { icon: Flower2,   label: "Yoga",         accent: "#FFFFFF", gradient: "linear-gradient(135deg, #0A0A0A, #161616)" },
 ];
 
 export function LandingBento() {
@@ -82,7 +82,7 @@ export function LandingBento() {
   return (
     <section
       className="py-16 sm:py-24"
-      style={{ background: "#140F0A", borderTop: "1px solid rgba(200,155,80,0.08)" }}
+      style={{ background: "#000000", borderTop: "1px solid rgba(255,255,255,0.06)" }}
       data-testid="section-bento"
     >
       <div className="max-w-5xl mx-auto">
@@ -95,13 +95,13 @@ export function LandingBento() {
         >
           <div
             className="text-[11px] font-bold tracking-widest uppercase mb-3"
-            style={{ color: "rgba(232,160,32,0.65)" }}
+            style={{ color: "rgba(255,255,255,0.35)" }}
           >
             Browse by category
           </div>
           <h2
             className="font-display font-extrabold"
-            style={{ fontSize: "clamp(26px, 4vw, 40px)", color: "#F5EDD8", letterSpacing: "-0.5px" }}
+            style={{ fontSize: "clamp(26px, 4vw, 40px)", color: "#FFFFFF", letterSpacing: "-0.5px" }}
             data-testid="text-bento-heading"
           >
             Clubs for every kind of person

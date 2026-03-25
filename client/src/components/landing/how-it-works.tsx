@@ -1,10 +1,6 @@
 import { motion } from "framer-motion";
 import { Search, UserCheck, CalendarCheck } from "lucide-react";
 
-const AMBER = "#E8A020";
-const TEXT = "#F5EDD8";
-const BG = "#0F0C09";
-
 const STEPS = [
   {
     num: "01",
@@ -16,7 +12,7 @@ const STEPS = [
     num: "02",
     icon: UserCheck,
     title: "Join",
-    description: "Send a join request. Organizers approve within 24 hours and welcome you to the WhatsApp group.",
+    description: "Send a join request. Organisers approve within 24 hours and welcome you to the WhatsApp group.",
   },
   {
     num: "03",
@@ -30,7 +26,7 @@ export function LandingHowItWorks() {
   return (
     <section
       className="py-20 sm:py-28"
-      style={{ background: BG, borderTop: "1px solid rgba(200,155,80,0.08)" }}
+      style={{ background: "#000000", borderTop: "1px solid rgba(255,255,255,0.06)" }}
       data-testid="section-how-it-works"
     >
       <div className="max-w-[1000px] mx-auto px-4 sm:px-6">
@@ -43,13 +39,13 @@ export function LandingHowItWorks() {
         >
           <div
             className="text-[11px] font-bold tracking-widest uppercase mb-3"
-            style={{ color: "rgba(232,160,32,0.7)" }}
+            style={{ color: "rgba(255,255,255,0.35)" }}
           >
             Simple by design
           </div>
           <h2
             className="font-display font-extrabold"
-            style={{ fontSize: "clamp(28px, 4vw, 44px)", color: TEXT, letterSpacing: "-0.5px" }}
+            style={{ fontSize: "clamp(28px, 4vw, 44px)", color: "#FFFFFF", letterSpacing: "-0.5px" }}
             data-testid="text-how-heading"
           >
             Three steps. That's it.
@@ -59,7 +55,7 @@ export function LandingHowItWorks() {
         <div className="relative">
           <div
             className="hidden sm:block absolute top-[56px] left-[calc(16.66%+28px)] right-[calc(16.66%+28px)] h-px"
-            style={{ background: "linear-gradient(to right, rgba(232,160,32,0.15), rgba(232,160,32,0.4), rgba(232,160,32,0.15))" }}
+            style={{ background: "linear-gradient(to right, rgba(255,255,255,0.06), rgba(255,255,255,0.18), rgba(255,255,255,0.06))" }}
             aria-hidden="true"
           />
 
@@ -79,31 +75,30 @@ export function LandingHowItWorks() {
                   <div
                     className="w-14 h-14 rounded-full flex items-center justify-center mb-6 relative z-10"
                     style={{
-                      background: "rgba(232,160,32,0.1)",
-                      border: "1px solid rgba(232,160,32,0.25)",
-                      boxShadow: "0 0 20px rgba(232,160,32,0.12)",
+                      background: "rgba(255,255,255,0.06)",
+                      border: "1px solid rgba(255,255,255,0.12)",
                     }}
                   >
-                    <Icon style={{ width: 22, height: 22, color: AMBER }} strokeWidth={1.8} />
+                    <Icon style={{ width: 22, height: 22, color: "#FFFFFF" }} strokeWidth={1.8} />
                   </div>
 
                   <div
                     className="font-mono text-[11px] font-bold mb-3 tracking-widest"
-                    style={{ color: "rgba(232,160,32,0.55)" }}
+                    style={{ color: "rgba(255,255,255,0.3)" }}
                   >
                     STEP {step.num}
                   </div>
 
                   <div
                     className="font-display font-black text-2xl mb-3 leading-tight"
-                    style={{ color: TEXT }}
+                    style={{ color: "#FFFFFF" }}
                   >
                     {step.title}
                   </div>
 
                   <p
                     className="text-[14px] leading-relaxed max-w-[220px] mx-auto"
-                    style={{ color: "rgba(245,237,216,0.42)" }}
+                    style={{ color: "rgba(255,255,255,0.38)" }}
                   >
                     {step.description}
                   </p>
