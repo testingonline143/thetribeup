@@ -50,12 +50,12 @@ export function registerAdminRoutes(
 
   app.post("/api/admin/join-requests/:id/approve", isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const { clubId } = req.body;
-      if (!clubId) return res.status(400).json({ message: "clubId required" });
+      const joinRequest = await storage.getJoinRequest(req.params.id as string);
+      if (!joinRequest) return res.status(404).json({ message: "Request not found" });
       const userId = req.user?.claims?.sub;
-      const canManage = await storage.isClubManager(clubId, userId);
+      const canManage = await storage.isClubManager(joinRequest.clubId, userId);
       if (!canManage) return res.status(403).json({ message: "You can only approve members for clubs you manage" });
-      const updated = await storage.approveJoinRequestWithFoundingCheck(req.params.id, clubId);
+      const updated = await storage.approveJoinRequestWithFoundingCheck(req.params.id, joinRequest.clubId);
       if (!updated) return res.status(404).json({ message: "Request not found" });
       if (updated.userId) {
         const club = await storage.getClub(updated.clubId);
