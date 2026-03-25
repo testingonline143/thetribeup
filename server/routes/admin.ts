@@ -436,6 +436,28 @@ export function registerAdminRoutes(
     }
   });
 
+  app.post("/api/admin/bulk-commission", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const { city, commissionType, commissionValue } = req.body;
+      if (!city?.trim()) return res.status(400).json({ message: "city is required" });
+      if (!commissionType || !["percentage", "fixed"].includes(commissionType)) {
+        return res.status(400).json({ message: "commissionType must be 'percentage' or 'fixed'" });
+      }
+      const value = parseInt(String(commissionValue));
+      if (isNaN(value) || value < 0) {
+        return res.status(400).json({ message: "commissionValue must be a non-negative number" });
+      }
+      if (commissionType === "percentage" && value > 100) {
+        return res.status(400).json({ message: "Percentage commission cannot exceed 100" });
+      }
+      const count = await storage.bulkUpdateCommissionByCity(city.trim(), { commissionType, commissionValue: value });
+      res.json({ success: true, updatedCount: count, city: city.trim() });
+    } catch (err) {
+      console.error("Error bulk updating commission:", err);
+      res.status(500).json({ message: "Failed to update commission rates" });
+    }
+  });
+
   app.get("/api/admin/payments", isAuthenticated, isAdmin, async (req, res) => {
     try {
       const page = Math.max(1, parseInt(String(req.query.page ?? "1")));

@@ -2099,6 +2099,7 @@ function PaymentsTab() {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const limit = 20;
+  const [retryProgress, setRetryProgress] = useState<{ current: number; total: number } | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -2149,16 +2150,36 @@ function PaymentsTab() {
     mutationFn: async () => {
       const allData = await apiRequest("GET", `/api/admin/payments?page=1&limit=500&status=failed`).then(r => r.json());
       const failedIds: string[] = (allData.transactions as AdminTransaction[]).filter(t => t.status === "failed").map(t => t.id);
-      for (const id of failedIds) {
-        await apiRequest("POST", `/api/admin/payments/retry/${id}`, {}).catch(() => {});
+      setRetryProgress({ current: 0, total: failedIds.length });
+      let succeeded = 0;
+      let stillFailed = 0;
+      for (let i = 0; i < failedIds.length; i++) {
+        setRetryProgress({ current: i + 1, total: failedIds.length });
+        const res = await apiRequest("POST", `/api/admin/payments/retry/${failedIds[i]}`, {}).catch(() => null);
+        if (res?.ok) succeeded++;
+        else stillFailed++;
       }
-      return failedIds.length;
+      setRetryProgress(null);
+      return { total: failedIds.length, succeeded, stillFailed };
     },
-    onSuccess: (count) => {
-      toast({ title: `Retried ${count} failed transfers` });
+    onSuccess: ({ total, succeeded, stillFailed }) => {
+      if (total === 0) {
+        toast({ title: "No failed transfers to retry" });
+      } else if (stillFailed === 0) {
+        toast({ title: `All ${succeeded} transfers completed!`, description: "Payouts are on their way." });
+      } else {
+        toast({
+          title: `${succeeded} of ${total} succeeded`,
+          description: `${stillFailed} still failed — check payout setup for those clubs.`,
+          variant: stillFailed === total ? "destructive" : "default",
+        });
+      }
       refetch();
     },
-    onError: () => toast({ title: "Retry all failed", variant: "destructive" }),
+    onError: () => {
+      setRetryProgress(null);
+      toast({ title: "Retry all failed", variant: "destructive" });
+    },
   });
 
   const totalPages = data ? Math.ceil(data.total / limit) : 1;
@@ -2268,7 +2289,9 @@ function PaymentsTab() {
                 style={{ background: "rgba(220,38,38,0.3)", color: "#fca5a5" }}
                 data-testid="button-retry-all"
               >
-                {retryAllMutation.isPending ? "Retrying…" : "Retry All"}
+                {retryAllMutation.isPending
+                  ? (retryProgress ? `${retryProgress.current}/${retryProgress.total}…` : "Loading…")
+                  : "Retry All"}
               </button>
             )}
           </div>
@@ -2606,7 +2629,13 @@ function PaymentsTab() {
             {[1, 2, 3].map(i => <div key={i} className="h-14 rounded-2xl animate-pulse" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} />)}
           </div>
         ) : data?.commissionRates && data.commissionRates.length > 0 ? (
-          <CommissionRatesSection commissionRates={data.commissionRates} onUpdated={() => refetch()} />
+          <>
+            <BulkCommissionCard
+              cities={[...new Set(data.commissionRates.map(r => r.city).filter(Boolean))].sort()}
+              onUpdated={() => refetch()}
+            />
+            <CommissionRatesSection commissionRates={data.commissionRates} onUpdated={() => refetch()} />
+          </>
         ) : (
           <div className="rounded-[22px] p-10 text-center" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} data-testid="empty-commissions">
             <Tag className="w-8 h-8 mx-auto mb-3 opacity-30" style={{ color: "var(--terra)" }} />
@@ -2614,6 +2643,118 @@ function PaymentsTab() {
             <p className="text-[12px]" style={{ color: "var(--muted-warm)" }}>Commission rates will appear here once a club sells its first ticket.</p>
           </div>
         )
+      )}
+    </div>
+  );
+}
+
+function BulkCommissionCard({ cities, onUpdated }: { cities: string[]; onUpdated: () => void }) {
+  const { toast } = useToast();
+  const [city, setCity] = useState(cities[0] ?? "");
+  const [commType, setCommType] = useState<"percentage" | "fixed">("percentage");
+  const [commValue, setCommValue] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+
+  const bulkMutation = useMutation({
+    mutationFn: async () => {
+      const val = parseInt(commValue);
+      if (isNaN(val) || val < 0) throw new Error("Enter a valid value");
+      const res = await apiRequest("POST", "/api/admin/bulk-commission", { city, commissionType: commType, commissionValue: val });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ message: "Failed" }));
+        throw new Error(err.message);
+      }
+      return res.json();
+    },
+    onSuccess: (data) => {
+      toast({ title: `Updated ${data.updatedCount} club${data.updatedCount !== 1 ? "s" : ""} in ${data.city}` });
+      setCommValue("");
+      setConfirmed(false);
+      onUpdated();
+    },
+    onError: (err: Error) => {
+      setConfirmed(false);
+      toast({ title: "Update failed", description: err.message, variant: "destructive" });
+    },
+  });
+
+  if (cities.length === 0) return null;
+
+  const label = commType === "fixed" ? `₹${commValue || "0"} flat per ticket` : `${commValue || "0"}% of ticket price`;
+
+  return (
+    <div className="rounded-[18px] p-4 mb-3" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }} data-testid="section-bulk-commission">
+      <div className="flex items-center gap-2 mb-3">
+        <Zap className="w-4 h-4" style={{ color: "var(--terra)" }} />
+        <h3 className="text-sm font-bold text-foreground">Apply Rate to Entire City</h3>
+      </div>
+      <div className="flex gap-2 mb-3 flex-wrap">
+        <select
+          value={city}
+          onChange={e => { setCity(e.target.value); setConfirmed(false); }}
+          className="flex-1 min-w-[110px] px-3 py-2 rounded-xl text-xs font-semibold border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)] transition-all"
+          data-testid="select-bulk-city"
+        >
+          {cities.map(c => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <div className="flex rounded-xl overflow-hidden border-[1.5px] border-[var(--warm-border)]">
+          <button
+            onClick={() => { setCommType("percentage"); setConfirmed(false); }}
+            className="px-3 py-2 text-xs font-bold transition-all"
+            style={commType === "percentage" ? { background: "var(--terra)", color: "#000" } : { background: "var(--cream)", color: "var(--muted-warm)" }}
+            data-testid="button-bulk-type-percentage"
+          >%</button>
+          <button
+            onClick={() => { setCommType("fixed"); setConfirmed(false); }}
+            className="px-3 py-2 text-xs font-bold transition-all"
+            style={commType === "fixed" ? { background: "var(--terra)", color: "#000" } : { background: "var(--cream)", color: "var(--muted-warm)" }}
+            data-testid="button-bulk-type-fixed"
+          >₹</button>
+        </div>
+        <input
+          type="number"
+          min="0"
+          max={commType === "percentage" ? "100" : undefined}
+          value={commValue}
+          onChange={e => { setCommValue(e.target.value); setConfirmed(false); }}
+          placeholder={commType === "percentage" ? "e.g. 10" : "e.g. 5000"}
+          className="w-24 px-3 py-2 rounded-xl text-xs font-mono border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)] transition-all"
+          data-testid="input-bulk-value"
+        />
+      </div>
+      {commValue && !confirmed && (
+        <button
+          onClick={() => setConfirmed(true)}
+          className="w-full py-2 rounded-xl text-xs font-bold transition-all"
+          style={{ background: "rgba(var(--terra-rgb),0.1)", color: "var(--terra)", border: "1.5px solid var(--terra)" }}
+          data-testid="button-bulk-confirm-preview"
+        >
+          Apply {label} to all clubs in {city}
+        </button>
+      )}
+      {confirmed && (
+        <div className="rounded-xl p-3 flex items-center justify-between gap-3" style={{ background: "rgba(220,38,38,0.06)", border: "1.5px solid rgba(220,38,38,0.2)" }}>
+          <p className="text-xs font-semibold" style={{ color: "#b91c1c" }}>
+            This will overwrite commission for every club in {city}. Continue?
+          </p>
+          <div className="flex gap-2 shrink-0">
+            <button
+              onClick={() => setConfirmed(false)}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold"
+              style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)" }}
+              data-testid="button-bulk-cancel"
+            >No</button>
+            <button
+              onClick={() => bulkMutation.mutate()}
+              disabled={bulkMutation.isPending}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50"
+              style={{ background: "#dc2626", color: "#fff" }}
+              data-testid="button-bulk-apply"
+            >
+              {bulkMutation.isPending ? "Applying…" : "Yes, apply"}
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

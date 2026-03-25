@@ -241,6 +241,7 @@ export interface IStorage {
     revenueByCity: Array<{ city: string; totalVolume: number; platformEarned: number }>;
   }>;
   updateClubCommission(clubId: string, data: { commissionType: string; commissionValue: number; commissionSetByAdmin: boolean; commissionNote?: string }): Promise<Club | undefined>;
+  bulkUpdateCommissionByCity(city: string, data: { commissionType: string; commissionValue: number }): Promise<number>;
   updateClubPayoutSetup(clubId: string, data: { razorpayContactId?: string; razorpayFundAccountId?: string; bankAccountName?: string; bankAccountNumber?: string; bankIfsc?: string; upiId?: string; payoutMethod?: string; payoutsEnabled?: boolean }): Promise<Club | undefined>;
   getUserPaymentHistory(userId: string): Promise<(PlatformTransaction & { eventTitle: string; clubName: string; ticketTypeName: string | null })[]>;
   getCities(): Promise<PlatformCity[]>;

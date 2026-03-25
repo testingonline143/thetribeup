@@ -637,6 +637,15 @@ export const clubsStorage = {
     return updated;
   },
 
+  async bulkUpdateCommissionByCity(city: string, data: { commissionType: string; commissionValue: number }): Promise<number> {
+    const result = await db.update(clubs).set({
+      commissionType: data.commissionType,
+      commissionValue: data.commissionValue,
+      commissionSetByAdmin: true,
+    }).where(eq(clubs.city, city)).returning({ id: clubs.id });
+    return result.length;
+  },
+
   async updateClubPayoutSetup(clubId: string, data: { razorpayContactId?: string; razorpayFundAccountId?: string; bankAccountName?: string; bankAccountNumber?: string; bankIfsc?: string; upiId?: string; payoutMethod?: string; payoutsEnabled?: boolean }): Promise<Club | undefined> {
     const [updated] = await db.update(clubs).set(data).where(eq(clubs.id, clubId)).returning();
     return updated;
