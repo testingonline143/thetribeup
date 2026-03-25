@@ -486,6 +486,42 @@ export function registerAdminRoutes(
     }
   });
 
+  app.get("/api/admin/payments/export", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const status = req.query.status ? String(req.query.status) : undefined;
+      const search = req.query.search ? String(req.query.search).trim() : undefined;
+      const fromDate = req.query.fromDate ? String(req.query.fromDate) : undefined;
+      const toDate = req.query.toDate ? String(req.query.toDate) : undefined;
+
+      const { total } = await storage.getPlatformTransactions({ status, search, fromDate, toDate, page: 1, limit: 1 });
+      const { transactions } = await storage.getPlatformTransactions({ status, search, fromDate, toDate, page: 1, limit: Math.max(total, 1) });
+
+      const escape = (v: string) => `"${(v ?? "").replace(/"/g, '""')}"`;
+      const headers = ["Date", "User", "Event", "Club", "Ticket", "Total (₹)", "Platform Fee (₹)", "Organiser (₹)", "Status", "Payment ID"];
+      const rows = transactions.map(tx => [
+        new Date(tx.createdAt).toLocaleString("en-IN"),
+        tx.userName ?? "",
+        tx.eventTitle ?? "",
+        tx.clubName ?? "",
+        tx.ticketTypeName ?? "",
+        (tx.totalAmount / 100).toFixed(2),
+        (tx.platformFee / 100).toFixed(2),
+        (tx.baseAmount / 100).toFixed(2),
+        tx.status,
+        tx.razorpayPaymentId,
+      ]);
+
+      const csv = [headers, ...rows].map(r => r.map(escape).join(",")).join("\n");
+      const filename = `cultfam-payments-${new Date().toISOString().slice(0, 10)}.csv`;
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.send("\uFEFF" + csv);
+    } catch (err) {
+      console.error("Error exporting admin payments CSV:", err);
+      res.status(500).json({ message: "Failed to export payments" });
+    }
+  });
+
   app.get("/api/cities", async (_req, res) => {
     try {
       const cities = await storage.getCities();

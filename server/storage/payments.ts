@@ -73,7 +73,7 @@ export const paymentsStorage = {
       createdAt: platformTransactions.createdAt,
       eventTitle: events.title,
       clubName: clubs.name,
-      userName: users.firstName,
+      userName: sql<string | null>`trim(concat(${users.firstName}, ' ', coalesce(${users.lastName}, '')))`,
       ticketTypeName: eventTicketTypes.name,
     })
       .from(platformTransactions)

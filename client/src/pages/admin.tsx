@@ -2218,22 +2218,20 @@ function PaymentsTab() {
             <button
               onClick={async () => {
                 try {
-                  const exportParams = buildParams({ page: "1", limit: "10000" });
-                  const res = await apiRequest("GET", `/api/admin/payments?${exportParams}`);
-                  const allData = await res.json();
-                  const rows = (allData.transactions as AdminTransaction[]).map(tx => [
-                    new Date(tx.createdAt).toLocaleString("en-IN"),
-                    tx.userName || tx.userId,
-                    tx.eventTitle || tx.eventId,
-                    tx.clubName || tx.clubId,
-                    tx.ticketTypeName || "",
-                    String(tx.totalAmount / 100),
-                    String(tx.platformFee / 100),
-                    String(tx.baseAmount / 100),
-                    tx.status,
-                    tx.razorpayPaymentId,
-                  ]);
-                  downloadCSV("cultfam-payments.csv", rows, ["Date", "User", "Event", "Club", "Ticket", "Total (₹)", "Platform Fee (₹)", "Organiser (₹)", "Status", "Payment ID"]);
+                  const exportParams = new URLSearchParams();
+                  if (statusFilter !== "all") exportParams.set("status", statusFilter);
+                  if (debouncedSearch) exportParams.set("search", debouncedSearch);
+                  if (fromDate) exportParams.set("fromDate", fromDate);
+                  if (toDate) exportParams.set("toDate", toDate);
+                  const res = await apiRequest("GET", `/api/admin/payments/export?${exportParams}`);
+                  if (!res.ok) { toast({ title: "Export failed", variant: "destructive" }); return; }
+                  const blob = await res.blob();
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = `cultfam-payments-${new Date().toISOString().slice(0, 10)}.csv`;
+                  a.click();
+                  URL.revokeObjectURL(url);
                 } catch { toast({ title: "Export failed", variant: "destructive" }); }
               }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all hover:opacity-80"
