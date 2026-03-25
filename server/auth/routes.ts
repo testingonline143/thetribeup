@@ -3,6 +3,7 @@ import passport from "passport";
 import { authStorage } from "./storage";
 import { isAuthenticated } from "./supabase";
 import { hashPassword, generateToken } from "./crypto";
+import { sendPasswordResetEmail } from "../email";
 
 export function registerAuthRoutes(app: Express): void {
   app.post("/api/auth/register", async (req, res) => {
@@ -86,7 +87,7 @@ export function registerAuthRoutes(app: Express): void {
         ? `https://${domain}/reset-password?token=${token}`
         : `${req.protocol}://${req.get("host")}/reset-password?token=${token}`;
 
-      console.log(`[auth] Password reset link for ${email}: ${resetUrl}`);
+      await sendPasswordResetEmail(email, resetUrl);
 
       return res.json({ ok: true });
     } catch (err: any) {
