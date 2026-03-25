@@ -1573,10 +1573,13 @@ function EventsTab() {
   );
 }
 
+type AdminJoinRequest = JoinRequest & { clubCreatorUserId?: string | null };
+
 function JoinRequestsTab() {
   const { toast } = useToast();
+  const { user: currentUser } = useAuth();
 
-  const { data: requests = [], isLoading, error } = useQuery<JoinRequest[]>({
+  const { data: requests = [], isLoading, error } = useQuery<AdminJoinRequest[]>({
     queryKey: ["/api/admin/join-requests"],
     retry: false,
   });
@@ -1629,9 +1632,10 @@ function JoinRequestsTab() {
     return { bg: "rgba(201,168,76,0.12)", color: "var(--gold)" };
   };
 
-  const renderRequest = (req: JoinRequest) => {
+  const renderRequest = (req: AdminJoinRequest) => {
     const ss = statusStyle(req.status);
     const isPending = req.status === "pending" && !req.markedDone;
+    const isOwnClub = currentUser?.id && req.clubCreatorUserId === currentUser.id;
 
     return (
       <div
@@ -1664,7 +1668,7 @@ function JoinRequestsTab() {
             </div>
           </div>
 
-          {isPending && (
+          {isPending && isOwnClub && (
             <div className="flex items-center gap-2 mt-3">
               <button
                 onClick={() => approveMutation.mutate({ id: req.id, clubId: req.clubId })}
@@ -1684,6 +1688,12 @@ function JoinRequestsTab() {
               >
                 <XCircle className="w-4 h-4" /> Reject
               </button>
+            </div>
+          )}
+
+          {isPending && !isOwnClub && (
+            <div className="mt-3 px-1">
+              <span className="text-[11px]" style={{ color: "#444" }}>Managed by the club's organizer</span>
             </div>
           )}
 

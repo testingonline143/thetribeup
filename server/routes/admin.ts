@@ -24,7 +24,13 @@ export function registerAdminRoutes(
   app.get("/api/admin/join-requests", isAuthenticated, isAdmin, async (_req, res) => {
     try {
       const requests = await storage.getJoinRequests();
-      res.json(requests);
+      const clubs = await storage.getClubs();
+      const clubCreatorMap = new Map(clubs.map(c => [c.id, c.creatorUserId ?? null]));
+      const enriched = requests.map(r => ({
+        ...r,
+        clubCreatorUserId: clubCreatorMap.get(r.clubId) ?? null,
+      }));
+      res.json(enriched);
     } catch (err) {
       console.error("Error fetching join requests:", err);
       res.status(500).json({ message: "Failed to fetch join requests" });
@@ -46,6 +52,9 @@ export function registerAdminRoutes(
     try {
       const { clubId } = req.body;
       if (!clubId) return res.status(400).json({ message: "clubId required" });
+      const userId = req.user?.claims?.sub;
+      const canManage = await storage.isClubManager(clubId, userId);
+      if (!canManage) return res.status(403).json({ message: "You can only approve members for clubs you manage" });
       const updated = await storage.approveJoinRequestWithFoundingCheck(req.params.id, clubId);
       if (!updated) return res.status(404).json({ message: "Request not found" });
       if (updated.userId) {
@@ -66,8 +75,13 @@ export function registerAdminRoutes(
     }
   });
 
-  app.post("/api/admin/join-requests/:id/reject", isAuthenticated, isAdmin, async (req, res) => {
+  app.post("/api/admin/join-requests/:id/reject", isAuthenticated, isAdmin, async (req: any, res) => {
     try {
+      const request = await storage.getJoinRequest(req.params.id as string);
+      if (!request) return res.status(404).json({ message: "Request not found" });
+      const userId = req.user?.claims?.sub;
+      const canManage = await storage.isClubManager(request.clubId, userId);
+      if (!canManage) return res.status(403).json({ message: "You can only reject members for clubs you manage" });
       const updated = await storage.rejectJoinRequest(req.params.id as string);
       if (!updated) return res.status(404).json({ message: "Request not found" });
       if (updated.userId) {
