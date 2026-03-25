@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
-import { ArrowLeft, IndianRupee, CheckCircle2, Clock, XCircle, Ticket, Download } from "lucide-react";
+import { ArrowLeft, IndianRupee, CheckCircle2, Clock, XCircle, Ticket } from "lucide-react";
 
 interface UserPayment {
   id: string;
@@ -24,39 +24,25 @@ function fmt(paise: number) {
 }
 
 function StatusBadge({ status }: { status: string }) {
-  if (status === "transferred" || status === "pending") {
+  if (status === "transferred") {
     return (
       <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200" data-testid="badge-paid">
         <CheckCircle2 className="w-2.5 h-2.5" /> Paid
       </span>
     );
   }
+  if (status === "pending") {
+    return (
+      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200" data-testid="badge-pending">
+        <Clock className="w-2.5 h-2.5" /> Pending
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200" data-testid="badge-failed">
-      <XCircle className="w-2.5 h-2.5" /> Payment Failed
+      <XCircle className="w-2.5 h-2.5" /> Failed
     </span>
   );
-}
-
-function downloadPaymentsCSV(payments: UserPayment[]) {
-  const escape = (v: string) => `"${(v ?? "").replace(/"/g, '""')}"`;
-  const headers = ["Date", "Event", "Club", "Ticket Type", "Amount Paid (₹)", "Payment ID"];
-  const rows = payments.map(p => [
-    new Date(p.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
-    p.eventTitle,
-    p.clubName,
-    p.ticketTypeName ?? "",
-    (p.totalAmount / 100).toFixed(2),
-    p.razorpayPaymentId,
-  ]);
-  const csv = [headers, ...rows].map(r => r.map(escape).join(",")).join("\n");
-  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `my-payments-${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
 }
 
 export default function MyPayments() {
@@ -85,18 +71,7 @@ export default function MyPayments() {
           >
             <ArrowLeft className="w-4 h-4 text-foreground" />
           </button>
-          <h1 className="font-display text-xl font-bold text-foreground flex-1">My Payments</h1>
-          {payments.length > 0 && (
-            <button
-              onClick={() => downloadPaymentsCSV(payments)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all hover:opacity-80"
-              style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: "var(--muted-warm)" }}
-              data-testid="button-download-csv"
-            >
-              <Download className="w-3.5 h-3.5" />
-              CSV
-            </button>
-          )}
+          <h1 className="font-display text-xl font-bold text-foreground">My Payments</h1>
         </div>
 
         {isLoading ? (
