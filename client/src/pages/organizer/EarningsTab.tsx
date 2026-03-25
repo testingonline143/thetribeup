@@ -833,10 +833,10 @@ export default function EarningsTab({ club }: { club: Club }) {
                     </div>
                     <div className="text-[10px] mt-0.5 flex items-center gap-1.5 flex-wrap" style={{ color: "var(--muted-warm)" }}>
                       <span>{new Date(tx.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
-                      {(tx as any).ticketTypeName && (
+                      {tx.ticketTypeName && (
                         <>
                           <CircleDot className="w-2 h-2 opacity-40" />
-                          <span>{(tx as any).ticketTypeName}</span>
+                          <span>{tx.ticketTypeName}</span>
                         </>
                       )}
                       <CircleDot className="w-2 h-2 opacity-40" />
