@@ -1,28 +1,29 @@
 import { motion } from "framer-motion";
 import { Star, MapPin, Users, Sparkles } from "lucide-react";
 
+const AMBER = "#E8A020";
+const TEXT = "#F5EDD8";
+const BG = "#0F0C09";
+const SURFACE = "#1A1510";
+
 const BENEFITS = [
   {
     icon: Star,
-    color: "#facc15",
     label: "Founding Member status",
     desc: "Early members shape the culture, the vibe, and the rules of every club they join. That's not something you can buy later.",
   },
   {
     icon: MapPin,
-    color: "#a78bfa",
     label: "First in your city",
     desc: "Most Indian cities have zero hobby clubs online. Whoever joins first owns that identity. Be that person.",
   },
   {
     icon: Users,
-    color: "#34d399",
     label: "Real humans. Real meetups.",
     desc: "No algorithm, no infinite scroll. Just a group chat, a time, and a place you'll actually look forward to.",
   },
   {
     icon: Sparkles,
-    color: "#60a5fa",
     label: "Free forever for members",
     desc: "Members never pay to join. No subscription, no paywall — the club organizer handles costs if any arise.",
   },
@@ -32,7 +33,7 @@ export function LandingStats() {
   return (
     <section
       className="py-16 sm:py-20"
-      style={{ background: "#000000" }}
+      style={{ background: BG, borderTop: "1px solid rgba(200,155,80,0.08)" }}
       data-testid="section-stats"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
@@ -46,9 +47,9 @@ export function LandingStats() {
           <div
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-bold tracking-widest uppercase mb-4"
             style={{
-              background: "rgba(250,204,21,0.08)",
-              border: "1px solid rgba(250,204,21,0.2)",
-              color: "#facc15",
+              background: "rgba(232,160,32,0.08)",
+              border: "1px solid rgba(232,160,32,0.2)",
+              color: AMBER,
             }}
             data-testid="badge-early-access"
           >
@@ -59,7 +60,7 @@ export function LandingStats() {
             className="font-display font-extrabold"
             style={{
               fontSize: "clamp(26px, 4vw, 38px)",
-              color: "#FAFAFA",
+              color: TEXT,
               letterSpacing: "-0.5px",
             }}
             data-testid="text-stats-heading"
@@ -68,7 +69,7 @@ export function LandingStats() {
           </h2>
           <p
             className="mt-3 text-[14px] max-w-lg mx-auto"
-            style={{ color: "rgba(255,255,255,0.4)" }}
+            style={{ color: "rgba(245,237,216,0.42)" }}
           >
             We're intentionally small. The founding members of every club define its identity — that slot disappears once they're full.
           </p>
@@ -86,28 +87,28 @@ export function LandingStats() {
                 transition={{ duration: 0.45, delay: i * 0.08 }}
                 className="flex gap-4 p-5 rounded-2xl"
                 style={{
-                  background: "#0f0f0f",
-                  border: "1px solid rgba(255,255,255,0.06)",
+                  background: SURFACE,
+                  border: "1px solid rgba(200,155,80,0.1)",
                 }}
                 data-testid={`card-benefit-${i}`}
               >
                 <div
                   className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
-                  style={{ background: `${b.color}15`, border: `1px solid ${b.color}28` }}
+                  style={{ background: "rgba(232,160,32,0.1)", border: "1px solid rgba(232,160,32,0.2)" }}
                 >
-                  <Icon style={{ width: 18, height: 18, color: b.color }} />
+                  <Icon style={{ width: 18, height: 18, color: AMBER }} />
                 </div>
                 <div>
                   <div
                     className="text-[14px] font-bold mb-1"
-                    style={{ color: "#FAFAFA" }}
+                    style={{ color: TEXT }}
                     data-testid={`text-benefit-label-${i}`}
                   >
                     {b.label}
                   </div>
                   <div
                     className="text-[13px] leading-relaxed"
-                    style={{ color: "rgba(255,255,255,0.42)" }}
+                    style={{ color: "rgba(245,237,216,0.42)" }}
                     data-testid={`text-benefit-desc-${i}`}
                   >
                     {b.desc}

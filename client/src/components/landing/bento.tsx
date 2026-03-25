@@ -82,7 +82,7 @@ export function LandingBento() {
   return (
     <section
       className="py-16 sm:py-24"
-      style={{ background: "#050505" }}
+      style={{ background: "#140F0A", borderTop: "1px solid rgba(200,155,80,0.08)" }}
       data-testid="section-bento"
     >
       <div className="max-w-5xl mx-auto">
@@ -95,13 +95,13 @@ export function LandingBento() {
         >
           <div
             className="text-[11px] font-bold tracking-widest uppercase mb-3"
-            style={{ color: "rgba(96,165,250,0.8)" }}
+            style={{ color: "rgba(232,160,32,0.65)" }}
           >
             Browse by category
           </div>
           <h2
             className="font-display font-extrabold"
-            style={{ fontSize: "clamp(26px, 4vw, 40px)", color: "#FAFAFA", letterSpacing: "-0.5px" }}
+            style={{ fontSize: "clamp(26px, 4vw, 40px)", color: "#F5EDD8", letterSpacing: "-0.5px" }}
             data-testid="text-bento-heading"
           >
             Clubs for every kind of person

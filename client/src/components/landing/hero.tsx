@@ -1,196 +1,28 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { Mountain, Camera, Bike, Music, ChefHat, Users, MapPin, ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLogin } from "@/hooks/use-login";
 import { useQuery } from "@tanstack/react-query";
 import type { PlatformCity } from "@shared/schema";
 import { CITIES } from "@shared/schema";
 
-const MOCK_CARDS = [
-  {
-    icon: Mountain,
-    label: "Hyd Trekkers",
-    members: 234,
-    city: "Hyderabad",
-    color: "#34d399",
-    bg: "linear-gradient(135deg, #052e16 0%, #064e3b 100%)",
-    border: "rgba(52,211,153,0.2)",
-  },
-  {
-    icon: Camera,
-    label: "Mumbai Lens",
-    members: 189,
-    city: "Mumbai",
-    color: "#60a5fa",
-    bg: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)",
-    border: "rgba(96,165,250,0.2)",
-  },
-  {
-    icon: Bike,
-    label: "BLR Cyclists",
-    members: 312,
-    city: "Bangalore",
-    color: "#a78bfa",
-    bg: "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 100%)",
-    border: "rgba(167,139,250,0.2)",
-  },
-  {
-    icon: Music,
-    label: "Chennai Jams",
-    members: 98,
-    city: "Chennai",
-    color: "#fb923c",
-    bg: "linear-gradient(135deg, #1c0a00 0%, #7c2d12 100%)",
-    border: "rgba(251,146,60,0.2)",
-  },
-  {
-    icon: ChefHat,
-    label: "Pune Food Tribe",
-    members: 156,
-    city: "Pune",
-    color: "#f472b6",
-    bg: "linear-gradient(135deg, #1a0019 0%, #701a75 100%)",
-    border: "rgba(244,114,182,0.2)",
-  },
-];
-
-type CardMeta = { top: string; left?: string; right?: string; depth: number; rotate: number; delay: number };
-
-const CARD_META: CardMeta[] = [
-  { top: "12%", left: "3%",  depth: 0.04, rotate: -4,  delay: 0 },
-  { top: "52%", left: "1%",  depth: 0.06, rotate: -2,  delay: 0.15 },
-  { top: "30%", right: "3%", depth: 0.05, rotate: 3,   delay: 0.08 },
-  { top: "64%", right: "2%", depth: 0.03, rotate: -3,  delay: 0.22 },
-  { top: "80%", left: "5%",  depth: 0.035, rotate: 2,  delay: 0.3 },
-];
-
-function FloatingCard({
-  card,
-  meta,
-  mouseX,
-  mouseY,
-}: {
-  card: (typeof MOCK_CARDS)[number];
-  meta: CardMeta;
-  mouseX: number;
-  mouseY: number;
-}) {
-  const Icon = card.icon;
-  const dx = mouseX * meta.depth * 40;
-  const dy = mouseY * meta.depth * 40;
-
-  const posStyle: React.CSSProperties = {
-    position: "absolute",
-    top: meta.top,
-    left: meta.left,
-    right: meta.right,
-  };
-
-  return (
-    <motion.div
-      style={posStyle}
-      className="hidden lg:block pointer-events-none select-none"
-      initial={{ opacity: 0, scale: 0.85 }}
-      animate={{
-        opacity: 1,
-        scale: 1,
-        x: dx,
-        y: dy,
-        rotate: meta.rotate,
-      }}
-      transition={{
-        opacity: { duration: 0.6, delay: meta.delay + 0.6 },
-        scale:   { duration: 0.5, delay: meta.delay + 0.6 },
-        x:       { type: "spring", stiffness: 60, damping: 20 },
-        y:       { type: "spring", stiffness: 60, damping: 20 },
-        rotate:  { duration: 0 },
-      }}
-    >
-      <div
-        style={{
-          width: 172,
-          background: card.bg,
-          border: `1px solid ${card.border}`,
-          borderRadius: 16,
-          padding: "14px 16px",
-          backdropFilter: "blur(12px)",
-          boxShadow: `0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px ${card.border}`,
-        }}
-      >
-        <div className="flex items-center gap-2 mb-2">
-          <div
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: 8,
-              background: `${card.color}22`,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Icon style={{ width: 15, height: 15, color: card.color }} strokeWidth={1.8} />
-          </div>
-          <span
-            style={{ fontSize: 11, fontWeight: 700, color: "#FAFAFA", lineHeight: 1.2 }}
-          >
-            {card.label}
-          </span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span
-            style={{ fontSize: 10, color: "rgba(255,255,255,0.4)", display: "flex", alignItems: "center", gap: 3 }}
-          >
-            <Users style={{ width: 9, height: 9 }} />
-            {card.members} members
-          </span>
-          <span
-            style={{ fontSize: 10, color: "rgba(255,255,255,0.3)", display: "flex", alignItems: "center", gap: 2 }}
-          >
-            <MapPin style={{ width: 8, height: 8 }} />
-            {card.city}
-          </span>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
+const AMBER = "#E8A020";
+const TEXT = "#F5EDD8";
+const TEXT_MUTED = "rgba(245,237,216,0.5)";
 
 export function LandingHero() {
   const [, navigate] = useLocation();
   const { user } = useAuth();
   const { login } = useLogin();
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
-  const heroRef = useRef<HTMLElement>(null);
 
   const { data: cityData } = useQuery<PlatformCity[]>({ queryKey: ["/api/cities"] });
-  const cityNames: string[] = cityData?.map(c => c.name) ?? [...CITIES];
-
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    const rect = heroRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    setMouse({
-      x: (e.clientX - cx) / (rect.width / 2),
-      y: (e.clientY - cy) / (rect.height / 2),
-    });
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [handleMouseMove]);
+  const cities: string[] = cityData?.map(c => c.name).slice(0, 8) ?? [...CITIES].slice(0, 8);
 
   function handleExploreClubs() {
-    if (user) {
-      navigate(user.quizCompleted ? "/explore" : "/onboarding");
-    } else {
-      sessionStorage.setItem("redirectAfterAuth", "/onboarding");
-      login("/onboarding");
-    }
+    if (user) navigate(user.quizCompleted ? "/explore" : "/onboarding");
+    else { sessionStorage.setItem("redirectAfterAuth", "/onboarding"); login("/onboarding"); }
   }
 
   function handleStartClub() {
@@ -200,178 +32,148 @@ export function LandingHero() {
 
   return (
     <section
-      id="hero"
-      ref={heroRef}
-      className="relative min-h-[100vh] flex flex-col items-center justify-center px-4 sm:px-6 overflow-hidden"
-      style={{ background: "#000000" }}
+      className="relative flex flex-col items-center justify-center min-h-[100vh] overflow-hidden"
+      style={{ background: "#0F0C09" }}
+      data-testid="section-hero"
     >
+      {/* Warm amber radial spotlight from bottom */}
       <div
-        className="absolute pointer-events-none"
+        className="absolute bottom-0 left-0 right-0 pointer-events-none"
         style={{
-          width: 700, height: 700,
-          top: "-15%", left: "-10%",
-          background: "radial-gradient(ellipse, rgba(124,58,237,0.22) 0%, transparent 70%)",
-          animation: "orb-float-1 18s ease-in-out infinite",
-          filter: "blur(60px)",
-        }}
-        aria-hidden="true"
-      />
-      <div
-        className="absolute pointer-events-none"
-        style={{
-          width: 600, height: 600,
-          bottom: "-10%", right: "-8%",
-          background: "radial-gradient(ellipse, rgba(249,115,22,0.18) 0%, transparent 70%)",
-          animation: "orb-float-2 22s ease-in-out infinite",
-          filter: "blur(60px)",
-        }}
-        aria-hidden="true"
-      />
-      <div
-        className="absolute pointer-events-none"
-        style={{
-          width: 500, height: 500,
-          top: "30%", right: "20%",
-          background: "radial-gradient(ellipse, rgba(14,165,233,0.12) 0%, transparent 70%)",
-          animation: "orb-float-3 15s ease-in-out infinite",
-          filter: "blur(50px)",
+          height: "55%",
+          background: "radial-gradient(ellipse 90% 70% at 50% 110%, rgba(232,160,32,0.1) 0%, transparent 70%)",
         }}
         aria-hidden="true"
       />
 
+      {/* Subtle warm texture accent — top right */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="absolute top-0 right-0 pointer-events-none"
         style={{
-          backgroundImage: "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.03) 1px, transparent 0)",
-          backgroundSize: "40px 40px",
+          width: 400,
+          height: 400,
+          background: "radial-gradient(ellipse at 100% 0%, rgba(196,80,26,0.05) 0%, transparent 60%)",
         }}
         aria-hidden="true"
       />
 
-      {MOCK_CARDS.map((card, i) => (
-        <FloatingCard
-          key={card.label}
-          card={card}
-          meta={CARD_META[i] ?? CARD_META[0]}
-          mouseX={mouse.x}
-          mouseY={mouse.y}
-        />
-      ))}
-
-      <div className="relative z-10 text-center max-w-[780px] mx-auto">
+      <div className="relative z-10 flex flex-col items-center text-center w-full max-w-5xl mx-auto px-4 sm:px-6 pt-24 pb-16">
+        {/* Badge */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-8 text-[11px] font-bold tracking-widest uppercase"
+          className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full mb-10 text-[11px] font-bold tracking-[0.12em] uppercase"
           style={{
-            background: "rgba(124,58,237,0.12)",
-            border: "1px solid rgba(124,58,237,0.3)",
-            color: "#a78bfa",
+            background: "rgba(232,160,32,0.08)",
+            border: "1px solid rgba(232,160,32,0.2)",
+            color: AMBER,
           }}
+          data-testid="badge-hero"
         >
           <span
-            className="w-1.5 h-1.5 rounded-full animate-pulse"
-            style={{ background: "#a78bfa" }}
+            className="w-1.5 h-1.5 rounded-full"
+            style={{ background: AMBER }}
           />
-          India's Hobby Club Platform
+          India's hobby club platform
         </motion.div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 36 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          className="font-display font-black leading-[1.0] tracking-tight mb-6"
-          style={{ fontSize: "clamp(42px, 8vw, 88px)" }}
-          data-testid="text-hero-headline"
-        >
-          <span style={{ color: "#FFFFFF" }}>Find your tribe.</span>
-          <br />
-          <span
-            style={{
-              background: "linear-gradient(135deg, #a78bfa 0%, #60a5fa 50%, #34d399 100%)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-            }}
-          >
-            In your city.
-          </span>
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.38 }}
-          className="max-w-[480px] mx-auto mb-10 leading-relaxed"
-          style={{ fontSize: "clamp(15px, 2vw, 19px)", color: "rgba(255,255,255,0.5)" }}
-          data-testid="text-hero-subheadline"
-        >
-          We're just getting started — and that's exactly the right time to join. Real people, real meetups — no algorithm, just your people.
-        </motion.p>
-
+        {/* Bebas Neue headline */}
         <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.18 }}
+          className="font-mono leading-[0.92] tracking-wider mb-8 select-none"
+          style={{ fontSize: "clamp(68px, 15vw, 148px)" }}
+          data-testid="text-hero-headline"
+          aria-label="Find your tribe. In your city."
+        >
+          <div style={{ color: TEXT }}>FIND YOUR</div>
+          <div style={{ color: AMBER }}>TRIBE.</div>
+        </motion.div>
+
+        {/* Sub-headline */}
+        <motion.p
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.52 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+          className="max-w-[440px] mx-auto mb-10 leading-relaxed"
+          style={{ fontSize: "clamp(15px, 2vw, 17px)", color: TEXT_MUTED }}
+          data-testid="text-hero-subheadline"
+        >
+          Real hobby clubs. Real meetups. Real people — in your city, waiting to meet you.
+        </motion.p>
+
+        {/* CTAs */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.42 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-14"
         >
           <button
             onClick={handleExploreClubs}
             className="group inline-flex items-center gap-2 rounded-full px-8 py-4 text-sm font-bold transition-all duration-200"
             style={{
-              background: "linear-gradient(135deg, #7c3aed, #4f46e5)",
-              color: "white",
-              boxShadow: "0 4px 32px rgba(124,58,237,0.45), 0 0 0 1px rgba(124,58,237,0.3)",
+              background: AMBER,
+              color: "#0F0C09",
+              boxShadow: "0 4px 28px rgba(232,160,32,0.3)",
             }}
-            data-testid="button-explore-clubs"
+            data-testid="button-hero-explore"
           >
             Explore Clubs
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </button>
           <button
             onClick={handleStartClub}
-            className="rounded-full px-8 py-4 text-sm font-semibold transition-all duration-200"
+            className="inline-flex items-center gap-2 rounded-full px-8 py-4 text-sm font-bold transition-all duration-200"
             style={{
-              background: "rgba(255,255,255,0.05)",
-              border: "1px solid rgba(255,255,255,0.12)",
-              color: "rgba(255,255,255,0.8)",
+              background: "transparent",
+              border: "1px solid rgba(245,237,216,0.15)",
+              color: "rgba(245,237,216,0.7)",
             }}
-            data-testid="button-start-club"
+            data-testid="button-hero-start"
           >
             Start a Club
           </button>
         </motion.div>
 
+        {/* City pills */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.75 }}
+          transition={{ duration: 0.6, delay: 0.55 }}
           className="flex flex-wrap items-center justify-center gap-2"
+          data-testid="group-hero-cities"
         >
-          {cityNames.slice(0, 8).map((city) => (
+          <span
+            className="text-[11px] font-medium tracking-wide mr-1"
+            style={{ color: "rgba(245,237,216,0.25)" }}
+          >
+            Live in
+          </span>
+          {cities.map((city) => (
             <span
               key={city}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-medium tracking-wide"
+              className="text-[11px] font-medium px-3 py-1 rounded-full"
               style={{
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                color: "rgba(255,255,255,0.35)",
+                background: "rgba(232,160,32,0.07)",
+                border: "1px solid rgba(232,160,32,0.15)",
+                color: "rgba(245,237,216,0.45)",
               }}
-              data-testid={`pill-city-${city.toLowerCase()}`}
+              data-testid={`pill-hero-city-${city.toLowerCase().replace(/\s+/g, "-")}`}
             >
-              <MapPin style={{ width: 8, height: 8 }} />
               {city}
             </span>
           ))}
+          <span
+            className="text-[11px] font-medium"
+            style={{ color: "rgba(245,237,216,0.2)" }}
+          >
+            & more
+          </span>
         </motion.div>
       </div>
-
-      <div
-        className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none"
-        style={{ background: "linear-gradient(to bottom, transparent, #000000)" }}
-        aria-hidden="true"
-      />
     </section>
   );
 }
