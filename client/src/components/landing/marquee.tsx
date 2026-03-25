@@ -1,4 +1,5 @@
-import { CATEGORY_EMOJI, CATEGORIES } from "@shared/schema";
+import { motion } from "framer-motion";
+import { CATEGORY_EMOJI } from "@shared/schema";
 
 const ROW1 = ["Trekking", "Photography", "Cycling", "Books", "Fitness", "Art", "Music", "Gaming", "Cooking", "Yoga"];
 const ROW2 = ["Dance", "Football", "Cricket", "Chess", "Poetry", "Astronomy", "Pottery", "Running", "Swimming", "Theatre"];
@@ -53,7 +54,13 @@ export function LandingMarquee() {
       style={{ background: "#000000" }}
       data-testid="section-marquee"
     >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center mb-8">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 0.5 }}
+        className="max-w-5xl mx-auto px-4 sm:px-6 text-center mb-8"
+      >
         <div
           className="text-[11px] font-bold tracking-widest uppercase mb-3"
           style={{ color: "rgba(167,139,250,0.7)" }}
@@ -67,12 +74,18 @@ export function LandingMarquee() {
         >
           What's your thing?
         </h2>
-      </div>
+      </motion.div>
 
-      <div className="flex flex-col gap-3">
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.6, delay: 0.15 }}
+        className="flex flex-col gap-3"
+      >
         <MarqueeRow items={ROW1} direction="left"  speed={40} />
         <MarqueeRow items={ROW2} direction="right" speed={36} />
-      </div>
+      </motion.div>
     </section>
   );
 }

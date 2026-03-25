@@ -76,12 +76,13 @@ function MockDashboard() {
                 <span className="text-[12px]" style={{ color: "rgba(255,255,255,0.7)" }}>{name}</span>
               </div>
               <div className="flex gap-1.5">
-                <button
+                <span
                   className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
                   style={{ background: "rgba(52,211,153,0.15)", color: "#34d399", border: "1px solid rgba(52,211,153,0.2)" }}
+                  data-testid="badge-mock-approve"
                 >
                   Approve
-                </button>
+                </span>
               </div>
             </div>
           ))}
