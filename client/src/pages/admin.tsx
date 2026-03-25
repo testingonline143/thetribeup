@@ -3102,6 +3102,16 @@ interface AdminCity {
   displayOrder: number;
 }
 
+function parseCityError(err: Error, fallback: string): string {
+  try {
+    const jsonPart = err.message.replace(/^\d+:\s*/, "");
+    const parsed = JSON.parse(jsonPart) as { message?: string };
+    return parsed.message || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 function CitiesTab() {
   const { toast } = useToast();
   const [newCityName, setNewCityName] = useState("");
@@ -3112,27 +3122,29 @@ function CitiesTab() {
     queryKey: ["/api/admin/cities"],
   });
 
-  const { data: cityStats = [] } = useQuery<{ city: string; count: number }[]>({
+  const { data: analyticsData } = useQuery<AdminAnalytics>({
     queryKey: ["/api/admin/analytics"],
-    select: (d: any) => d?.cityCounts ?? [],
   });
 
   const clubCountMap: Record<string, number> = {};
-  for (const s of cityStats) {
+  for (const s of analyticsData?.cityCounts ?? []) {
     clubCountMap[s.city] = s.count;
   }
+
+  const invalidateCityQueries = () => {
+    queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/cities"] });
+  };
 
   const addMutation = useMutation({
     mutationFn: () => apiRequest("POST", "/api/admin/cities", { name: newCityName.trim() }),
     onSuccess: () => {
       setNewCityName("");
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
+      invalidateCityQueries();
       toast({ title: "City added" });
     },
-    onError: async (err: any) => {
-      let msg = "Failed to add city";
-      try { const d = await (err as any).json?.(); msg = d?.message || msg; } catch {}
-      toast({ title: msg, variant: "destructive" });
+    onError: (err: Error) => {
+      toast({ title: parseCityError(err, "Failed to add city"), variant: "destructive" });
     },
   });
 
@@ -3140,7 +3152,7 @@ function CitiesTab() {
     mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) =>
       apiRequest("PATCH", `/api/admin/cities/${id}`, { isActive }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
+      invalidateCityQueries();
     },
     onError: () => {
       toast({ title: "Failed to update city", variant: "destructive" });
@@ -3149,16 +3161,14 @@ function CitiesTab() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => apiRequest("DELETE", `/api/admin/cities/${id}`),
-    onSuccess: (_res: any, id: number) => {
+    onSuccess: (_res: Response, id: number) => {
       setDeleteConfirmId(null);
       setDeleteError((prev) => { const n = { ...prev }; delete n[id]; return n; });
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
+      invalidateCityQueries();
       toast({ title: "City deleted" });
     },
-    onError: async (err: any, id: number) => {
-      let msg = "Cannot delete city";
-      try { const d = await (err as any).json?.(); msg = d?.message || msg; } catch {}
-      setDeleteError((prev) => ({ ...prev, [id]: msg }));
+    onError: (err: Error, id: number) => {
+      setDeleteError((prev) => ({ ...prev, [id]: parseCityError(err, "Cannot delete city") }));
       setDeleteConfirmId(null);
     },
   });
