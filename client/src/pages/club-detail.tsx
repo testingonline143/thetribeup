@@ -87,7 +87,7 @@ function getClubPublicUrl(club: Club): string {
 function ClubDetailContent({ club }: { club: Club }) {
   const { user, isAuthenticated } = useAuth();
   const [, navigate] = useLocation();
-  const isOwner = !!(user && club.creatorUserId && user.id === club.creatorUserId);
+  const isOwner = !!(user && club.creatorUserId && user.id === club.creatorUserId && user.role !== "admin");
   const joinFormRef = useRef<HTMLDivElement>(null);
   const [showJoinForm, setShowJoinForm] = useState(false);
   const [joinSuccess, setJoinSuccess] = useState(false);
