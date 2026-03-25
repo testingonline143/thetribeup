@@ -2568,7 +2568,7 @@ function PaymentsTab() {
 
           {isLoading ? (
             <div className="space-y-2">
-              {[1,2,3].map(i => <div key={i} className="h-16 rounded-2xl animate-pulse" style={{ background: "#161616" }} />)}
+              {[1,2,3].map(i => <div key={i} className="h-[100px] rounded-[20px] animate-pulse" style={{ background: "#161616" }} />)}
             </div>
           ) : data && data.transactions.length === 0 ? (
             <div className="rounded-[22px] p-10 text-center" style={{ background: "#161616" }} data-testid="empty-payments">
@@ -2576,71 +2576,66 @@ function PaymentsTab() {
               <p className="text-sm" style={{ color: "#555" }}>No transactions found.</p>
             </div>
           ) : (
-            <div className="rounded-[20px] overflow-hidden" style={{ background: "#161616" }} data-testid="section-transactions">
-              {/* Column headers */}
-              <div
-                className="grid text-[9px] font-bold uppercase tracking-wider px-3 py-2"
-                style={{ background: "#1A1A1A", color: "#555", gridTemplateColumns: "1.6fr 1fr 0.9fr 0.7fr 0.8fr 0.65fr 0.65fr auto auto auto" }}
-              >
-                <span>Event / Date</span>
-                <span>User</span>
-                <span>Club</span>
-                <span>Ticket</span>
-                <span className="text-right">Total</span>
-                <span className="text-right">Fee</span>
-                <span className="text-right">Organiser</span>
-                <span>Status</span>
-                <span />
-                <span />
-              </div>
-
-              {data?.transactions.map((tx, i) => (
+            <div className="space-y-2" data-testid="section-transactions">
+              {data?.transactions.map((tx) => (
                 <div
                   key={tx.id}
-                  className="grid items-center px-3 py-2.5 text-xs"
-                  style={{ gridTemplateColumns: "1.6fr 1fr 0.9fr 0.7fr 0.8fr 0.65fr 0.65fr auto auto auto", borderTop: i > 0 ? "1px solid #1F1F1F" : undefined }}
+                  className="rounded-[20px] p-4"
+                  style={{ background: "#161616" }}
                   data-testid={`admin-tx-${tx.id}`}
                 >
-                  <div className="min-w-0 pr-2">
-                    <div className="font-bold truncate text-white">{tx.eventTitle || "Event"}</div>
-                    <div className="text-[10px]" style={{ color: "#555" }}>
-                      {new Date(tx.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-                      <span className="font-mono ml-1 opacity-60">{tx.razorpayPaymentId.slice(-6)}</span>
+                  {/* Row 1: event title + total */}
+                  <div className="flex items-start justify-between gap-3 mb-1">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-bold text-white leading-tight truncate">{tx.eventTitle || "Event"}</p>
+                      <p className="text-[11px] mt-0.5 truncate" style={{ color: "#555" }}>
+                        {tx.clubName || "—"}
+                        <span className="mx-1">·</span>
+                        {new Date(tx.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                        <span className="font-mono ml-1.5 opacity-50 text-[10px]">#{tx.razorpayPaymentId.slice(-6)}</span>
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="text-[15px] font-black text-white leading-none">{fmt(tx.totalAmount)}</p>
+                      <p className="text-[10px] mt-0.5" style={{ color: "#34d399" }}>fee {fmt(tx.platformFee)}</p>
                     </div>
                   </div>
-                  <div className="truncate pr-1 text-xs text-white">{tx.userName || "—"}</div>
-                  <div className="truncate pr-1 text-[11px]" style={{ color: "#555" }}>{tx.clubName || "—"}</div>
-                  <div className="truncate pr-1 text-[10px]" style={{ color: "#555", fontStyle: tx.ticketTypeName ? undefined : "italic" }} data-testid={`tx-ticket-${tx.id}`}>
-                    {tx.ticketTypeName || "—"}
-                  </div>
-                  <div className="text-right font-bold text-xs text-white">{fmt(tx.totalAmount)}</div>
-                  <div className="text-right text-[11px] font-semibold" style={{ color: "#34d399" }}>{fmt(tx.platformFee)}</div>
-                  <div className="text-right text-[11px]" style={{ color: "#555" }}>{fmt(tx.baseAmount)}</div>
-                  <div className="px-1"><TxStatusBadge status={tx.status} /></div>
-                  <div>
-                    {tx.status === "failed" && (
+
+                  {/* Divider */}
+                  <div className="my-2.5" style={{ height: "1px", background: "#222" }} />
+
+                  {/* Row 2: user + ticket + status + actions */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[12px] font-semibold text-white truncate">{tx.userName || "Unknown"}</p>
+                      <p className="text-[10px] mt-0.5 truncate" style={{ color: "#555", fontStyle: tx.ticketTypeName ? undefined : "italic" }} data-testid={`tx-ticket-${tx.id}`}>
+                        {tx.ticketTypeName || "General"} · organiser {fmt(tx.baseAmount)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <TxStatusBadge status={tx.status} />
+                      {tx.status === "failed" && (
+                        <button
+                          onClick={() => retryMutation.mutate(tx.id)}
+                          disabled={retryMutation.isPending}
+                          className="px-2.5 py-1.5 rounded-xl text-[10px] font-bold flex items-center gap-1 active:opacity-60 disabled:opacity-40"
+                          style={{ background: "rgba(248,113,113,0.1)", color: "#f87171" }}
+                          data-testid={`button-retry-${tx.id}`}
+                        >
+                          <RefreshCw className="w-3 h-3" />
+                          Retry
+                        </button>
+                      )}
                       <button
-                        onClick={() => retryMutation.mutate(tx.id)}
-                        disabled={retryMutation.isPending}
-                        className="px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all disabled:opacity-50"
-                        style={{ background: "rgba(220,38,38,0.1)", color: "#f87171" }}
-                        data-testid={`button-retry-${tx.id}`}
+                        onClick={() => window.open(`/api/payments/receipt/${tx.id}`, "_blank")}
+                        className="w-8 h-8 rounded-xl flex items-center justify-center active:opacity-60"
+                        style={{ background: "#242424" }}
+                        data-testid={`button-receipt-${tx.id}`}
+                        title="View receipt"
                       >
-                        <RefreshCw className="w-2.5 h-2.5" />
-                        Retry
+                        <FileText className="w-3.5 h-3.5" style={{ color: "#888" }} />
                       </button>
-                    )}
-                  </div>
-                  <div>
-                    <button
-                      onClick={() => window.open(`/api/payments/receipt/${tx.id}`, "_blank")}
-                      className="px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all hover:opacity-80"
-                      style={{ background: "#2A2A2A", color: "#888" }}
-                      data-testid={`button-receipt-${tx.id}`}
-                      title="View receipt"
-                    >
-                      <FileText className="w-2.5 h-2.5" />
-                    </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -2835,56 +2830,50 @@ function WebhookLogsView() {
           <p className="text-[12px]" style={{ color: "#555" }}>Events are logged when Razorpay sends payment webhooks.</p>
         </div>
       ) : (
-        <div className="rounded-[20px] overflow-hidden" style={{ background: "#161616" }}>
-          <div
-            className="grid text-[9px] font-bold uppercase tracking-wider px-3 py-2"
-            style={{ background: "#1A1A1A", color: "#555", gridTemplateColumns: "1.4fr 1fr 0.8fr 0.6fr 0.6fr 0.5fr" }}
-          >
-            <span>Time</span>
-            <span>Payment ID</span>
-            <span>Event Type</span>
-            <span>Status</span>
-            <span className="text-right">Duration</span>
-            <span />
-          </div>
-          {wData.logs.map((log, i) => {
+        <div className="space-y-2">
+          {wData.logs.map((log) => {
             const sc = statusCfg[log.status] ?? { bg: "rgba(255,255,255,0.05)", text: "#888", label: log.status };
             return (
               <div
                 key={log.id}
-                className="grid items-center px-3 py-2.5 text-xs"
-                style={{ gridTemplateColumns: "1.4fr 1fr 0.8fr 0.6fr 0.6fr 0.5fr", borderTop: i > 0 ? "1px solid #1F1F1F" : undefined }}
+                className="rounded-[18px] p-3.5"
+                style={{ background: "#161616" }}
                 data-testid={`webhook-log-${log.id}`}
               >
-                <div className="min-w-0">
-                  <div className="text-[11px] font-semibold text-white">
-                    {new Date(log.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                {/* Row 1: event type + status badge */}
+                <div className="flex items-start justify-between gap-3 mb-2">
+                  <p className="text-[13px] font-semibold text-white leading-tight truncate flex-1">{log.eventType}</p>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {log.errorMessage && (
+                      <button
+                        title={log.errorMessage}
+                        className="px-2 py-0.5 rounded-lg text-[10px] font-bold"
+                        style={{ background: "rgba(248,113,113,0.1)", color: "#f87171" }}
+                      >
+                        Error ⓘ
+                      </button>
+                    )}
+                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full" style={{ background: sc.bg, color: sc.text }}>
+                      {sc.label}
+                    </span>
                   </div>
-                  <div className="text-[10px]" style={{ color: "#555" }}>
-                    {new Date(log.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                </div>
+                {/* Row 2: payment ID + time + duration */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-mono text-[11px] truncate" style={{ color: "#555" }}>
+                      {log.razorpayPaymentId ? log.razorpayPaymentId : "—"}
+                    </p>
+                    <p className="text-[10px] mt-0.5" style={{ color: "#444" }}>
+                      {new Date(log.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                      <span className="mx-1">·</span>
+                      {new Date(log.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                    </p>
                   </div>
-                </div>
-                <div className="font-mono text-[10px] truncate pr-1" style={{ color: "#555" }}>
-                  {log.razorpayPaymentId ? log.razorpayPaymentId.slice(-12) : "—"}
-                </div>
-                <div className="text-[10px] truncate pr-1 font-medium text-white">{log.eventType}</div>
-                <div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: sc.bg, color: sc.text }}>
-                    {sc.label}
-                  </span>
-                </div>
-                <div className="text-right text-[10px]" style={{ color: "#555" }}>
-                  {log.durationMs != null ? `${log.durationMs}ms` : "—"}
-                </div>
-                <div>
-                  {log.errorMessage && (
-                    <button
-                      title={log.errorMessage}
-                      className="px-1.5 py-0.5 rounded-lg text-[9px] font-bold"
-                      style={{ background: "rgba(248,113,113,0.1)", color: "#f87171" }}
-                    >
-                      Error
-                    </button>
+                  {log.durationMs != null && (
+                    <span className="text-[11px] font-mono shrink-0 px-2 py-0.5 rounded-lg" style={{ background: "#1A1A1A", color: "#555" }}>
+                      {log.durationMs}ms
+                    </span>
                   )}
                 </div>
               </div>
