@@ -615,10 +615,18 @@ export function registerPaymentRoutes(
   app.get("/api/organizer/clubs/:id/earnings/export", isAuthenticated, requireClubManager("id"), async (req: any, res) => {
     try {
       const { status } = req.query as Record<string, string | undefined>;
-      const result = await storage.getAllClubEarnings(req.params.id, {
-        status: status && status !== "all" ? status : undefined,
+      const normalizedStatus = status && status !== "all" ? status : undefined;
+
+      // First get the actual total so we export every row without a hardcoded cap
+      const { total } = await storage.getAllClubEarnings(req.params.id, {
+        status: normalizedStatus,
         page: 1,
-        limit: 10000,
+        limit: 1,
+      });
+      const result = await storage.getAllClubEarnings(req.params.id, {
+        status: normalizedStatus,
+        page: 1,
+        limit: Math.max(total, 1),
       });
 
       const rows = result.transactions;

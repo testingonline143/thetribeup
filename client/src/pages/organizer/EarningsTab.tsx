@@ -235,11 +235,11 @@ export default function EarningsTab({ club }: { club: Club }) {
 
   function commissionLabel(): string {
     if (!earnings) return "";
-    if (earnings.commissionSetByAdmin) {
+    if (earnings.commissionSetByAdmin && earnings.commissionValue !== null) {
       if (earnings.commissionType === "fixed") {
-        return `₹${((earnings.commissionValue ?? 1000) / 100).toFixed(0)} fixed per ticket`;
+        return `₹${(earnings.commissionValue / 100).toFixed(0)} fixed per ticket`;
       }
-      return `${((earnings.commissionValue ?? 700) / 100).toFixed(0)}% of ticket price`;
+      return `${(earnings.commissionValue / 100).toFixed(0)}% of ticket price`;
     }
     return "7% of ticket price (default)";
   }
