@@ -138,113 +138,87 @@ function EventTicketEditor({ event }: { event: Event & { rsvpCount: number } }) 
   const minPrice = tickets.length > 0 ? Math.min(...tickets.map(t => t.price)) : null;
 
   return (
-    <div className="mt-3 pt-3 border-t border-[var(--warm-border)]" data-testid={`section-ticket-editor-${event.id}`}>
+    <div className="mt-4" data-testid={`section-ticket-editor-${event.id}`}>
       <button
         onClick={() => setExpanded(p => !p)}
-        className="flex items-center justify-between w-full gap-2 mb-2"
+        className="w-full rounded-2xl px-4 py-3 flex items-center gap-3 text-left transition-all active:scale-[0.99]"
+        style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
         data-testid={`button-toggle-ticket-editor-${event.id}`}
       >
-        <div className="flex items-center gap-2">
-          <Ticket className="w-3.5 h-3.5 text-[var(--terra)]" />
-          <span className="text-xs font-semibold text-foreground">Ticket Types</span>
-          {tickets.length > 0 && (
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "var(--terra-pale)", color: "var(--terra)" }}>
-              {tickets.length}
-            </span>
-          )}
-          {minPrice !== null && (
-            <span className="text-[10px] font-semibold" style={{ color: "var(--terra)" }}>
-              · from ₹{minPrice}
-            </span>
-          )}
+        <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "var(--terra-pale)" }}>
+          <Ticket className="w-4.5 h-4.5" style={{ color: "var(--terra)" }} />
         </div>
-        {expanded ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-bold text-foreground leading-tight">Ticket Types</p>
+          <p className="text-[11px] mt-0.5" style={{ color: "var(--muted-warm)" }}>
+            {tickets.length === 0
+              ? "Free event · add paid tickets"
+              : `${tickets.length} type${tickets.length > 1 ? "s" : ""} · from ₹${minPrice}`}
+          </p>
+        </div>
+        {tickets.length === 0 ? (
+          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0" style={{ background: "rgba(255,255,255,0.1)", color: "var(--muted-warm)", border: "1px solid var(--warm-border)" }}>FREE</span>
+        ) : (
+          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0" style={{ background: "var(--terra-pale)", color: "var(--terra)" }}>{tickets.length}</span>
+        )}
+        {expanded ? <ChevronUp className="w-4 h-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 shrink-0 text-muted-foreground" />}
       </button>
 
       {expanded && (
-        <div className="space-y-3">
+        <div className="mt-2 space-y-2 px-1">
           {tickets.length === 0 ? (
-            <div className="text-center py-3 rounded-xl" style={{ background: "var(--cream)", border: "1.5px dashed var(--warm-border)" }} data-testid={`empty-tickets-${event.id}`}>
-              <Ticket className="w-5 h-5 mx-auto mb-1 text-muted-foreground/50" />
-              <p className="text-[11px] text-muted-foreground">No ticket types yet · event is free to join</p>
+            <div className="text-center py-5 rounded-2xl" style={{ background: "var(--cream)", border: "1.5px dashed var(--warm-border)" }} data-testid={`empty-tickets-${event.id}`}>
+              <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2" style={{ background: "var(--terra-pale)" }}>
+                <Ticket className="w-5 h-5" style={{ color: "var(--terra)" }} />
+              </div>
+              <p className="text-sm font-semibold text-foreground">Event is free to join</p>
+              <p className="text-[11px] mt-0.5" style={{ color: "var(--muted-warm)" }}>Add ticket types below to charge for entry</p>
             </div>
           ) : (
-            <div className="space-y-1.5">
+            <div className="rounded-2xl overflow-hidden" style={{ border: "1.5px solid var(--warm-border)" }}>
               {tickets.map((t) => (
-                <div key={t.id} className="rounded-lg overflow-hidden" style={{ background: "var(--cream)", border: "1px solid var(--warm-border)" }} data-testid={`ticket-row-${t.id}`}>
+                <div key={t.id} style={{ background: "var(--warm-white)", borderBottom: "1px solid var(--warm-border)" }} className="last:border-b-0" data-testid={`ticket-row-${t.id}`}>
                   {editingId === t.id ? (
-                    <div className="px-3 py-2 space-y-2">
-                      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Edit Ticket</p>
+                    <div className="px-4 py-3 space-y-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--terra)" }}>Editing ticket</p>
                       <div className="flex gap-2">
-                        <input
-                          value={editName}
-                          onChange={e => setEditName(e.target.value)}
-                          placeholder="Ticket name"
-                          className="flex-[2] px-3 py-2 rounded-lg text-xs border-[1.5px] border-[var(--warm-border)] bg-[var(--warm-white)] focus:outline-none focus:ring-1 focus:ring-[var(--terra)]/30"
-                          data-testid={`input-edit-ticket-name-${t.id}`}
-                        />
+                        <input value={editName} onChange={e => setEditName(e.target.value)} placeholder="Ticket name"
+                          className="flex-[2] px-3 py-2 rounded-xl text-xs border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)]"
+                          data-testid={`input-edit-ticket-name-${t.id}`} />
                         <div className="relative flex-1">
-                          <IndianRupee className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
-                          <input
-                            value={editPrice}
-                            onChange={e => setEditPrice(e.target.value)}
-                            type="number"
-                            min="0"
-                            placeholder="0"
-                            className="w-full pl-6 pr-2 py-2 rounded-lg text-xs border-[1.5px] border-[var(--warm-border)] bg-[var(--warm-white)] focus:outline-none focus:ring-1 focus:ring-[var(--terra)]/30"
-                            data-testid={`input-edit-ticket-price-${t.id}`}
-                          />
+                          <IndianRupee className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
+                          <input value={editPrice} onChange={e => setEditPrice(e.target.value)} type="number" min="0" placeholder="0"
+                            className="w-full pl-6 pr-2 py-2 rounded-xl text-xs border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)]"
+                            data-testid={`input-edit-ticket-price-${t.id}`} />
                         </div>
                       </div>
-                      <input
-                        value={editDesc}
-                        onChange={e => setEditDesc(e.target.value)}
-                        placeholder="Description (optional)"
-                        className="w-full px-3 py-2 rounded-lg text-xs border-[1.5px] border-[var(--warm-border)] bg-[var(--warm-white)] focus:outline-none focus:ring-1 focus:ring-[var(--terra)]/30"
-                        data-testid={`input-edit-ticket-desc-${t.id}`}
-                      />
+                      <input value={editDesc} onChange={e => setEditDesc(e.target.value)} placeholder="Description (optional)"
+                        className="w-full px-3 py-2 rounded-xl text-xs border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)]"
+                        data-testid={`input-edit-ticket-desc-${t.id}`} />
                       <div className="flex gap-2">
-                        <button
-                          onClick={() => { if (editName.trim()) updateMutation.mutate(t.id); }}
-                          disabled={!editName.trim() || updateMutation.isPending}
-                          className="flex-1 py-1.5 rounded-lg text-xs font-semibold text-black disabled:opacity-50 flex items-center justify-center gap-1"
-                          style={{ background: "var(--terra)" }}
-                          data-testid={`button-save-ticket-${t.id}`}
-                        >
-                          {updateMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : "Save"}
+                        <button onClick={() => { if (editName.trim()) updateMutation.mutate(t.id); }} disabled={!editName.trim() || updateMutation.isPending}
+                          className="flex-1 py-2 rounded-xl text-xs font-bold text-black disabled:opacity-50 flex items-center justify-center gap-1"
+                          style={{ background: "var(--terra)" }} data-testid={`button-save-ticket-${t.id}`}>
+                          {updateMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : "Save changes"}
                         </button>
-                        <button
-                          onClick={() => setEditingId(null)}
-                          className="px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground"
-                          style={{ background: "var(--warm-white)", border: "1px solid var(--warm-border)" }}
-                          data-testid={`button-cancel-edit-ticket-${t.id}`}
-                        >
-                          Cancel
-                        </button>
+                        <button onClick={() => setEditingId(null)}
+                          className="px-4 py-2 rounded-xl text-xs font-medium text-muted-foreground"
+                          style={{ background: "var(--cream)", border: "1px solid var(--warm-border)" }}
+                          data-testid={`button-cancel-edit-ticket-${t.id}`}>Cancel</button>
                       </div>
                     </div>
                   ) : (
-                    <div className="flex items-start gap-2 px-3 py-2">
+                    <div className="flex items-center gap-3 px-4 py-3">
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-semibold text-foreground">{t.name}</span>
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "var(--terra-pale)", color: "var(--terra)" }}>₹{t.price}</span>
-                        </div>
-                        {t.description && <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{t.description}</p>}
+                        <p className="text-sm font-semibold text-foreground">{t.name}</p>
+                        {t.description && <p className="text-[11px] mt-0.5 truncate" style={{ color: "var(--muted-warm)" }}>{t.description}</p>}
                       </div>
-                      <button
-                        onClick={() => startEdit(t)}
-                        className="shrink-0 text-muted-foreground/60 hover:text-[var(--terra)] transition-colors mt-0.5"
-                        data-testid={`button-edit-ticket-${t.id}`}
-                      >
+                      <span className="text-sm font-bold shrink-0" style={{ color: "var(--terra)" }}>₹{t.price}</span>
+                      <button onClick={() => startEdit(t)} className="shrink-0 p-1.5 rounded-lg text-muted-foreground/60 hover:text-[var(--terra)] transition-colors" data-testid={`button-edit-ticket-${t.id}`}>
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
-                      <button
-                        onClick={() => deleteMutation.mutate(t.id)}
-                        disabled={deleteMutation.isPending}
-                        className="shrink-0 text-muted-foreground/60 hover:text-destructive transition-colors mt-0.5"
-                        data-testid={`button-delete-ticket-${t.id}`}
-                      >
+                      <button onClick={() => deleteMutation.mutate(t.id)} disabled={deleteMutation.isPending}
+                        className="shrink-0 p-1.5 rounded-lg text-muted-foreground/60 hover:text-destructive transition-colors" data-testid={`button-delete-ticket-${t.id}`}>
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -254,44 +228,26 @@ function EventTicketEditor({ event }: { event: Event & { rsvpCount: number } }) 
             </div>
           )}
 
-          <div className="space-y-2 p-3 rounded-xl" style={{ background: "var(--cream)", border: "1px solid var(--warm-border)" }}>
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Add Ticket Type</p>
+          <div className="rounded-2xl p-4 space-y-3" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}>
+            <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: "var(--terra)" }}>Add Ticket Type</p>
             <div className="flex gap-2">
-              <input
-                value={newName}
-                onChange={e => setNewName(e.target.value)}
-                placeholder="Name (e.g. Single Pass)"
-                className="flex-[2] px-3 py-2 rounded-lg text-xs border-[1.5px] border-[var(--warm-border)] bg-[var(--warm-white)] focus:outline-none focus:ring-1 focus:ring-[var(--terra)]/30"
-                data-testid={`input-ticket-name-${event.id}`}
-              />
+              <input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Name (e.g. Single Pass)"
+                className="flex-[2] px-3 py-2.5 rounded-xl text-sm border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)]"
+                data-testid={`input-ticket-name-${event.id}`} />
               <div className="relative flex-1">
-                <IndianRupee className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
-                <input
-                  value={newPrice}
-                  onChange={e => setNewPrice(e.target.value)}
-                  placeholder="0"
-                  type="number"
-                  min="0"
-                  className="w-full pl-6 pr-2 py-2 rounded-lg text-xs border-[1.5px] border-[var(--warm-border)] bg-[var(--warm-white)] focus:outline-none focus:ring-1 focus:ring-[var(--terra)]/30"
-                  data-testid={`input-ticket-price-${event.id}`}
-                />
+                <IndianRupee className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                <input value={newPrice} onChange={e => setNewPrice(e.target.value)} placeholder="0" type="number" min="0"
+                  className="w-full pl-7 pr-2 py-2.5 rounded-xl text-sm border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)]"
+                  data-testid={`input-ticket-price-${event.id}`} />
               </div>
             </div>
-            <input
-              value={newDesc}
-              onChange={e => setNewDesc(e.target.value)}
-              placeholder="Description (optional)"
-              className="w-full px-3 py-2 rounded-lg text-xs border-[1.5px] border-[var(--warm-border)] bg-[var(--warm-white)] focus:outline-none focus:ring-1 focus:ring-[var(--terra)]/30"
-              data-testid={`input-ticket-desc-${event.id}`}
-            />
-            <button
-              onClick={() => { if (newName.trim()) addMutation.mutate(); }}
-              disabled={!newName.trim() || addMutation.isPending}
-              className="w-full py-2 rounded-lg text-xs font-semibold text-black disabled:opacity-50 flex items-center justify-center gap-1.5"
-              style={{ background: "var(--terra)" }}
-              data-testid={`button-add-ticket-${event.id}`}
-            >
-              {addMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <><Plus className="w-3.5 h-3.5" />Add Ticket Type</>}
+            <input value={newDesc} onChange={e => setNewDesc(e.target.value)} placeholder="Description (optional)"
+              className="w-full px-3 py-2.5 rounded-xl text-sm border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[var(--terra)]"
+              data-testid={`input-ticket-desc-${event.id}`} />
+            <button onClick={() => { if (newName.trim()) addMutation.mutate(); }} disabled={!newName.trim() || addMutation.isPending}
+              className="w-full py-2.5 rounded-xl text-sm font-bold text-black disabled:opacity-50 flex items-center justify-center gap-2"
+              style={{ background: "var(--terra)" }} data-testid={`button-add-ticket-${event.id}`}>
+              {addMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-4 h-4" />Add Ticket Type</>}
             </button>
           </div>
         </div>
@@ -364,32 +320,43 @@ function EventSurveyFormEditor({ event }: { event: Event & { rsvpCount: number }
   const existingText = new Set(questions.map(q => q.question));
 
   return (
-    <div className="mt-3 pt-3 border-t border-[var(--warm-border)]" data-testid={`section-survey-form-${event.id}`}>
+    <div className="mt-4" data-testid={`section-survey-form-${event.id}`}>
       <button
         onClick={() => setExpanded(p => !p)}
-        className="flex items-center justify-between w-full gap-2 mb-2"
+        className="w-full rounded-2xl px-4 py-3 flex items-center gap-3 text-left transition-all active:scale-[0.99]"
+        style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
         data-testid={`button-toggle-survey-form-${event.id}`}
       >
-        <div className="flex items-center gap-2">
-          <ClipboardList className="w-3.5 h-3.5 text-[var(--terra)]" />
-          <span className="text-xs font-semibold text-foreground">Survey Form</span>
-          {questions.length > 0 && (
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "var(--terra-pale)", color: "var(--terra)" }}>
-              {questions.length} Q
-            </span>
-          )}
-          {isMandatory && <span className="text-[10px] font-semibold" style={{ color: "var(--terra)" }}>· Required</span>}
+        <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(99,102,241,0.12)" }}>
+          <ClipboardList className="w-4.5 h-4.5" style={{ color: "#818cf8" }} />
         </div>
-        {expanded ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-bold text-foreground leading-tight">Survey Form</p>
+          <p className="text-[11px] mt-0.5" style={{ color: "var(--muted-warm)" }}>
+            {questions.length === 0
+              ? "Collect info from attendees"
+              : `${questions.length} question${questions.length > 1 ? "s" : ""} · ${isMandatory ? "required" : "optional"}`}
+          </p>
+        </div>
+        {questions.length > 0 && (
+          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0" style={{ background: "rgba(99,102,241,0.12)", color: "#818cf8" }}>
+            {questions.length} Q
+          </span>
+        )}
+        {isMandatory && questions.length > 0 && (
+          <span className="text-[10px] font-bold px-2 py-1 rounded-full shrink-0" style={{ background: "var(--terra-pale)", color: "var(--terra)" }}>Required</span>
+        )}
+        {expanded ? <ChevronUp className="w-4 h-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 shrink-0 text-muted-foreground" />}
       </button>
 
-      {expanded && <div className="space-y-3">
-        <div className="flex items-center justify-end">
+      {expanded && <div className="mt-2 space-y-2 px-1">
+        <div className="flex items-center justify-between px-1">
+          <p className="text-[11px] font-semibold" style={{ color: "var(--muted-warm)" }}>Require form before RSVP?</p>
           <button
             onClick={() => toggleMandatoryMutation.mutate(!isMandatory)}
             disabled={toggleMandatoryMutation.isPending}
-            className="flex items-center gap-1.5 text-[11px] font-semibold"
-            style={{ color: isMandatory ? "var(--terra)" : "var(--muted-warm)" }}
+            className="flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl transition-all"
+            style={{ background: isMandatory ? "var(--terra-pale)" : "var(--cream)", color: isMandatory ? "var(--terra)" : "var(--muted-warm)", border: "1px solid var(--warm-border)" }}
             data-testid={`toggle-form-mandatory-${event.id}`}
           >
             {isMandatory ? <ToggleRight className="w-4 h-4" /> : <ToggleLeft className="w-4 h-4" />}
@@ -398,19 +365,23 @@ function EventSurveyFormEditor({ event }: { event: Event & { rsvpCount: number }
         </div>
 
       {questions.length === 0 ? (
-        <div className="text-center py-3 rounded-xl" style={{ background: "var(--cream)", border: "1.5px dashed var(--warm-border)" }} data-testid={`empty-form-${event.id}`}>
-          <FileText className="w-5 h-5 mx-auto mb-1 text-muted-foreground/50" />
-          <p className="text-[11px] text-muted-foreground">No questions yet</p>
+        <div className="text-center py-6 rounded-2xl" style={{ background: "var(--cream)", border: "1.5px dashed var(--warm-border)" }} data-testid={`empty-form-${event.id}`}>
+          <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2" style={{ background: "rgba(99,102,241,0.12)" }}>
+            <FileText className="w-5 h-5" style={{ color: "#818cf8" }} />
+          </div>
+          <p className="text-sm font-semibold text-foreground">No questions yet</p>
+          <p className="text-[11px] mt-0.5" style={{ color: "var(--muted-warm)" }}>Ask attendees for their name, phone, or anything else</p>
         </div>
       ) : (
-        <div className="space-y-1.5">
-          {questions.map((q) => (
-            <div key={q.id} className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: "var(--cream)", border: "1px solid var(--warm-border)" }} data-testid={`question-row-${q.id}`}>
-              <span className="flex-1 text-xs text-foreground">{q.question}</span>
+        <div className="rounded-2xl overflow-hidden" style={{ border: "1.5px solid var(--warm-border)" }}>
+          {questions.map((q, idx) => (
+            <div key={q.id} className="flex items-center gap-3 px-4 py-3" style={{ background: "var(--warm-white)", borderBottom: idx < questions.length - 1 ? "1px solid var(--warm-border)" : "none" }} data-testid={`question-row-${q.id}`}>
+              <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0" style={{ background: "rgba(99,102,241,0.12)", color: "#818cf8" }}>{idx + 1}</span>
+              <span className="flex-1 text-sm text-foreground">{q.question}</span>
               <button
                 onClick={() => deleteQuestionMutation.mutate(q.id)}
                 disabled={deleteQuestionMutation.isPending}
-                className="shrink-0 text-muted-foreground/60 hover:text-destructive transition-colors"
+                className="shrink-0 p-1.5 rounded-lg text-muted-foreground/50 hover:text-destructive transition-colors"
                 data-testid={`button-delete-question-${q.id}`}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -420,72 +391,74 @@ function EventSurveyFormEditor({ event }: { event: Event & { rsvpCount: number }
         </div>
       )}
 
-      <div>
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Quick Add</p>
+      <div className="rounded-2xl p-4 space-y-3" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}>
+        <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: "#818cf8" }}>Quick Add Questions</p>
         <div className="flex flex-wrap gap-1.5">
           {COMMON_QUESTIONS.filter(q => !existingText.has(q)).map((q) => (
             <button
               key={q}
               onClick={() => addQuestionMutation.mutate(q)}
               disabled={addQuestionMutation.isPending}
-              className="flex items-center gap-1 text-[10px] font-medium px-2.5 py-1.5 rounded-full border-[1.5px] transition-all"
-              style={{ background: "var(--warm-white)", borderColor: "var(--warm-border)", color: "var(--muted-warm)" }}
+              className="flex items-center gap-1 text-[11px] font-medium px-3 py-1.5 rounded-xl border transition-all"
+              style={{ background: "var(--cream)", borderColor: "var(--warm-border)", color: "var(--muted-warm)" }}
               data-testid={`button-quick-add-${q.replace(/\s+/g, "-").toLowerCase()}-${event.id}`}
             >
               <Plus className="w-3 h-3" />{q}
             </button>
           ))}
+          {COMMON_QUESTIONS.every(q => existingText.has(q)) && (
+            <p className="text-[11px]" style={{ color: "var(--muted-warm)" }}>All common questions added</p>
+          )}
         </div>
-      </div>
-
-      <div className="flex gap-2">
-        <input
-          value={customQuestion}
-          onChange={e => setCustomQuestion(e.target.value)}
-          onKeyDown={e => { if (e.key === "Enter" && customQuestion.trim()) addQuestionMutation.mutate(customQuestion.trim()); }}
-          placeholder="Type a custom question..."
-          className="flex-1 px-3 py-2 rounded-lg text-xs border-[1.5px] border-[var(--warm-border)] bg-[var(--warm-white)] focus:outline-none focus:ring-1 focus:ring-[var(--terra)]/30"
-          data-testid={`input-custom-question-${event.id}`}
-        />
-        <button
-          onClick={() => { if (customQuestion.trim()) addQuestionMutation.mutate(customQuestion.trim()); }}
-          disabled={!customQuestion.trim() || addQuestionMutation.isPending}
-          className="px-3 py-2 rounded-lg text-xs font-semibold text-black disabled:opacity-50"
-          style={{ background: "var(--terra)" }}
-          data-testid={`button-add-custom-question-${event.id}`}
-        >
-          {addQuestionMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Add"}
-        </button>
+        <div className="flex gap-2">
+          <input
+            value={customQuestion}
+            onChange={e => setCustomQuestion(e.target.value)}
+            onKeyDown={e => { if (e.key === "Enter" && customQuestion.trim()) addQuestionMutation.mutate(customQuestion.trim()); }}
+            placeholder="Write a custom question..."
+            className="flex-1 px-3 py-2.5 rounded-xl text-sm border-[1.5px] border-[var(--warm-border)] bg-[var(--cream)] focus:outline-none focus:border-[#818cf8]"
+            data-testid={`input-custom-question-${event.id}`}
+          />
+          <button
+            onClick={() => { if (customQuestion.trim()) addQuestionMutation.mutate(customQuestion.trim()); }}
+            disabled={!customQuestion.trim() || addQuestionMutation.isPending}
+            className="px-4 py-2.5 rounded-xl text-sm font-bold text-black disabled:opacity-50 flex items-center justify-center"
+            style={{ background: "var(--terra)" }}
+            data-testid={`button-add-custom-question-${event.id}`}
+          >
+            {addQuestionMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Add"}
+          </button>
+        </div>
       </div>
 
       {questions.length > 0 && (
         <button
           onClick={() => setShowResponses(p => !p)}
-          className="flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg"
-          style={{ background: "var(--terra-pale)", color: "var(--terra)" }}
+          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all"
+          style={{ background: showResponses ? "rgba(99,102,241,0.12)" : "var(--cream)", color: "#818cf8", border: "1.5px solid rgba(99,102,241,0.2)" }}
           data-testid={`button-view-form-responses-${event.id}`}
         >
-          <ClipboardList className="w-3 h-3" />
+          <ClipboardList className="w-4 h-4" />
           {showResponses ? "Hide Responses" : `View Responses${responses.length > 0 ? ` (${responses.length})` : ""}`}
         </button>
       )}
 
       {showResponses && (
-        <div className="rounded-xl overflow-hidden border border-[var(--warm-border)]" data-testid={`section-form-responses-${event.id}`}>
+        <div className="rounded-2xl overflow-hidden" style={{ border: "1.5px solid var(--warm-border)" }} data-testid={`section-form-responses-${event.id}`}>
           {responsesLoading ? (
-            <div className="flex items-center justify-center py-4"><Loader2 className="w-4 h-4 animate-spin text-[var(--terra)]" /></div>
+            <div className="flex items-center justify-center py-6"><Loader2 className="w-5 h-5 animate-spin" style={{ color: "#818cf8" }} /></div>
           ) : responses.length === 0 ? (
-            <div className="text-center py-4 text-xs text-muted-foreground" data-testid={`text-no-responses-${event.id}`}>No responses yet</div>
+            <div className="text-center py-6 text-sm text-muted-foreground" data-testid={`text-no-responses-${event.id}`}>No responses yet</div>
           ) : (
             <div className="divide-y divide-[var(--warm-border)]">
               {responses.map((resp, i) => (
-                <div key={resp.userId} className="p-3" data-testid={`response-row-${event.id}-${i}`}>
-                  <div className="text-xs font-semibold text-foreground mb-1.5">{resp.userName || "Anonymous"}</div>
-                  <div className="space-y-1">
+                <div key={resp.userId} className="px-4 py-3" style={{ background: "var(--warm-white)" }} data-testid={`response-row-${event.id}-${i}`}>
+                  <div className="text-sm font-bold text-foreground mb-2">{resp.userName || "Anonymous"}</div>
+                  <div className="space-y-1.5">
                     {resp.answers.map((a, j) => (
                       <div key={j} className="text-[11px]">
                         <span className="text-muted-foreground">{a.question}: </span>
-                        <span className="font-medium text-foreground">{a.answer}</span>
+                        <span className="font-semibold text-foreground">{a.answer}</span>
                       </div>
                     ))}
                   </div>
@@ -690,41 +663,71 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
       {!isCancelled && <EventSurveyFormEditor event={event} />}
 
       {!isCancelled && (
-        <div className="mt-3 pt-3 border-t border-[var(--warm-border)]">
+        <div className="mt-4">
           <button
             onClick={() => setShowAttendees(p => !p)}
-            className="flex items-center gap-2 text-xs font-semibold text-foreground w-full"
+            className="w-full rounded-2xl px-4 py-3 flex items-center gap-3 text-left transition-all active:scale-[0.99]"
+            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
             data-testid={`button-toggle-attendees-${event.id}`}
           >
-            <Users className="w-3.5 h-3.5 text-muted-foreground" />
-            <span>{showAttendees ? "Hide" : "View"} Attendees</span>
-            <span className="ml-auto text-muted-foreground font-normal">{event.rsvpCount} signed up</span>
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(16,185,129,0.12)" }}>
+              <Users className="w-4.5 h-4.5" style={{ color: "#34d399" }} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-bold text-foreground leading-tight">Attendees</p>
+              <p className="text-[11px] mt-0.5" style={{ color: "var(--muted-warm)" }}>
+                {event.rsvpCount === 0 ? "No sign-ups yet" : `${event.rsvpCount} signed up`}
+              </p>
+            </div>
+            <span className="text-2xl font-black shrink-0 tabular-nums" style={{ color: event.rsvpCount > 0 ? "#34d399" : "var(--muted-warm)" }}>
+              {event.rsvpCount}
+            </span>
+            {showAttendees ? <ChevronUp className="w-4 h-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 shrink-0 text-muted-foreground" />}
           </button>
 
           {showAttendees && (
-            <div className="mt-3 space-y-2" data-testid={`list-attendees-${event.id}`}>
+            <div className="mt-2 space-y-2 px-1" data-testid={`list-attendees-${event.id}`}>
               {reportLoading ? (
-                <div className="flex items-center justify-center py-6"><Loader2 className="w-4 h-4 animate-spin text-muted-foreground"/></div>
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="w-5 h-5 animate-spin" style={{ color: "#34d399" }} />
+                </div>
               ) : (reportData?.attendees.length ?? 0) === 0 ? (
-                <p className="text-xs text-muted-foreground text-center py-4" data-testid={`text-no-attendees-${event.id}`}>No one has signed up yet</p>
+                <div className="text-center py-6 rounded-2xl" style={{ background: "var(--cream)", border: "1.5px dashed var(--warm-border)" }} data-testid={`text-no-attendees-${event.id}`}>
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2" style={{ background: "rgba(16,185,129,0.12)" }}>
+                    <Users className="w-5 h-5" style={{ color: "#34d399" }} />
+                  </div>
+                  <p className="text-sm font-semibold text-foreground">No sign-ups yet</p>
+                  <p className="text-[11px] mt-0.5" style={{ color: "var(--muted-warm)" }}>Share the event link to get people to join</p>
+                </div>
               ) : (
                 <>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[11px] font-semibold text-foreground">{reportData!.goingCount} Going</span>
-                    {reportData!.waitlistCount > 0 && <span className="text-[11px] text-muted-foreground">· {reportData!.waitlistCount} Waitlisted</span>}
+                  <div className="flex gap-2">
+                    <div className="flex-1 rounded-xl px-4 py-2.5 text-center" style={{ background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.2)" }}>
+                      <p className="text-xl font-black" style={{ color: "#34d399" }}>{reportData!.goingCount}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#34d399" }}>Going</p>
+                    </div>
+                    {reportData!.waitlistCount > 0 && (
+                      <div className="flex-1 rounded-xl px-4 py-2.5 text-center" style={{ background: "var(--terra-pale)", border: "1px solid rgba(255,255,255,0.15)" }}>
+                        <p className="text-xl font-black" style={{ color: "var(--terra)" }}>{reportData!.waitlistCount}</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--terra)" }}>Waitlist</p>
+                      </div>
+                    )}
                   </div>
-                  <div className="rounded-xl border border-[var(--warm-border)] overflow-hidden" data-testid={`report-table-${event.id}`}>
+                  <div className="rounded-2xl overflow-hidden" style={{ border: "1.5px solid var(--warm-border)" }} data-testid={`report-table-${event.id}`}>
                     {reportData!.attendees.map((a, i) => (
-                      <div key={i} className="flex items-center gap-3 px-3 py-2.5 border-b border-[var(--warm-border)] last:border-0" data-testid={`attendee-row-${event.id}-${i}`}>
+                      <div key={i} className="flex items-center gap-3 px-4 py-3" style={{ background: "var(--warm-white)", borderBottom: i < reportData!.attendees.length - 1 ? "1px solid var(--warm-border)" : "none" }} data-testid={`attendee-row-${event.id}-${i}`}>
+                        <div className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0" style={{ background: "rgba(16,185,129,0.12)", color: "#34d399" }}>
+                          {(a.userName || "?")[0].toUpperCase()}
+                        </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium text-foreground truncate" data-testid={`text-attendee-name-${event.id}-${i}`}>{a.userName || "—"}</p>
-                          {a.phone && <p className="text-[11px] text-muted-foreground mt-0.5" data-testid={`text-attendee-phone-${event.id}-${i}`}>{a.phone}</p>}
+                          <p className="text-sm font-semibold text-foreground truncate" data-testid={`text-attendee-name-${event.id}-${i}`}>{a.userName || "—"}</p>
+                          {a.phone && <p className="text-[11px] mt-0.5" style={{ color: "var(--muted-warm)" }} data-testid={`text-attendee-phone-${event.id}-${i}`}>{a.phone}</p>}
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] px-2 py-0.5 rounded-full font-medium border border-[var(--warm-border)] text-foreground" data-testid={`text-attendee-ticket-${event.id}-${i}`}>
+                          <span className="text-[10px] px-2 py-1 rounded-lg font-medium" style={{ background: "var(--cream)", border: "1px solid var(--warm-border)", color: "var(--muted-warm)" }} data-testid={`text-attendee-ticket-${event.id}-${i}`}>
                             {a.ticketTypeName || "Free"}
                           </span>
-                          <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${a.status === "going" ? "bg-foreground text-background" : "bg-[var(--warm-border)] text-muted-foreground"}`} data-testid={`text-attendee-status-${event.id}-${i}`}>
+                          <span className={`text-[10px] px-2 py-1 rounded-lg font-bold`} style={a.status === "going" ? { background: "rgba(16,185,129,0.15)", color: "#34d399" } : { background: "var(--terra-pale)", color: "var(--terra)" }} data-testid={`text-attendee-status-${event.id}-${i}`}>
                             {a.status === "going" ? "Going" : "Waitlist"}
                           </span>
                         </div>
@@ -733,10 +736,11 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
                   </div>
                   <button
                     onClick={handleDownloadCsv}
-                    className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold border border-[var(--warm-border)] text-muted-foreground"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all"
+                    style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)", color: "var(--muted-warm)" }}
                     data-testid={`button-download-csv-${event.id}`}
                   >
-                    <Download className="w-3.5 h-3.5"/>Download CSV
+                    <Download className="w-4 h-4" />Download Attendee CSV
                   </button>
                 </>
               )}
