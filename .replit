@@ -48,8 +48,7 @@ expertMode = true
 [userenv]
 
 [userenv.shared]
-ADMIN_USER_ID = "8f2485b5-d7cc-4835-b63d-641be4a2733d"
-CHECKIN_SECRET = "a9bf92cfa96c9740c91b87658f82f7d197f38e53a09cce59a078994650be48db"
+ADMIN_USER_ID = "9d0c3f87-ccf0-461b-8d49-1336dd28c144"
 
 [postMerge]
 path = "scripts/post-merge.sh"
