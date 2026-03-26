@@ -1,0 +1,146 @@
+This is a solid deployment guide. Looks like you or someone generated this already — it covers the full stack move from Replit to production.
+
+Let me review it against your actual codebase from the docs.Good research done. Now I can give you a precise review of that guide against your actual stack and flag every issue.
+
+---
+
+## Review of Your Deployment Guide — What's Right, What's Wrong, What's Missing
+
+---
+
+### What's Correct ✅
+
+- Neon for database — right choice, Singapore region is correct for India latency
+- Railway for hosting — right choice for your stack
+- The domain connection steps (CNAME + A record) — correct
+- Environment variables list — mostly right
+- Razorpay webhook update after domain goes live — good catch
+
+---
+
+### What's Wrong or Missing ❌
+
+**Problem 1 — Build script is incorrect**
+
+The guide says:
+```json
+"build": "vite build && tsc"
+"start": "node dist/index.js"
+```
+
+Your app is a **monorepo** — Express backend + Vite frontend together. Your actual build needs to compile both and your Express server serves the built Vite files. The correct scripts for your specific stack are:
+
+```json
+"build": "vite build && esbuild server/index.ts --bundle --platform=node --outdir=dist/server",
+"start": "node dist/server/index.js"
+```
+
+Or more likely your existing build script already handles this — check your current `package.json` first before changing anything.
+
+**Problem 2 — PORT must be dynamic**
+
+Always use `process.env.PORT` — Railway assigns ports dynamically in their containerised environment.
+
+The guide sets `PORT=3000` as a fixed variable. This can cause Railway to not find your app. In your `server/index.ts` make sure you have:
+
+```javascript
+const PORT = process.env.PORT || 3000
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on port ${PORT}`)
+})
+```
+
+The `0.0.0.0` is critical — without binding to `0.0.0.0` the app runs on localhost and is unreachable by Railway's proxy, causing 502 errors.
+
+**Problem 3 — Supabase variables are missing**
+
+Your app uses Supabase JWT auth. The guide's environment variables list is missing:
+
+```
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+ADMIN_USER_ID=
+```
+
+Without these Railway deployment will boot but auth will be completely broken.
+
+**Problem 4 — VITE_ variables need special handling**
+
+Variables starting with `VITE_` are embedded into the frontend at build time — not at runtime. This means Railway needs to have them set BEFORE the build runs, not after. The guide doesn't mention this. If you add them after the first build, you need to trigger a fresh redeploy.
+
+**Problem 5 — DB migration order is wrong**
+
+The guide says push schema to Neon BEFORE deploying. This is correct. But it misses one critical step — you need to also **migrate your existing Replit data** if you have real users or real clubs already. Just pushing schema creates empty tables. Any data on Replit stays on Replit.
+
+If you have real data to keep, you need to export from Replit PostgreSQL and import to Neon before going live.
+
+**Problem 6 — Cloudinary is mentioned but not in your docs**
+
+Your CultFam docs don't mention Cloudinary anywhere. Image uploads in your app may use a different service or direct storage. Don't add a Cloudinary variable if your code doesn't use it — it won't cause a crash but it's clutter and confusion.
+
+**Problem 7 — Resend is mentioned but not in your docs either**
+
+Same issue. Resend is an email service. Your docs don't mention email sending anywhere. Check your `server/routes.ts` for any `resend` import before adding this variable.
+
+---
+
+### The Complete Correct Environment Variables List
+
+Based on your actual docs, here's what you actually need in Railway:
+
+```
+DATABASE_URL          → your Neon connection string
+SUPABASE_URL          → from Supabase dashboard
+SUPABASE_ANON_KEY     → from Supabase dashboard
+VITE_SUPABASE_URL     → same as SUPABASE_URL
+VITE_SUPABASE_ANON_KEY → same as SUPABASE_ANON_KEY
+ADMIN_USER_ID         → your Supabase user ID
+SESSION_SECRET        → any long random string
+NODE_ENV              → production
+RAZORPAY_KEY_ID       → when ready
+RAZORPAY_KEY_SECRET   → when ready
+VITE_RAZORPAY_KEY_ID  → same as RAZORPAY_KEY_ID
+```
+
+---
+
+### The Correct Step Order for Your App
+
+Do this in Replit Agent first — paste this:
+
+---
+
+Before deployment, make these three changes to prepare the app for Railway. Do not change any functionality — only deployment configuration.
+
+**1. In `server/index.ts`**, make sure the server listens like this:
+```javascript
+const PORT = parseInt(process.env.PORT || '3000', 10)
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on port ${PORT}`)
+})
+```
+
+**2. In `package.json`**, check and confirm these scripts exist and are correct for a monorepo Express + Vite app. The build must compile both the frontend and backend. The start must run the compiled server which serves the built frontend as static files. Show me the current build and start scripts before changing anything.
+
+**3. Create a `railway.json`** file in the root:
+```json
+{
+  "$schema": "https://railway.app/railway.schema.json",
+  "build": {
+    "builder": "NIXPACKS"
+  },
+  "deploy": {
+    "startCommand": "npm start",
+    "healthcheckPath": "/api/auth/user",
+    "restartPolicyType": "ON_FAILURE"
+  }
+}
+```
+
+Push these changes to GitHub then come back. Do not touch any other file.
+
+---
+
+Then follow the guide steps 1 through 10. Come back after each step and tell me what you see — I'll fix any errors on the spot.

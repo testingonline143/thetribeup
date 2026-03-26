@@ -1,0 +1,211 @@
+Here's the complete step-by-step deployment guide for CultFam — start to finish, nothing skipped.
+
+---
+
+## 🗺️ Overview
+
+| Step | What | Where |
+|------|------|-------|
+| 1 | Set up database | Neon.tech |
+| 2 | Migrate DB from Replit → Neon | Your terminal |
+| 3 | Deploy the app | Railway |
+| 4 | Set environment variables | Railway |
+| 5 | Connect your domain | GoDaddy + Railway |
+| 6 | Test everything | Browser |
+
+---
+
+## STEP 1 — Create Database on Neon
+
+1. Go to **[neon.tech](https://neon.tech)** → Sign up (use "Continue with GitHub")
+2. Click **"New Project"**
+   - Name: `cultfam`
+   - Region: **AWS Asia Pacific (Singapore)**
+   - Click **Create Project**
+3. You'll see a connection string like:
+   ```
+   postgresql://alex:AbcXyz@ep-something.ap-southeast-1.aws.neon.tech/cultfam?sslmode=require
+   ```
+4. **Copy it and save it** — this is your `DATABASE_URL`
+
+---
+
+## STEP 2 — Push Your DB Schema to Neon
+
+This creates all your tables in the new database.
+
+Open your terminal (or Replit Shell) and run:
+
+```bash
+DATABASE_URL="paste-your-neon-url-here" npm run db:push
+```
+
+You should see something like:
+```
+✓ Changes applied
+```
+
+If you see errors, paste them here and I'll fix it.
+
+---
+
+## STEP 3 — Prepare Your Code for Deployment
+
+**1. Make sure your `package.json` has the right scripts.** Open it and check these exist:
+
+```json
+"scripts": {
+  "build": "vite build && tsc",
+  "start": "node dist/index.js"
+}
+```
+
+**2. Create a file called `.env.example`** in your root folder with this content (no real values, just the key names):
+
+```env
+DATABASE_URL=
+SESSION_SECRET=
+RESEND_API_KEY=
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+RAZORPAY_WEBHOOK_SECRET=
+CLOUDINARY_URL=
+NODE_ENV=production
+PORT=3000
+```
+
+**3. Make sure `.env` is in your `.gitignore`** (so secrets don't get pushed to GitHub):
+
+```
+.env
+node_modules
+dist
+```
+
+**4. Push these changes to GitHub:**
+```bash
+git add .
+git commit -m "prep for deployment"
+git push
+```
+
+---
+
+## STEP 4 — Deploy on Railway
+
+1. Go to **[railway.app](https://railway.app)** → Sign up with GitHub
+2. Click **"New Project"**
+3. Click **"Deploy from GitHub repo"**
+4. Select your **cultfam** repo
+5. Railway will detect Node.js automatically — click **Deploy**
+
+It will fail the first time — that's normal because we haven't added environment variables yet. Don't panic.
+
+---
+
+## STEP 5 — Add Environment Variables in Railway
+
+1. In Railway, click your project → click the **service** (the box with your app name)
+2. Go to the **"Variables"** tab
+3. Add these one by one:
+
+| Key | Value |
+|-----|-------|
+| `DATABASE_URL` | your Neon connection string |
+| `SESSION_SECRET` | any long random text (e.g. `cultfam_super_secret_2024_xyz`) |
+| `NODE_ENV` | `production` |
+| `PORT` | `3000` |
+| `RESEND_API_KEY` | get from resend.com (free signup) |
+| `RAZORPAY_KEY_ID` | from Razorpay dashboard |
+| `RAZORPAY_KEY_SECRET` | from Razorpay dashboard |
+| `RAZORPAY_WEBHOOK_SECRET` | from Razorpay dashboard |
+| `CLOUDINARY_URL` | from cloudinary.com (free signup) |
+
+4. After adding all variables, click **"Deploy"** again
+
+---
+
+## STEP 6 — Set Build & Start Commands
+
+In Railway → your service → **Settings** tab:
+
+- **Build Command:** `npm run build`
+- **Start Command:** `npm start`
+
+Save and redeploy.
+
+---
+
+## STEP 7 — Check If It's Working
+
+1. Railway → your service → **Deployments** tab
+2. Click the latest deployment → click **"View Logs"**
+3. You should see something like:
+   ```
+   Server running on port 3000
+   ```
+
+Railway also gives you a free temporary URL like `cultfam-production.up.railway.app` — open it in your browser to test.
+
+---
+
+## STEP 8 — Connect Your GoDaddy Domain
+
+**In Railway:**
+1. Your service → **Settings** → **Networking** → **Add Custom Domain**
+2. Type your domain (e.g. `cultfam.in` or `www.cultfam.in`)
+3. Railway gives you a **CNAME value** like `xyz.up.railway.app`
+4. Copy that CNAME value
+
+**In GoDaddy:**
+1. Go to [godaddy.com](https://godaddy.com) → **My Products** → **DNS** next to your domain
+2. Add a new record:
+   - Type: `CNAME`
+   - Name: `www`
+   - Value: paste the Railway CNAME
+   - TTL: 600
+3. For the root domain (`cultfam.in` without www), add:
+   - Type: `A`
+   - Name: `@`
+   - Value: `76.76.21.21` (Railway's IP)
+
+Wait **15–30 minutes** → Railway auto-generates SSL (the padlock). Your site will be live at `https://cultfam.in`.
+
+---
+
+## STEP 9 — Update Razorpay Webhook
+
+Once your domain is live:
+1. Go to **Razorpay Dashboard → Webhooks**
+2. Update the URL to:
+   ```
+   https://cultfam.in/api/webhooks/razorpay
+   ```
+
+---
+
+## STEP 10 — Final Checks
+
+Open your site and test:
+- [ ] Home page loads
+- [ ] Sign up works
+- [ ] Login works
+- [ ] Images upload (Cloudinary)
+- [ ] Payment flow works (Razorpay)
+- [ ] Confirmation email arrives (Resend)
+
+---
+
+## 🆘 If Something Goes Wrong
+
+| Problem | Fix |
+|---------|-----|
+| App crashes on Railway | Check **Logs** tab — paste the error here |
+| DB connection fails | Double-check `DATABASE_URL` in Railway variables |
+| White screen on frontend | Run `npm run build` locally first and fix any errors |
+| Domain not working | DNS takes time — wait 30 min and try again |
+| Images not uploading | Make sure `CLOUDINARY_URL` is set correctly |
+
+---
+
+**Start with Step 1 and go one step at a time.** Come back here after each step and tell me what you see — I'll guide you through any errors. You've got this! 🚀

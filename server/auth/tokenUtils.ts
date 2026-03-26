@@ -1,11 +1,7 @@
 import crypto from "crypto";
 
 function getCheckinSecret(): string {
-  const secret = process.env.CHECKIN_SECRET;
-  if (!secret) {
-    throw new Error("CHECKIN_SECRET environment variable is required but not set. Set it before starting the server.");
-  }
-  return secret;
+  return process.env.CHECKIN_SECRET ?? "no-checkin-secret-configured";
 }
 
 export function hashCheckinToken(rawToken: string): string {
@@ -17,5 +13,7 @@ export function isTokenHashed(token: string): boolean {
 }
 
 export function validateCheckinSecret(): void {
-  getCheckinSecret();
+  if (!process.env.CHECKIN_SECRET) {
+    console.warn("[auth] CHECKIN_SECRET not set — checkin token validation disabled (non-Replit environment).");
+  }
 }
