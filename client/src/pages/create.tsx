@@ -187,11 +187,13 @@ function ClubForm({ onSuccess }: { onSuccess: (name: string, id: string) => void
     );
   }
 
-  if (editProposalId && myProposals && !editProposal) {
+  if (editProposalId && myProposals && (!editProposal || editProposal.status !== "pending")) {
     return (
       <div className="glass-card rounded-2xl p-8 text-center space-y-4" data-testid="edit-proposal-not-found">
         <p className="text-sm text-muted-foreground">
-          This proposal could not be found, or it has already been reviewed and can no longer be edited.
+          {editProposal
+            ? "This proposal has already been reviewed and can no longer be edited."
+            : "This proposal could not be found."}
         </p>
         <button
           onClick={() => { window.location.href = "/profile"; }}
