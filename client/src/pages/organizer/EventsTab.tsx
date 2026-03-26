@@ -473,8 +473,24 @@ function EventSurveyFormEditor({ event }: { event: Event & { rsvpCount: number }
   );
 }
 
+const TICKET_COLORS = [
+  { bg: "rgba(99,102,241,0.13)", text: "#818cf8", border: "rgba(99,102,241,0.25)" },
+  { bg: "rgba(16,185,129,0.13)", text: "#34d399", border: "rgba(16,185,129,0.25)" },
+  { bg: "rgba(245,158,11,0.13)", text: "#fbbf24", border: "rgba(245,158,11,0.25)" },
+  { bg: "rgba(239,68,68,0.13)", text: "#f87171", border: "rgba(239,68,68,0.25)" },
+  { bg: "rgba(168,85,247,0.13)", text: "#c084fc", border: "rgba(168,85,247,0.25)" },
+];
+
+function getTicketColor(name: string | null, allNames: string[]) {
+  if (!name) return { bg: "var(--cream)", text: "var(--muted-warm)", border: "var(--warm-border)" };
+  const idx = allNames.indexOf(name);
+  return TICKET_COLORS[idx % TICKET_COLORS.length];
+}
+
 function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount: number }; clubId: string; onDuplicate: (event: Event & { rsvpCount: number }) => void }) {
   const [showAttendees, setShowAttendees] = useState(false);
+  const [filterTicket, setFilterTicket] = useState<string | null>(null);
+  const [expandedAttendee, setExpandedAttendee] = useState<string | null>(null);
   const [showEditForm, setShowEditForm] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [showReminderForm, setShowReminderForm] = useState(false);
@@ -523,6 +539,21 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
     queryFn: async () => { const res = await apiRequest("GET", `/api/organizer/events/${event.id}/attendance`); return res.json(); },
     enabled: showAttendees,
   });
+
+  const { data: formResponsesData = [] } = useQuery<FormResponseRow[]>({
+    queryKey: ["/api/organizer/events", event.id, "form-responses"],
+    queryFn: async () => { const res = await apiRequest("GET", `/api/organizer/events/${event.id}/form-responses`); return res.json(); },
+    enabled: showAttendees,
+  });
+
+  const formResponseMap = Object.fromEntries(formResponsesData.map(r => [r.userId, r.answers]));
+  const allTicketNames = Array.from(new Set((reportData?.attendees ?? []).map(a => a.ticketTypeName ?? "Free"))).filter(Boolean);
+  const filteredAttendees = (reportData?.attendees ?? []).filter(a => !filterTicket || (a.ticketTypeName ?? "Free") === filterTicket);
+  const ticketBreakdown = allTicketNames.map(name => ({
+    name,
+    count: (reportData?.attendees ?? []).filter(a => (a.ticketTypeName ?? "Free") === name).length,
+    color: getTicketColor(name, allTicketNames),
+  }));
 
   const editMutation = useMutation({
     mutationFn: async (data: any) => { const res = await apiRequest("PATCH", `/api/clubs/${clubId}/events/${event.id}`, data); return res.json(); },
@@ -688,59 +719,147 @@ function EventCard({ event, clubId, onDuplicate }: { event: Event & { rsvpCount:
           {showAttendees && (
             <div className="mt-2 space-y-2 px-1" data-testid={`list-attendees-${event.id}`}>
               {reportLoading ? (
-                <div className="flex items-center justify-center py-8">
+                <div className="flex items-center justify-center py-10">
                   <Loader2 className="w-5 h-5 animate-spin" style={{ color: "#34d399" }} />
                 </div>
               ) : (reportData?.attendees.length ?? 0) === 0 ? (
-                <div className="text-center py-6 rounded-2xl" style={{ background: "var(--cream)", border: "1.5px dashed var(--warm-border)" }} data-testid={`text-no-attendees-${event.id}`}>
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2" style={{ background: "rgba(16,185,129,0.12)" }}>
-                    <Users className="w-5 h-5" style={{ color: "#34d399" }} />
+                <div className="text-center py-8 rounded-2xl" style={{ background: "var(--cream)", border: "1.5px dashed var(--warm-border)" }} data-testid={`text-no-attendees-${event.id}`}>
+                  <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: "rgba(16,185,129,0.12)" }}>
+                    <Users className="w-6 h-6" style={{ color: "#34d399" }} />
                   </div>
                   <p className="text-sm font-semibold text-foreground">No sign-ups yet</p>
-                  <p className="text-[11px] mt-0.5" style={{ color: "var(--muted-warm)" }}>Share the event link to get people to join</p>
+                  <p className="text-[11px] mt-1" style={{ color: "var(--muted-warm)" }}>Share the event to get people to join</p>
                 </div>
               ) : (
                 <>
+                  {/* Going / Waitlist summary */}
                   <div className="flex gap-2">
-                    <div className="flex-1 rounded-xl px-4 py-2.5 text-center" style={{ background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.2)" }}>
+                    <div className="flex-1 rounded-xl px-3 py-2.5 text-center" style={{ background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.2)" }}>
                       <p className="text-xl font-black" style={{ color: "#34d399" }}>{reportData!.goingCount}</p>
                       <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#34d399" }}>Going</p>
                     </div>
                     {reportData!.waitlistCount > 0 && (
-                      <div className="flex-1 rounded-xl px-4 py-2.5 text-center" style={{ background: "var(--terra-pale)", border: "1px solid rgba(255,255,255,0.15)" }}>
+                      <div className="flex-1 rounded-xl px-3 py-2.5 text-center" style={{ background: "var(--terra-pale)", border: "1px solid rgba(255,255,255,0.1)" }}>
                         <p className="text-xl font-black" style={{ color: "var(--terra)" }}>{reportData!.waitlistCount}</p>
                         <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--terra)" }}>Waitlist</p>
                       </div>
                     )}
                   </div>
-                  <div className="rounded-2xl overflow-hidden" style={{ border: "1.5px solid var(--warm-border)" }} data-testid={`report-table-${event.id}`}>
-                    {reportData!.attendees.map((a, i) => (
-                      <div key={i} className="flex items-center gap-3 px-4 py-3" style={{ background: "var(--warm-white)", borderBottom: i < reportData!.attendees.length - 1 ? "1px solid var(--warm-border)" : "none" }} data-testid={`attendee-row-${event.id}-${i}`}>
-                        <div className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0" style={{ background: "rgba(16,185,129,0.12)", color: "#34d399" }}>
-                          {(a.userName || "?")[0].toUpperCase()}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-foreground truncate" data-testid={`text-attendee-name-${event.id}-${i}`}>{a.userName || "—"}</p>
-                          {a.phone && <p className="text-[11px] mt-0.5" style={{ color: "var(--muted-warm)" }} data-testid={`text-attendee-phone-${event.id}-${i}`}>{a.phone}</p>}
-                        </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] px-2 py-1 rounded-lg font-medium" style={{ background: "var(--cream)", border: "1px solid var(--warm-border)", color: "var(--muted-warm)" }} data-testid={`text-attendee-ticket-${event.id}-${i}`}>
-                            {a.ticketTypeName || "Free"}
-                          </span>
-                          <span className={`text-[10px] px-2 py-1 rounded-lg font-bold`} style={a.status === "going" ? { background: "rgba(16,185,129,0.15)", color: "#34d399" } : { background: "var(--terra-pale)", color: "var(--terra)" }} data-testid={`text-attendee-status-${event.id}-${i}`}>
-                            {a.status === "going" ? "Going" : "Waitlist"}
-                          </span>
-                        </div>
+
+                  {/* Ticket breakdown — only shown if multiple ticket types */}
+                  {ticketBreakdown.length > 1 && (
+                    <div className="rounded-2xl p-3 space-y-2" style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}>
+                      <p className="text-[10px] font-bold uppercase tracking-widest px-1" style={{ color: "var(--muted-warm)" }}>Tickets Sold</p>
+                      <div className="flex flex-wrap gap-2">
+                        {ticketBreakdown.map(t => (
+                          <div key={t.name} className="flex items-center gap-2 px-3 py-2 rounded-xl" style={{ background: t.color.bg, border: `1px solid ${t.color.border}` }}>
+                            <Ticket className="w-3.5 h-3.5 shrink-0" style={{ color: t.color.text }} />
+                            <div>
+                              <p className="text-xs font-bold" style={{ color: t.color.text }}>{t.count} sold</p>
+                              <p className="text-[10px] font-medium" style={{ color: t.color.text, opacity: 0.75 }}>{t.name}</p>
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    </div>
+                  )}
+
+                  {/* Filter chips — only shown if multiple ticket types */}
+                  {allTicketNames.length > 1 && (
+                    <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+                      <button
+                        onClick={() => { setFilterTicket(null); setExpandedAttendee(null); }}
+                        className="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all"
+                        style={!filterTicket ? { background: "var(--terra)", color: "black" } : { background: "var(--cream)", border: "1px solid var(--warm-border)", color: "var(--muted-warm)" }}
+                        data-testid={`filter-all-${event.id}`}
+                      >All ({reportData!.attendees.length})</button>
+                      {allTicketNames.map(name => {
+                        const c = getTicketColor(name, allTicketNames);
+                        const count = reportData!.attendees.filter(a => (a.ticketTypeName ?? "Free") === name).length;
+                        const active = filterTicket === name;
+                        return (
+                          <button key={name}
+                            onClick={() => { setFilterTicket(active ? null : name); setExpandedAttendee(null); }}
+                            className="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all"
+                            style={active ? { background: c.text, color: "black" } : { background: c.bg, border: `1px solid ${c.border}`, color: c.text }}
+                            data-testid={`filter-ticket-${name}-${event.id}`}
+                          >{name} ({count})</button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Attendee list — unified with form answers */}
+                  <div className="rounded-2xl overflow-hidden" style={{ border: "1.5px solid var(--warm-border)" }} data-testid={`report-table-${event.id}`}>
+                    {filteredAttendees.length === 0 ? (
+                      <p className="text-center py-6 text-sm text-muted-foreground">No attendees for this filter</p>
+                    ) : filteredAttendees.map((a, i) => {
+                      const tColor = getTicketColor(a.ticketTypeName, allTicketNames);
+                      const answers = formResponseMap[a.userId] ?? [];
+                      const isExpanded = expandedAttendee === a.userId;
+                      return (
+                        <div key={a.userId} style={{ background: "var(--warm-white)", borderBottom: i < filteredAttendees.length - 1 ? "1px solid var(--warm-border)" : "none" }} data-testid={`attendee-row-${event.id}-${i}`}>
+                          <button
+                            className="w-full flex items-center gap-3 px-4 py-3 text-left"
+                            onClick={() => setExpandedAttendee(isExpanded ? null : a.userId)}
+                          >
+                            {/* Avatar colored by ticket type */}
+                            <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-black shrink-0" style={{ background: tColor.bg, color: tColor.text }}>
+                              {(a.userName || "?")[0].toUpperCase()}
+                            </div>
+                            <div className="flex-1 min-w-0 text-left">
+                              <p className="text-sm font-semibold text-foreground truncate" data-testid={`text-attendee-name-${event.id}-${i}`}>{a.userName || "—"}</p>
+                              <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                {a.phone && <span className="text-[10px]" style={{ color: "var(--muted-warm)" }} data-testid={`text-attendee-phone-${event.id}-${i}`}>{a.phone}</span>}
+                                {a.phone && answers.length > 0 && <span className="text-[10px]" style={{ color: "var(--warm-border)" }}>·</span>}
+                                {answers.length > 0 && <span className="text-[10px]" style={{ color: "#818cf8" }}>{answers.length} form answer{answers.length > 1 ? "s" : ""}</span>}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {/* Ticket type badge */}
+                              <span className="text-[10px] px-2 py-1 rounded-lg font-semibold" style={{ background: tColor.bg, color: tColor.text, border: `1px solid ${tColor.border}` }} data-testid={`text-attendee-ticket-${event.id}-${i}`}>
+                                {a.ticketTypeName || "Free"}
+                              </span>
+                              {/* Status badge */}
+                              <span className="text-[10px] px-2 py-1 rounded-lg font-bold" style={a.status === "going" ? { background: "rgba(16,185,129,0.15)", color: "#34d399" } : { background: "var(--terra-pale)", color: "var(--terra)" }} data-testid={`text-attendee-status-${event.id}-${i}`}>
+                                {a.status === "going" ? "✓" : "W"}
+                              </span>
+                              {/* Expand chevron — only if has form answers */}
+                              {answers.length > 0 && (
+                                <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/60 transition-transform shrink-0" style={{ transform: isExpanded ? "rotate(180deg)" : undefined }} />
+                              )}
+                            </div>
+                          </button>
+
+                          {/* Inline form answers — expanded */}
+                          {isExpanded && answers.length > 0 && (
+                            <div className="mx-4 mb-3 rounded-xl overflow-hidden" style={{ background: "rgba(99,102,241,0.07)", border: "1px solid rgba(99,102,241,0.18)" }}>
+                              <div className="px-3 py-2 border-b" style={{ borderColor: "rgba(99,102,241,0.15)" }}>
+                                <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#818cf8" }}>Form Responses</p>
+                              </div>
+                              <div className="divide-y" style={{ borderColor: "rgba(99,102,241,0.1)" }}>
+                                {answers.map((ans, j) => (
+                                  <div key={j} className="px-3 py-2">
+                                    <p className="text-[10px] font-semibold" style={{ color: "var(--muted-warm)" }}>{ans.question}</p>
+                                    <p className="text-sm font-semibold text-foreground mt-0.5">{ans.answer}</p>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
+
+                  {/* Download CSV */}
                   <button
                     onClick={handleDownloadCsv}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold"
                     style={{ background: "var(--cream)", border: "1.5px solid var(--warm-border)", color: "var(--muted-warm)" }}
                     data-testid={`button-download-csv-${event.id}`}
                   >
-                    <Download className="w-4 h-4" />Download Attendee CSV
+                    <Download className="w-4 h-4" />Download CSV
                   </button>
                 </>
               )}
