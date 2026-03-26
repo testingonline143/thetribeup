@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Search, MapPin, Calendar, PlusCircle, X, Loader2, CheckCircle2, Star, Users } from "lucide-react";
+import { Search, MapPin, Calendar, PlusCircle, X, Loader2, CheckCircle2, Star, Users, ChevronDown } from "lucide-react";
 import NotificationBell from "@/components/notification-bell";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
@@ -521,72 +521,105 @@ export default function Explore() {
 
   return (
     <div className="min-h-screen bg-background" style={{ paddingBottom: "calc(6rem + env(safe-area-inset-bottom))" }}>
+      {/* ── sticky header ── */}
       <div
-        className="sticky top-0 z-40 max-w-lg mx-auto px-4 pt-6 pb-3"
+        className="sticky top-0 z-40 max-w-lg mx-auto px-4"
         style={{
-          background: "rgba(9,9,11,0.92)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-          paddingTop: "calc(1.5rem + env(safe-area-inset-top, 0px))",
-          boxShadow: scrolled ? "0 1px 0 rgba(255,255,255,0.06)" : "none",
+          background: "rgba(9,9,11,0.94)",
+          backdropFilter: "blur(24px)",
+          WebkitBackdropFilter: "blur(24px)",
+          paddingTop: "calc(1.25rem + env(safe-area-inset-top, 0px))",
+          paddingBottom: "0.75rem",
+          boxShadow: scrolled ? "0 1px 0 rgba(255,255,255,0.07)" : "none",
           transition: "box-shadow 0.2s ease",
         }}
       >
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="font-display italic text-3xl font-bold" style={{ color: "#FAFAFA" }} data-testid="text-explore-title">
-            Discover Clubs
-          </h1>
-          <NotificationBell />
+        {/* title row */}
+        <div className="flex items-start justify-between mb-4">
+          <div>
+            <h1 className="font-display text-[28px] font-black leading-tight tracking-tight" data-testid="text-explore-title">
+              <span style={{ color: "#FAFAFA" }}>Discover </span>
+              <span style={{ color: "var(--terra)" }}>Clubs</span>
+            </h1>
+            <p className="text-[11px] font-medium mt-0.5" style={{ color: "var(--muted-warm)", letterSpacing: "0.04em" }}>
+              your city · your people
+            </p>
+          </div>
+          <div className="mt-0.5">
+            <NotificationBell />
+          </div>
         </div>
 
-        <div className="relative mb-3">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--muted-warm)" }} />
+        {/* search bar */}
+        <div className="relative mb-3.5">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: "var(--terra)" }} />
           <input
             type="text"
             placeholder="Search tribes..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); setAllClubs([]); }}
-            className="w-full pl-10 pr-4 focus:outline-none placeholder:opacity-60"
-            style={{ height: 48, borderRadius: 999, background: "var(--warm-white)", border: "none", color: "#FAFAFA", fontSize: 14 }}
+            className="w-full pl-10 pr-4 text-sm focus:outline-none placeholder:opacity-40"
+            style={{
+              height: 44,
+              borderRadius: 12,
+              background: "var(--warm-white)",
+              border: "1.5px solid var(--warm-border)",
+              color: "#FAFAFA",
+            }}
             data-testid="input-explore-search"
           />
         </div>
 
-        <div className="relative mb-4" data-testid="filter-categories">
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-            {ALL_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => handleFilterChange(() => setActiveCategory(cat))}
-                className="flex-shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition-all"
-                style={activeCategory === cat
-                  ? { background: "var(--terra)", color: "#000" }
-                  : { background: "var(--warm-white)", color: "var(--muted-warm)" }
-                }
-                data-testid={`filter-cat-${cat.toLowerCase()}`}
+        {/* category + city chips in one horizontal scroll row */}
+        <div className="relative" data-testid="filter-categories">
+          <div className="flex gap-2 overflow-x-auto pb-2.5 scrollbar-hide">
+
+            {/* city pill (first, sticky-ish feel) */}
+            <div className="flex-shrink-0 relative">
+              <MapPin className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 pointer-events-none" style={{ color: activeCity !== "All Cities" ? "var(--terra)" : "var(--muted-warm)" }} />
+              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 pointer-events-none" style={{ color: "var(--muted-warm)" }} />
+              <select
+                value={activeCity}
+                onChange={(e) => handleFilterChange(() => setActiveCity(e.target.value))}
+                className="pl-7 pr-6 py-2 text-xs font-semibold focus:outline-none appearance-none cursor-pointer"
+                style={{
+                  borderRadius: 999,
+                  background: activeCity !== "All Cities" ? "var(--terra-pale)" : "var(--warm-white)",
+                  border: activeCity !== "All Cities" ? "1.5px solid var(--terra)" : "1.5px solid var(--warm-border)",
+                  color: activeCity !== "All Cities" ? "var(--terra)" : "var(--muted-warm)",
+                }}
+                data-testid="select-explore-city"
               >
-                {cat}
-              </button>
-            ))}
+                <option value="All Cities">All Cities</option>
+                {cityNames.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+
+            {/* divider */}
+            <div className="flex-shrink-0 w-px self-stretch my-1" style={{ background: "var(--warm-border)" }} />
+
+            {/* category chips */}
+            {ALL_CATEGORIES.map((cat) => {
+              const active = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => handleFilterChange(() => setActiveCategory(cat))}
+                  className="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold transition-all"
+                  style={active
+                    ? { borderRadius: 999, background: "var(--terra)", color: "#000" }
+                    : { borderRadius: 999, background: "var(--warm-white)", color: "var(--muted-warm)", border: "1.5px solid var(--warm-border)" }
+                  }
+                  data-testid={`filter-cat-${cat.toLowerCase()}`}
+                >
+                  {cat !== "All" && <span>{CATEGORY_EMOJI[cat]}</span>}
+                  {cat}
+                </button>
+              );
+            })}
           </div>
-          <div className="absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-background to-transparent pointer-events-none" />
+          <div className="absolute right-0 top-0 bottom-2.5 w-10 bg-gradient-to-l from-background to-transparent pointer-events-none" />
         </div>
-
-        <div className="flex items-center gap-2 mb-3 flex-wrap">
-          <select
-            value={activeCity}
-            onChange={(e) => handleFilterChange(() => setActiveCity(e.target.value))}
-            className="px-3 py-2 text-sm focus:outline-none"
-            style={{ borderRadius: 999, background: "var(--warm-white)", border: "none", color: "#FAFAFA" }}
-            data-testid="select-explore-city"
-          >
-            <option value="All Cities">All Cities</option>
-            {cityNames.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-
-        </div>
-
-        <div className="mb-6" />
       </div>
 
       <div className="max-w-lg mx-auto pt-2">
