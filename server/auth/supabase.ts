@@ -1,38 +1,19 @@
 import type { Express, RequestHandler } from "express";
-import session from "express-session";
-import connectPgSimple from "connect-pg-simple";
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
-import { pool } from "../db";
+import jwt from "jsonwebtoken";
 import { authStorage } from "./storage";
 import { verifyPassword } from "./crypto";
 
-const PgSession = connectPgSimple(session);
+const JWT_COOKIE = "cultfam_token";
+const JWT_EXPIRY_SECONDS = 7 * 24 * 60 * 60;
+
+function jwtSecret(): string {
+  return process.env.SESSION_SECRET!;
+}
 
 export async function setupAuth(app: Express) {
   app.set("trust proxy", 1);
-
-  app.use(
-    session({
-      store: new PgSession({
-        pool,
-        tableName: "sessions",
-        createTableIfMissing: false,
-      }),
-      secret: process.env.SESSION_SECRET!,
-      resave: false,
-      saveUninitialized: false,
-      cookie: {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-      },
-    })
-  );
-
-  app.use(passport.initialize());
-  app.use(passport.session());
 
   passport.use(
     new LocalStrategy({ usernameField: "email" }, async (email, password, done) => {
@@ -52,33 +33,59 @@ export async function setupAuth(app: Express) {
     })
   );
 
-  passport.serializeUser((user: any, done) => done(null, user.id));
+  app.use(passport.initialize());
+}
 
-  passport.deserializeUser(async (id: string, done) => {
-    try {
-      const user = await authStorage.getUser(id);
-      done(null, user ?? false);
-    } catch (err) {
-      done(err);
-    }
+export function issueToken(res: any, user: any): void {
+  const token = jwt.sign(
+    {
+      sub: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      role: user.role,
+    },
+    jwtSecret(),
+    { expiresIn: JWT_EXPIRY_SECONDS }
+  );
+
+  res.cookie(JWT_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: JWT_EXPIRY_SECONDS * 1000,
+    path: "/",
   });
 }
 
+export function clearToken(res: any): void {
+  res.clearCookie(JWT_COOKIE, { path: "/" });
+}
+
 export const isAuthenticated: RequestHandler = (req, res, next) => {
-  if (!req.isAuthenticated() || !req.user) {
+  const token = (req as any).cookies?.[JWT_COOKIE];
+  if (!token) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    const payload = jwt.verify(token, jwtSecret()) as any;
+    (req as any).user = {
+      id: payload.sub,
+      email: payload.email,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      role: payload.role,
+      claims: {
+        sub: payload.sub,
+        email: payload.email,
+        first_name: payload.firstName,
+        last_name: payload.lastName,
+      },
+    };
+    return next();
+  } catch {
+    clearToken(res);
     return res.status(401).json({ message: "Unauthorized" });
   }
-  const u = req.user as any;
-  (req as any).user = {
-    ...u,
-    claims: {
-      sub: u.id,
-      email: u.email,
-      first_name: u.firstName,
-      last_name: u.lastName,
-    },
-  };
-  return next();
 };
 
 export const supabase = null as any;

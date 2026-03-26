@@ -1,9 +1,22 @@
 import type { Express } from "express";
 import passport from "passport";
+import rateLimit from "express-rate-limit";
 import { authStorage } from "./storage";
-import { isAuthenticated } from "./supabase";
+import { isAuthenticated, issueToken, clearToken } from "./supabase";
 import { hashPassword, generateToken } from "./crypto";
 import { sendPasswordResetEmail } from "../email";
+
+const loginRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: { keyGeneratorIpFallback: false },
+  keyGenerator: (req: any) => req.ip ?? "unknown",
+  handler: (_req, res) => {
+    res.status(429).json({ message: "Too many login attempts. Please try again in 15 minutes." });
+  },
+});
 
 export function registerAuthRoutes(app: Express): void {
   app.post("/api/auth/register", async (req, res) => {
@@ -20,11 +33,7 @@ export function registerAuthRoutes(app: Express): void {
         return res.status(409).json({ message: "An account with this email already exists" });
       }
       const user = await authStorage.createUser({ email, password, firstName, lastName });
-
-      await new Promise<void>((resolve, reject) => {
-        req.login(user, (err) => (err ? reject(err) : resolve()));
-      });
-
+      issueToken(res, user);
       const { passwordHash, passwordResetToken, passwordResetExpiry, ...safeUser } = user;
       return res.status(201).json(safeUser);
     } catch (err: any) {
@@ -33,26 +42,21 @@ export function registerAuthRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/auth/login", (req, res, next) => {
+  app.post("/api/auth/login", loginRateLimiter, (req, res, next) => {
     passport.authenticate("local", (err: any, user: any, info: any) => {
       if (err) return next(err);
       if (!user) {
         return res.status(401).json({ message: info?.message || "Invalid email or password" });
       }
-      req.login(user, (loginErr) => {
-        if (loginErr) return next(loginErr);
-        const { passwordHash, passwordResetToken, passwordResetExpiry, ...safeUser } = user;
-        return res.json(safeUser);
-      });
+      issueToken(res, user);
+      const { passwordHash, passwordResetToken, passwordResetExpiry, ...safeUser } = user;
+      return res.json(safeUser);
     })(req, res, next);
   });
 
   app.post("/api/auth/logout", (req, res) => {
-    req.logout(() => {
-      req.session.destroy(() => {
-        res.json({ ok: true });
-      });
-    });
+    clearToken(res);
+    res.json({ ok: true });
   });
 
   app.get("/api/auth/user", isAuthenticated, async (req: any, res) => {
