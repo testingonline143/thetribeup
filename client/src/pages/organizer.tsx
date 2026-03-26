@@ -2,7 +2,7 @@ import { lazy, Suspense, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation, useSearch } from "wouter";
-import { LayoutDashboard, Users, Loader2, ShieldCheck, Eye, Users2, FileText, IndianRupee, Settings, ChevronRight, Bell, CalendarDays, BarChart2 } from "lucide-react";
+import { LayoutDashboard, Users, Loader2, ShieldCheck, Eye, Users2, FileText, IndianRupee, Settings, ChevronRight, Bell, CalendarDays, BarChart2, ChevronDown, Check } from "lucide-react";
 import type { Club, Event, JoinRequest } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -347,6 +347,7 @@ export default function Organizer() {
   const [contentSection, setContentSection] = useState<ContentSection>("events");
   const [autoOpenCreateEvent, setAutoOpenCreateEvent] = useState(false);
   const [peopleSectionDefault, setPeopleSectionDefault] = useState<PeopleSection>("requests");
+  const [selectorOpen, setSelectorOpen] = useState(false);
 
   const { data: clubs = [], isLoading, error } = useQuery<Club[]>({
     queryKey: ["/api/organizer/my-clubs"],
@@ -410,6 +411,7 @@ export default function Organizer() {
     setSelectedClubId(c.id);
     try { localStorage.setItem(ORG_CLUB_KEY, c.id); } catch {}
     setActiveTab("overview");
+    setSelectorOpen(false);
   }
 
   if (!isAuthenticated) {
@@ -500,34 +502,70 @@ export default function Organizer() {
           </div>
 
           {clubs.length > 1 && (
-            <div className="flex gap-1.5 overflow-x-auto mt-3 -mx-4 px-4" style={{ scrollbarWidth: "none" }}>
-              {clubs.map((c) => {
-                const isActive = c.id === club.id;
-                const pending = pendingMap[c.id] ?? 0;
-                return (
-                  <button
-                    key={c.id}
-                    onClick={() => switchClub(c)}
-                    className="relative shrink-0 flex items-center gap-1 px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap"
-                    style={isActive
-                      ? { background: "var(--terra)", color: "#000", borderRadius: 10 }
-                      : { background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: "var(--muted-foreground)", borderRadius: 10 }
-                    }
-                    data-testid={`button-switch-club-${c.id}`}
+            <div className="mt-3 relative" data-testid="section-club-selector">
+              <button
+                onClick={() => setSelectorOpen(p => !p)}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all"
+                style={{ background: "var(--warm-white)", border: `1.5px solid ${selectorOpen ? "var(--terra)" : "var(--warm-border)"}` }}
+                data-testid="button-open-club-selector"
+              >
+                <span className="text-lg leading-none shrink-0">{club.emoji}</span>
+                <div className="flex-1 min-w-0 text-left">
+                  <p className="text-sm font-bold text-foreground truncate leading-tight">{club.name}</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider mt-0.5" style={{ color: "var(--muted-warm)" }}>
+                    {clubs.length} clubs · tap to switch
+                  </p>
+                </div>
+                {(() => { const p = pendingMap[club.id] ?? 0; return p > 0 ? (
+                  <span className="shrink-0 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-black" style={{ background: "var(--terra)", color: "black" }} data-testid={`badge-current-pending`}>{p}</span>
+                ) : null; })()}
+                <ChevronDown className="w-4 h-4 shrink-0 text-muted-foreground transition-transform" style={{ transform: selectorOpen ? "rotate(180deg)" : undefined }} />
+              </button>
+
+              {selectorOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setSelectorOpen(false)} />
+                  <div
+                    className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl overflow-hidden z-50"
+                    style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", boxShadow: "0 8px 32px rgba(0,0,0,0.18)" }}
+                    data-testid="dropdown-club-selector"
                   >
-                    <span>{c.emoji}</span>
-                    {pending > 0 && (
-                      <span
-                        className="inline-flex items-center justify-center min-w-[14px] h-[14px] px-0.5 rounded-full text-[9px] font-black"
-                        style={{ background: isActive ? "#000" : "var(--terra)", color: isActive ? "#fff" : "#000" }}
-                        data-testid={`badge-pending-${c.id}`}
+                  <div className="px-4 py-2.5 border-b" style={{ borderColor: "var(--warm-border)" }}>
+                    <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "var(--muted-warm)" }}>Your Clubs</p>
+                  </div>
+                  {clubs.map((c, idx) => {
+                    const isActive = c.id === club.id;
+                    const pending = pendingMap[c.id] ?? 0;
+                    return (
+                      <button
+                        key={c.id}
+                        onClick={() => switchClub(c)}
+                        className="w-full flex items-center gap-3 px-4 py-3 text-left transition-all"
+                        style={{
+                          background: isActive ? "var(--terra-pale)" : "transparent",
+                          borderBottom: idx < clubs.length - 1 ? "1px solid var(--warm-border)" : "none",
+                        }}
+                        data-testid={`button-switch-club-${c.id}`}
                       >
-                        {pending}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+                        <div className="w-9 h-9 rounded-xl flex items-center justify-center text-xl shrink-0" style={{ background: c.bgColor || "var(--cream)", border: "1px solid var(--warm-border)" }}>
+                          {c.emoji}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold truncate" style={{ color: isActive ? "var(--terra)" : "var(--foreground)" }}>{c.name}</p>
+                          <p className="text-[11px] mt-0.5 truncate" style={{ color: "var(--muted-warm)" }}>{c.category}</p>
+                        </div>
+                        {pending > 0 && (
+                          <span className="shrink-0 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-black" style={{ background: "var(--terra)", color: "black" }} data-testid={`badge-pending-${c.id}`}>
+                            {pending}
+                          </span>
+                        )}
+                        {isActive && <Check className="w-4 h-4 shrink-0" style={{ color: "var(--terra)" }} />}
+                      </button>
+                    );
+                  })}
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
