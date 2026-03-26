@@ -187,6 +187,60 @@ export async function sendEventReminderEmail(
   );
 }
 
+export async function sendOrganizerBookingEmail(
+  to: string,
+  organizerFirstName: string,
+  attendeeName: string,
+  eventTitle: string,
+  startsAt: Date | string,
+  eventId: string,
+  clubId: string,
+  paid: boolean,
+  amountPaise?: number,
+  ticketName?: string,
+): Promise<void> {
+  const attendanceUrl = `${APP_URL}/organizer?club=${clubId}&tab=events`;
+  const dateStr = formatEventDate(startsAt);
+  const timeStr = formatEventTime(startsAt);
+  const amountStr = amountPaise ? `₹${(amountPaise / 100).toFixed(0)}` : null;
+
+  await send(
+    to,
+    `${paid ? "New ticket sold" : "New RSVP"}: ${attendeeName} for ${eventTitle}`,
+    shell(`
+      <div style="font-size:36px;margin:0 0 16px;">${paid ? "💳" : "✅"}</div>
+      <h1 style="margin:0 0 8px;font-size:26px;font-weight:900;color:#fff;line-height:1.2;">
+        ${paid ? "Ticket sold!" : "New registration!"}
+      </h1>
+      <p style="margin:0 0 24px;font-size:15px;color:#888;line-height:1.6;">
+        <strong style="color:#ccc;">${attendeeName}</strong> just ${paid ? "purchased a ticket for" : "registered for"}
+        <strong style="color:#C2714F;">${eventTitle}</strong>.
+      </p>
+      <table cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 32px;">
+        <tr>
+          <td style="padding:10px 0;border-bottom:1px solid #2A2A2A;">
+            <span style="font-size:12px;color:#555;text-transform:uppercase;letter-spacing:0.08em;">Date &amp; Time</span><br>
+            <span style="font-size:15px;color:#ccc;font-weight:600;">${dateStr} at ${timeStr}</span>
+          </td>
+        </tr>
+        ${paid && amountStr ? `
+        <tr>
+          <td style="padding:10px 0;">
+            <span style="font-size:12px;color:#555;text-transform:uppercase;letter-spacing:0.08em;">${ticketName ? "Ticket" : "Amount"}</span><br>
+            <span style="font-size:15px;color:#C2714F;font-weight:700;">${ticketName ? `${ticketName} · ${amountStr}` : amountStr}</span>
+          </td>
+        </tr>` : ""}
+      </table>
+      ${btn(attendanceUrl, "View Attendance")}
+      <p style="margin:24px 0 0;font-size:13px;color:#555;line-height:1.6;">
+        You're receiving this as the organizer of ${eventTitle}.
+      </p>
+    `),
+    `${paid ? "Ticket sold" : "New RSVP"}: ${attendeeName} registered for ${eventTitle}\nDate: ${dateStr} at ${timeStr}${paid && amountStr ? `\nAmount: ${amountStr}` : ""}\n\nView attendance: ${attendanceUrl}`,
+    "organizer booking email",
+  );
+}
+
 export async function sendClubApprovedEmail(to: string, firstName: string, clubName: string, clubId: string): Promise<void> {
   const dashboardUrl = `${APP_URL}/organizer`;
   if (!resend) {
