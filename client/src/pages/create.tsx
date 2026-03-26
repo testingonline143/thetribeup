@@ -44,10 +44,11 @@ function proposalToWizardAnswers(p: ClubProposal): WizardAnswers {
   let social = "";
   const visionMatch = p.motivation.match(/^Vision:\s*([\s\S]+?)\.\s*Contact:/i);
   if (visionMatch) story = visionMatch[1].trim();
-  const contactMatch = p.motivation.match(/Contact:\s*(.+?)\s*\/\s*(.+?)(\.|$)/i);
-  if (contactMatch) {
-    phone = contactMatch[1].trim();
-    social = contactMatch[2].trim();
+  const contactSection = p.motivation.match(/Contact:\s*(.+?)(\.|$)/i);
+  if (contactSection) {
+    const parts = contactSection[1].split(/\s*\/\s*/);
+    phone = parts[0]?.trim() ?? "";
+    social = parts[1]?.trim() ?? "";
   }
   return { category: p.category, story, phone, social, tribeName: p.clubName, oneLiner: p.shortDesc };
 }
