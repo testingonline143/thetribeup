@@ -468,7 +468,6 @@ export default function Explore() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeCity, setActiveCity] = useState("All Cities");
-  const [activeVibe, setActiveVibe] = useState("all");
   const [activeTimeOfDay, setActiveTimeOfDay] = useState("all");
   const [showProposalModal, setShowProposalModal] = useState(false);
   const [page, setPage] = useState(1);
@@ -489,7 +488,6 @@ export default function Explore() {
     if (search) qp.set("search", search);
     if (activeCategory !== "All") qp.set("category", activeCategory);
     if (activeCity !== "All Cities") qp.set("city", activeCity);
-    if (activeVibe !== "all") qp.set("vibe", activeVibe);
     if (activeTimeOfDay !== "all") qp.set("timeOfDay", activeTimeOfDay);
     qp.set("page", String(p));
     qp.set("limit", String(PAGE_SIZE));
@@ -497,7 +495,7 @@ export default function Explore() {
   };
 
   const { data, isLoading, isFetching } = useQuery<ClubsPage>({
-    queryKey: ["/api/clubs-with-activity", search, activeCategory, activeCity, activeVibe, activeTimeOfDay, page],
+    queryKey: ["/api/clubs-with-activity", search, activeCategory, activeCity, activeTimeOfDay, page],
     queryFn: async () => {
       const res = await fetch(`/api/clubs-with-activity?${buildParams(page).toString()}`);
       if (!res.ok) throw new Error("Failed to fetch clubs");
@@ -586,13 +584,6 @@ export default function Explore() {
             {cityNames.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
 
-          <div className="flex rounded-full overflow-hidden" style={{ background: "var(--warm-white)" }} data-testid="toggle-vibe">
-            {[{ value: "all", label: "All" }, { value: "casual", label: "Casual" }, { value: "competitive", label: "Competitive" }].map((v) => (
-              <button key={v.value} onClick={() => handleFilterChange(() => setActiveVibe(v.value))} className="px-3 py-2 text-xs font-medium transition-all"
-                style={activeVibe === v.value ? { background: "var(--terra)", color: "#000" } : { color: "var(--muted-warm)" }}
-                data-testid={`vibe-filter-${v.value}`}>{v.label}</button>
-            ))}
-          </div>
         </div>
 
         <div className="mb-6" />
@@ -617,7 +608,7 @@ export default function Explore() {
             <h3 className="font-display text-lg font-bold mb-2" style={{ color: "#FAFAFA" }} data-testid="text-no-clubs">No clubs found</h3>
             <p className="text-sm mb-4" style={{ color: "var(--muted-warm)" }}>Try different filters or search terms</p>
             <div className="flex flex-col items-center gap-3">
-              <button onClick={() => { setSearch(""); setActiveCategory("All"); setActiveCity("All Cities"); setActiveVibe("all"); setActiveTimeOfDay("all"); setPage(1); setAllClubs([]); }}
+              <button onClick={() => { setSearch(""); setActiveCategory("All"); setActiveCity("All Cities"); setActiveTimeOfDay("all"); setPage(1); setAllClubs([]); }}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold" style={{ background: "var(--terra-pale)", color: "var(--terra)" }} data-testid="button-clear-filters">
                 Clear All Filters
               </button>
