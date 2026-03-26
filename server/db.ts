@@ -10,6 +10,7 @@ if (!dbUrl) {
 
 const isRemote =
   dbUrl.includes("supabase.co") ||
+  dbUrl.includes("supabase.com") ||
   dbUrl.includes("neon.tech") ||
   dbUrl.includes("sslmode=require");
 
