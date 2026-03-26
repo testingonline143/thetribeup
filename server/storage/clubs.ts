@@ -2,8 +2,9 @@ import { eq, desc, asc, and, sql, gte, or, ilike, inArray } from "drizzle-orm";
 import { db } from "../db";
 import {
   clubs, joinRequests, users, events, clubRatings, clubFaqs,
-  clubScheduleEntries, clubMoments, momentComments, clubAnnouncements, eventRsvps,
-  clubPageSections, sectionEvents, clubProposals,
+  clubScheduleEntries, clubMoments, momentComments, momentLikes, eventComments,
+  clubAnnouncements, eventRsvps, clubPageSections, sectionEvents, clubProposals,
+  clubPolls, pollVotes, eventFormQuestions, eventFormResponses, eventTicketTypes,
   type Club, type InsertClub, type JoinRequest, type InsertJoinRequest,
   type ClubRating, type ClubFaq, type ClubScheduleEntry, type ClubMoment,
   type ClubPageSection, type InsertClubPageSection,
@@ -654,5 +655,59 @@ export const clubsStorage = {
   async updateClubPayoutSetup(clubId: string, data: { razorpayContactId?: string; razorpayFundAccountId?: string; bankAccountName?: string; bankAccountNumber?: string; bankIfsc?: string; upiId?: string; payoutMethod?: string; payoutsEnabled?: boolean }): Promise<Club | undefined> {
     const [updated] = await db.update(clubs).set(data).where(eq(clubs.id, clubId)).returning();
     return updated;
+  },
+
+  async deleteClub(id: string): Promise<void> {
+    // Fetch event IDs for this club so we can cascade-delete event children
+    const clubEvents = await db.select({ id: events.id }).from(events).where(eq(events.clubId, id));
+    const eventIds = clubEvents.map(e => e.id);
+
+    // Fetch moment IDs for this club so we can cascade-delete moment children
+    const clubMomentRows = await db.select({ id: clubMoments.id }).from(clubMoments).where(eq(clubMoments.clubId, id));
+    const momentIds = clubMomentRows.map(m => m.id);
+
+    // Fetch poll IDs for this club so we can cascade-delete poll children
+    const clubPollRows = await db.select({ id: clubPolls.id }).from(clubPolls).where(eq(clubPolls.clubId, id));
+    const pollIds = clubPollRows.map(p => p.id);
+
+    // Delete in dependency order
+    const pageSectionRows = await db.select({ id: clubPageSections.id }).from(clubPageSections).where(eq(clubPageSections.clubId, id));
+    const pageSectionIds = pageSectionRows.map(s => s.id);
+    if (pageSectionIds.length > 0) {
+      await db.delete(sectionEvents).where(inArray(sectionEvents.sectionId, pageSectionIds));
+    }
+    await db.delete(clubPageSections).where(eq(clubPageSections.clubId, id));
+
+    if (momentIds.length > 0) {
+      await db.delete(momentComments).where(inArray(momentComments.momentId, momentIds));
+      await db.delete(momentLikes).where(inArray(momentLikes.momentId, momentIds));
+    }
+    await db.delete(clubMoments).where(eq(clubMoments.clubId, id));
+
+    if (eventIds.length > 0) {
+      await db.delete(eventComments).where(inArray(eventComments.eventId, eventIds));
+      await db.delete(eventRsvps).where(inArray(eventRsvps.eventId, eventIds));
+      const questionRows = await db.select({ id: eventFormQuestions.id }).from(eventFormQuestions).where(inArray(eventFormQuestions.eventId, eventIds));
+      const questionIds = questionRows.map(q => q.id);
+      if (questionIds.length > 0) {
+        await db.delete(eventFormResponses).where(inArray(eventFormResponses.questionId, questionIds));
+      }
+      await db.delete(eventFormQuestions).where(inArray(eventFormQuestions.eventId, eventIds));
+      await db.delete(eventTicketTypes).where(inArray(eventTicketTypes.eventId, eventIds));
+    }
+    await db.delete(events).where(eq(events.clubId, id));
+
+    await db.delete(joinRequests).where(eq(joinRequests.clubId, id));
+    await db.delete(clubRatings).where(eq(clubRatings.clubId, id));
+    await db.delete(clubFaqs).where(eq(clubFaqs.clubId, id));
+    await db.delete(clubScheduleEntries).where(eq(clubScheduleEntries.clubId, id));
+    await db.delete(clubAnnouncements).where(eq(clubAnnouncements.clubId, id));
+
+    if (pollIds.length > 0) {
+      await db.delete(pollVotes).where(inArray(pollVotes.pollId, pollIds));
+    }
+    await db.delete(clubPolls).where(eq(clubPolls.clubId, id));
+
+    await db.delete(clubs).where(eq(clubs.id, id));
   },
 };

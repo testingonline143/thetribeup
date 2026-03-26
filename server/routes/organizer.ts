@@ -790,4 +790,17 @@ export function registerOrganizerRoutes(
       res.status(500).json({ message: "Failed to remove co-organiser" });
     }
   });
+
+  app.delete("/api/organizer/clubs/:clubId", isAuthenticated, requireClubManager("clubId"), async (req: any, res) => {
+    try {
+      const clubId = req.params.clubId;
+      const club = await storage.getClub(clubId);
+      if (!club) return res.status(404).json({ message: "Club not found" });
+      await storage.deleteClub(clubId);
+      res.json({ success: true });
+    } catch (err) {
+      console.error("Error deleting club:", err);
+      res.status(500).json({ message: "Failed to delete club" });
+    }
+  });
 }

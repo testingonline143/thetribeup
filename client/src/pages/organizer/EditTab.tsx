@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 import { ImageUpload } from "@/components/image-upload";
-import { Loader2, MessageSquare, Plus, Users2, Banknote, Smartphone, CheckCircle2, ChevronDown } from "lucide-react";
+import { Loader2, MessageSquare, Plus, Users2, Banknote, Smartphone, CheckCircle2, ChevronDown, Trash2, AlertTriangle } from "lucide-react";
 import type { Club } from "@shared/schema";
 
 function CoOrganiserSection({ club }: { club: Club }) {
@@ -258,6 +259,8 @@ function PayoutSettingsCard({ club }: { club: Club }) {
 }
 
 export default function EditTab({ club }: { club: Club }) {
+  const [, navigate] = useLocation();
+  const { toast } = useToast();
   const [shortDesc, setShortDesc] = useState(club.shortDesc);
   const [fullDesc, setFullDesc] = useState(club.fullDesc || "");
   const [organizerName, setOrganizerName] = useState(club.organizerName || "");
@@ -268,10 +271,22 @@ export default function EditTab({ club }: { club: Club }) {
   const [joinQuestion2, setJoinQuestion2] = useState((club as any).joinQuestion2 || "");
   const [coverImageUrl, setCoverImageUrl] = useState<string | null>(club.coverImageUrl ?? null);
   const [saved, setSaved] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const updateMutation = useMutation({
     mutationFn: async (data: any) => { const res = await apiRequest("PATCH", `/api/organizer/club/${club.id}`, data); return res.json(); },
     onSuccess: () => { setSaved(true); setTimeout(()=>setSaved(false),2000); queryClient.invalidateQueries({queryKey:["/api/clubs"]}); queryClient.invalidateQueries({queryKey:["/api/organizer/my-clubs"]}); },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async () => { await apiRequest("DELETE", `/api/organizer/clubs/${club.id}`); },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/organizer/my-clubs"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/clubs"] });
+      toast({ title: "Club deleted", description: "Your club has been permanently deleted." });
+      navigate("/");
+    },
+    onError: () => toast({ title: "Failed to delete club", variant: "destructive" }),
   });
 
   return (
@@ -296,6 +311,47 @@ export default function EditTab({ club }: { club: Club }) {
       <button onClick={()=>updateMutation.mutate({shortDesc,fullDesc,organizerName,whatsappNumber,schedule,location,joinQuestion1:joinQuestion1.trim()||null,joinQuestion2:joinQuestion2.trim()||null,coverImageUrl:coverImageUrl??null})} disabled={updateMutation.isPending} className="w-full bg-[var(--terra)] text-black rounded-md py-3 text-sm font-semibold disabled:opacity-50" data-testid="button-save-club">{updateMutation.isPending?"Saving...":saved?"Saved":"Save Changes"}</button>
       <PayoutSettingsCard club={club} />
       <CoOrganiserSection club={club}/>
+
+      {/* Danger Zone */}
+      <div className="mt-2 rounded-md border-[1.5px] border-red-200 bg-red-50 p-4" data-testid="section-danger-zone">
+        <div className="flex items-center gap-2 mb-2">
+          <AlertTriangle className="w-4 h-4 text-red-500" />
+          <span className="text-sm font-bold text-red-600 uppercase tracking-wider">Danger Zone</span>
+        </div>
+        <p className="text-xs text-red-500 mb-3">Permanently delete this club and all its data — events, members, moments, polls, and announcements. This cannot be undone.</p>
+        {!confirmDelete ? (
+          <button
+            onClick={() => setConfirmDelete(true)}
+            className="w-full border border-red-300 text-red-600 bg-white rounded-md py-2.5 text-sm font-semibold hover:bg-red-50 transition-colors"
+            data-testid="button-delete-club-prompt"
+          >
+            <Trash2 className="w-4 h-4 inline mr-1.5 -mt-0.5" />
+            Delete Club
+          </button>
+        ) : (
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-red-700 text-center">Are you sure? This will delete everything.</p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setConfirmDelete(false)}
+                disabled={deleteMutation.isPending}
+                className="flex-1 border border-[var(--warm-border)] bg-white text-sm font-semibold rounded-md py-2.5 hover:bg-gray-50 transition-colors"
+                data-testid="button-delete-club-cancel"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => deleteMutation.mutate()}
+                disabled={deleteMutation.isPending}
+                className="flex-1 bg-red-600 text-white text-sm font-semibold rounded-md py-2.5 hover:bg-red-700 disabled:opacity-50 transition-colors"
+                data-testid="button-delete-club-confirm"
+              >
+                {deleteMutation.isPending ? "Deleting…" : "Yes, Delete"}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -24,6 +24,7 @@ export interface IStorage {
   getClub(id: string): Promise<Club | undefined>;
   createClub(club: InsertClub): Promise<Club>;
   updateClub(id: string, data: Partial<InsertClub>): Promise<Club | undefined>;
+  deleteClub(id: string): Promise<void>;
   incrementMemberCount(clubId: string): Promise<Club | undefined>;
   decrementMemberCount(clubId: string): Promise<Club | undefined>;
   reconcileMemberCount(clubId: string): Promise<Club | undefined>;
