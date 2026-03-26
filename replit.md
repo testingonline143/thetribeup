@@ -21,7 +21,7 @@ Design preference: Warm editorial design with cream background (#F5F0E8) and ter
 - **UI Components**: shadcn/ui (new-york style) built on Radix UI primitives, stored in `client/src/components/ui/`
 - **Animations**: Framer Motion for scroll-triggered animations and transitions
 - **State Management**: TanStack React Query for server state; React useState for local state
-- **Auth**: Session-based auth via `client/src/hooks/use-auth.ts` — polls `/api/auth/user` with `credentials: include`. Login/register via `/api/auth/login` and `/api/auth/register`. `use-auth-modal.tsx` handles inline modal sign-in/sign-up flows.
+- **Auth**: Supabase Auth (email/password). Frontend uses `client/src/lib/supabase.ts` (requires `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`). On sign-in/sign-up, Supabase token is exchanged for a `tribeup_token` JWT cookie via `POST /api/auth/supabase-login`. Auth state polled from `/api/auth/user` with `credentials: include`. `use-auth-modal.tsx` handles inline modal flows. Local Passport/password auth has been removed.
 - **Forms**: React Hook Form with Zod validation via @hookform/resolvers
 - **Build Tool**: Vite with React plugin
 - **Path aliases**: `@/` maps to `client/src/`, `@shared/` maps to `shared/`
