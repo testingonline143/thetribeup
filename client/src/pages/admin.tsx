@@ -19,6 +19,9 @@ import {
 import type { JoinRequest, Club } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
 
+const avatarColors = ["#C4622D", "#3D6B45", "#C9A84C", "#6B3D8A", "#2D7DC4", "#C43D4A"];
+const getAvatarColor = (name: string) => avatarColors[(name.charCodeAt(0) || 0) % avatarColors.length];
+
 interface AdminAnalytics {
   totalUsers: number;
   totalClubs: number;
@@ -1227,9 +1230,6 @@ function UsersTab() {
 
   const q = searchQuery.toLowerCase().trim();
   const filteredUsers = q ? allUsers.filter(u => (u.firstName || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q)) : allUsers;
-
-  const avatarColors = ["#C4622D", "#3D6B45", "#C9A84C", "#6B3D8A", "#2D7DC4", "#C43D4A"];
-  const getAvatarColor = (name: string) => avatarColors[(name.charCodeAt(0) || 0) % avatarColors.length];
 
   const handleExportCSV = () => {
     const headers = ["ID", "Name", "Email", "City", "Role", "Clubs", "Joined"];
@@ -2746,7 +2746,7 @@ function PaymentsTab() {
         ) : data?.commissionRates && data.commissionRates.length > 0 ? (
           <>
             <BulkCommissionCard
-              cities={[...new Set(data.commissionRates.map(r => r.city).filter(Boolean))].sort()}
+              cities={Array.from(new Set(data.commissionRates.map(r => r.city).filter(Boolean))).sort()}
               onUpdated={() => refetch()}
             />
             <CommissionRatesSection commissionRates={data.commissionRates} onUpdated={() => refetch()} />

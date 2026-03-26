@@ -503,7 +503,7 @@ export function registerAdminRoutes(
     }
   });
 
-  app.patch("/api/admin/events/:eventId/commission", isAuthenticated, isAdmin, async (req, res) => {
+  app.patch("/api/admin/events/:eventId/commission", isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       const { commissionType, commissionValue, commissionOverrideNote } = req.body;
       const reset = req.body.reset === true;
@@ -589,7 +589,7 @@ export function registerAdminRoutes(
       const escape = (v: string) => `"${(v ?? "").replace(/"/g, '""')}"`;
       const headers = ["Date", "User", "Event", "Club", "Ticket", "Total (₹)", "Platform Fee (₹)", "Organiser (₹)", "Status", "Payment ID"];
       const rows = transactions.map(tx => [
-        new Date(tx.createdAt).toLocaleString("en-IN"),
+        new Date(tx.createdAt ?? Date.now()).toLocaleString("en-IN"),
         tx.userName ?? "",
         tx.eventTitle ?? "",
         tx.clubName ?? "",

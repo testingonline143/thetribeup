@@ -320,6 +320,7 @@ export function registerPaymentRoutes(
   });
 
   app.post("/api/payments/webhook", async (req: any, res) => {
+    const webhookStart = Date.now();
     try {
       const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
       if (!webhookSecret) {
@@ -339,7 +340,6 @@ export function registerPaymentRoutes(
 
       const webhookEvent = req.body?.event as string | undefined;
       const payload = req.body?.payload as Record<string, unknown> | undefined;
-      const webhookStart = Date.now();
 
       if (webhookEvent === "payment.captured") {
         const paymentEntity = (payload?.payment as Record<string, unknown>)?.entity as Record<string, unknown> | undefined;
@@ -718,7 +718,7 @@ export function registerPaymentRoutes(
       const csvLines = [
         headers.join(","),
         ...rows.map(tx => [
-          new Date(tx.createdAt).toLocaleDateString("en-IN"),
+          new Date(tx.createdAt ?? Date.now()).toLocaleDateString("en-IN"),
           `"${(tx.eventTitle ?? "").replace(/"/g, '""')}"`,
           `"${(tx.ticketTypeName ?? "Standard").replace(/"/g, '""')}"`,
           (tx.totalAmount / 100).toFixed(2),

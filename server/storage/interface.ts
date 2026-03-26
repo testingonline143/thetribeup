@@ -9,7 +9,6 @@ import {
   type Notification, type InsertNotification,
   type ClubAnnouncement, type InsertClubAnnouncement,
   type ClubPoll, type InsertClubPoll,
-  type Kudo,
   type ClubPageSection, type InsertClubPageSection,
   type SectionEvent,
   type ClubProposal, type InsertClubProposal,
@@ -153,10 +152,6 @@ export interface IStorage {
   broadcastNotification(title: string, message: string, linkUrl?: string): Promise<number>;
   getWeeklyGrowth(): Promise<{ week: string; users: number; events: number; moments: number }[]>;
   updateClubHealth(clubId: string, status: string, label: string): Promise<void>;
-  createKudo(data: { eventId: string; giverId: string; receiverId: string; kudoType: string }): Promise<Kudo>;
-  hasGivenKudo(eventId: string, giverId: string): Promise<boolean>;
-  getKudosByReceiver(userId: string): Promise<(Kudo & { eventTitle: string; eventStartsAt: Date })[]>;
-  getEventAttendeesForKudo(eventId: string, excludeUserId: string): Promise<{ userId: string; userName: string | null }[]>;
   autoJoinSampleClubs(userId: string): Promise<Club[]>;
   autoJoinClub(clubId: string, userId: string): Promise<void>;
   getClubBySlug(slug: string): Promise<Club | undefined>;
