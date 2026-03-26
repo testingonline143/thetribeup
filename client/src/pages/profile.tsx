@@ -402,30 +402,27 @@ function ProfileCompletion({ user }: { user: User }) {
   if (pct === 100) return null;
 
   return (
-    <div className="glass-card rounded-2xl p-5 overflow-hidden relative" data-testid="card-profile-completion">
-      <div className="flex items-start gap-3 mb-4">
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "var(--terra-pale)" }}>
-          <UserIcon className="w-4 h-4" style={{ color: "var(--terra)" }} />
-        </div>
-        <div>
-          <h3 className="font-display text-sm font-black text-foreground">Complete Your Profile</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">Unlock all features by completing your profile</p>
-        </div>
-        <span className="ml-auto text-xs font-black" style={{ color: "var(--terra)" }} data-testid="text-completion-pct">{pct}%</span>
-      </div>
-
-      <div className="h-1.5 rounded-full mb-4 overflow-hidden" style={{ background: "var(--warm-border)" }}>
-        <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: "var(--terra)" }} data-testid="bar-completion" />
-      </div>
-
-      <div className="space-y-2">
-        {steps.map(s => (
-          <div key={s.label} className="flex items-center gap-2 text-xs" data-testid={`step-${s.label.toLowerCase().replace(/ /g, "-")}`}>
-            {s.done
-              ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--terra)" }} />
-              : <div className="w-3.5 h-3.5 rounded-full border shrink-0" style={{ borderColor: "var(--warm-border)" }} />}
-            <span className={s.done ? "text-foreground font-medium" : "text-muted-foreground line-through"}>{s.label}</span>
+    <div className="glass-card rounded-2xl px-4 py-3" data-testid="card-profile-completion">
+      <div className="flex items-center gap-3">
+        <UserIcon className="w-4 h-4 shrink-0" style={{ color: "var(--terra)" }} />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs font-semibold text-foreground">Profile {pct}% complete</span>
+            <span className="text-[10px] text-muted-foreground">{done}/{steps.length} steps</span>
           </div>
+          <div className="h-1 rounded-full overflow-hidden" style={{ background: "var(--warm-border)" }}>
+            <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: "var(--terra)" }} data-testid="bar-completion" />
+          </div>
+        </div>
+      </div>
+      <div className="flex gap-3 mt-2.5 flex-wrap">
+        {steps.map(s => (
+          <span key={s.label} className="flex items-center gap-1 text-[11px]" data-testid={`step-${s.label.toLowerCase().replace(/ /g, "-")}`}>
+            {s.done
+              ? <CheckCircle2 className="w-3 h-3 shrink-0" style={{ color: "var(--terra)" }} />
+              : <div className="w-3 h-3 rounded-full border shrink-0" style={{ borderColor: "var(--warm-border)" }} />}
+            <span className={s.done ? "text-muted-foreground line-through" : "text-muted-foreground"}>{s.label}</span>
+          </span>
         ))}
       </div>
     </div>
