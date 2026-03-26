@@ -69,7 +69,7 @@ export default function Profile() {
 
 /* ─── main content (authenticated) ─────────────────────────────── */
 function ProfileContent({ user }: { user: User }) {
-  const [activeTab, setActiveTab] = useState<"profile" | "social" | "activity">("profile");
+  const [activeTab, setActiveTab] = useState<"profile" | "activity">("profile");
 
   const { data: rsvps = [] } = useQuery<UserRsvp[]>({
     queryKey: ["/api/user/events", user.id],
@@ -103,7 +103,6 @@ function ProfileContent({ user }: { user: User }) {
 
   const tabs = [
     { key: "profile"  as const, label: "Profile" },
-    { key: "social"   as const, label: "Social"  },
     { key: "activity" as const, label: "Activity" },
   ];
 
@@ -163,10 +162,6 @@ function ProfileContent({ user }: { user: User }) {
         <div className="mt-4 space-y-4">
           {activeTab === "profile" && (
             <QuickActions user={user} />
-          )}
-
-          {activeTab === "social" && (
-            <SocialMedia user={user} />
           )}
 
           {activeTab === "activity" && (
