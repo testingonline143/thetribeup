@@ -1,6 +1,7 @@
 import type { Express, RequestHandler } from "express";
 import { storage } from "../storage/index";
 import { isAuthenticated } from "../auth";
+import { sendRsvpConfirmationEmail } from "../email";
 import { writeRateLimiter, readRateLimiter } from "../middleware";
 import { isCrawler, readHtmlTemplate, buildOgHtml, buildEventSvg } from "../og";
 import sharp from "sharp";
@@ -321,6 +322,21 @@ export function registerEventRoutes(
         linkUrl: `/event/${event.id}`,
         isRead: false,
       });
+
+      storage.getUser(userId).then(u => {
+        if (u?.email) {
+          sendRsvpConfirmationEmail(
+            u.email,
+            u.firstName ?? "there",
+            event.title,
+            event.startsAt,
+            event.locationText ?? "",
+            club?.name ?? "",
+            event.id,
+          ).catch(e => console.error("[email] RSVP confirmation error:", e));
+        }
+      }).catch(() => {});
+
       res.json({ success: true, rsvp });
     } catch (err) {
       console.error("Error creating RSVP:", err);

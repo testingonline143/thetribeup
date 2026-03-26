@@ -2,6 +2,7 @@ import type { Express, RequestHandler } from "express";
 import crypto from "crypto";
 import { storage } from "../storage/index";
 import { isAuthenticated } from "../auth";
+import { sendRsvpConfirmationEmail } from "../email";
 import { writeRateLimiter } from "../middleware";
 import { hashCheckinToken } from "../auth/tokenUtils";
 import {
@@ -243,6 +244,23 @@ export function registerPaymentRoutes(
         linkUrl: `/event/${event.id}`,
         isRead: false,
       });
+
+      storage.getUser(userId).then(u => {
+        if (u?.email) {
+          sendRsvpConfirmationEmail(
+            u.email,
+            u.firstName ?? "there",
+            event.title,
+            event.startsAt,
+            event.locationText ?? "",
+            club.name,
+            event.id,
+            true,
+            ticket ? ticket.price * 100 : undefined,
+            ticket?.name,
+          ).catch(e => console.error("[email] payment confirmation error:", e));
+        }
+      }).catch(() => {});
 
       if (club.creatorUserId && club.payoutsEnabled) {
         const notifType = transferStatus === "transferred" ? "payout_transferred" : transferStatus === "failed" ? "payout_failed" : "payout_pending";

@@ -3,7 +3,7 @@ import rateLimit from "express-rate-limit";
 import { authStorage } from "./storage";
 import { isAuthenticated, issueToken, clearToken } from "./supabase";
 import { generateToken, hashPassword } from "./crypto";
-import { sendPasswordResetEmail } from "../email";
+import { sendPasswordResetEmail, sendWelcomeEmail } from "../email";
 import { supabaseAdmin } from "../supabase";
 
 const loginRateLimiter = rateLimit({
@@ -42,6 +42,7 @@ export function registerAuthRoutes(app: Express): void {
           const firstName = (user.user_metadata?.first_name as string) || user.email.split("@")[0];
           const lastName = (user.user_metadata?.last_name as string) || null;
           dbUser = await authStorage.createUserFromSupabase({ supabaseAuthId: user.id, email: user.email, firstName, lastName });
+          sendWelcomeEmail(user.email, firstName).catch(e => console.error("[email] welcome email error:", e));
         }
       }
 

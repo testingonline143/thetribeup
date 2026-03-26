@@ -1,4 +1,4 @@
-import { eq, desc, asc, and, sql, gte, inArray } from "drizzle-orm";
+import { eq, desc, asc, and, sql, gte, inArray, lt } from "drizzle-orm";
 import { db } from "../db";
 import {
   events, eventRsvps, users, clubs, eventComments,
@@ -453,5 +453,46 @@ export const eventsStorage = {
       .from(events)
       .innerJoin(clubs, eq(events.clubId, clubs.id))
       .orderBy(desc(events.startsAt));
+  },
+
+  async getConfirmedRsvpsWithEmailsForTomorrow(): Promise<{
+    userEmail: string | null;
+    firstName: string | null;
+    eventTitle: string;
+    startsAt: Date;
+    location: string;
+    clubName: string;
+    eventId: string;
+  }[]> {
+    const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+    const nowIST = new Date(Date.now() + IST_OFFSET_MS);
+    const tomorrowIST = new Date(nowIST);
+    tomorrowIST.setUTCDate(tomorrowIST.getUTCDate() + 1);
+    tomorrowIST.setUTCHours(0, 0, 0, 0);
+    const tomorrowStartUTC = new Date(tomorrowIST.getTime() - IST_OFFSET_MS);
+    const tomorrowEndUTC = new Date(tomorrowStartUTC.getTime() + 24 * 60 * 60 * 1000);
+
+    return db
+      .select({
+        userEmail: users.email,
+        firstName: users.firstName,
+        eventTitle: events.title,
+        startsAt: events.startsAt,
+        location: sql<string>`coalesce(${events.locationText}, '')`,
+        clubName: clubs.name,
+        eventId: events.id,
+      })
+      .from(eventRsvps)
+      .innerJoin(events, eq(eventRsvps.eventId, events.id))
+      .innerJoin(clubs, eq(events.clubId, clubs.id))
+      .innerJoin(users, eq(eventRsvps.userId, users.id))
+      .where(
+        and(
+          eq(eventRsvps.status, "going"),
+          eq(events.isCancelled, false),
+          gte(events.startsAt, tomorrowStartUTC),
+          lt(events.startsAt, tomorrowEndUTC),
+        ),
+      );
   },
 };

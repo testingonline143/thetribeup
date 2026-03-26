@@ -11,6 +11,7 @@ import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { setupAuth } from "./auth";
+import { startCronJobs } from "./cron";
 
 const app = express();
 
@@ -125,6 +126,7 @@ app.use((req, res, next) => {
     .catch(err => console.error("[startup] City seeding failed:", err));
 
   await registerRoutes(httpServer, app);
+  startCronJobs();
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;

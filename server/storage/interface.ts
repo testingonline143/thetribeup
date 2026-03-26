@@ -251,6 +251,7 @@ export interface IStorage {
   updateClubPayoutSetup(clubId: string, data: { razorpayContactId?: string; razorpayFundAccountId?: string; bankAccountName?: string; bankAccountNumber?: string; bankIfsc?: string; upiId?: string; payoutMethod?: string; payoutsEnabled?: boolean }): Promise<Club | undefined>;
   getUserPaymentHistory(userId: string): Promise<(PlatformTransaction & { eventTitle: string; clubName: string; ticketTypeName: string | null })[]>;
   updateEventCommission(id: string, data: { commissionType: string | null; commissionValue: number | null; commissionOverrideNote: string | null }): Promise<Event | undefined>;
+  getConfirmedRsvpsWithEmailsForTomorrow(): Promise<{ userEmail: string | null; firstName: string | null; eventTitle: string; startsAt: Date; location: string; clubName: string; eventId: string }[]>;
   insertWebhookLog(data: InsertWebhookLog): Promise<WebhookLog>;
   getWebhookLogs(params: { page?: number; limit?: number; status?: string; eventType?: string }): Promise<{ logs: WebhookLog[]; total: number }>;
   getCities(): Promise<PlatformCity[]>;
