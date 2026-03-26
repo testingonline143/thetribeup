@@ -70,8 +70,6 @@ export interface IStorage {
   getRecentActivityFeed(limit?: number): Promise<{ name: string; clubName: string; clubEmoji: string; createdAt: Date | null }[]>;
   getClubsWithRecentJoins(): Promise<Record<string, number>>;
   getRsvpById(rsvpId: string): Promise<EventRsvp | undefined>;
-  checkInByToken(rawToken: string, eventId: string): Promise<EventRsvp | null>;
-  manualCheckIn(rsvpId: string): Promise<EventRsvp | null>;
   cancelFutureRsvpsForClub(clubId: string): Promise<{ userId: string | null; eventTitle: string; eventId: string }[]>;
   updateUserRole(userId: string, role: string): Promise<User | undefined>;
   getClubRatings(clubId: string): Promise<ClubRating[]>;
