@@ -49,6 +49,9 @@ expertMode = true
 
 [userenv.shared]
 ADMIN_USER_ID = "9d0c3f87-ccf0-461b-8d49-1336dd28c144"
+VITE_SUPABASE_URL = "https://xdgunkcudtrmoxyqmfzq.supabase.co"
+VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhkZ3Vua2N1ZHRybW94eXFtZnpxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ1MzU5MjEsImV4cCI6MjA5MDExMTkyMX0.wyXxC-OzkZVv3bI_xWPK2SHAWFHHOSCL7FO8RZAfqKQ"
+SUPABASE_URL = "https://xdgunkcudtrmoxyqmfzq.supabase.co"
 
 [postMerge]
 path = "scripts/post-merge.sh"
