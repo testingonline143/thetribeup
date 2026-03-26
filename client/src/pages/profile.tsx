@@ -239,131 +239,156 @@ function ProfileHero({ user, totalAttended, isAnyFoundingMember }: { user: User;
   };
 
   const displayName = user.firstName || (user.email ? user.email.split("@")[0] : "User");
+  const initials = displayName.slice(0, 2).toUpperCase();
   const handle = user.email ? "@" + user.email.split("@")[0] : null;
   const since = memberSince((user as any).createdAt);
 
   return (
-    <div className="glass-card rounded-2xl p-5 relative" data-testid="card-profile">
-      {/* top row: avatar + name + edit */}
-      <div className="flex items-start gap-4">
+    <div className="glass-card rounded-2xl overflow-hidden" data-testid="card-profile">
+
+      {/* ── colour band at top ── */}
+      <div className="h-16 w-full" style={{ background: "linear-gradient(135deg, var(--terra) 0%, #c9732a 100%)" }} />
+
+      {/* ── avatar + edit button row ── */}
+      <div className="px-5 flex items-end justify-between -mt-9 mb-4">
         {/* avatar */}
         <button
           onClick={() => fileInputRef.current?.click()}
-          className="relative w-[72px] h-[72px] rounded-full flex items-center justify-center shrink-0 overflow-hidden border-2 group"
-          style={{ background: "var(--terra-pale)", borderColor: "var(--terra)" }}
+          className="relative w-[72px] h-[72px] rounded-2xl flex items-center justify-center shrink-0 overflow-hidden group"
+          style={{ background: "var(--ink)", border: "3px solid var(--background)" }}
           disabled={photoMutation.isPending}
           data-testid="button-upload-photo"
         >
           {photoMutation.isPending ? (
             <Loader2 className="w-6 h-6 animate-spin" style={{ color: "var(--terra)" }} />
           ) : user.profileImageUrl ? (
-            <img src={user.profileImageUrl} alt="" className="w-full h-full object-cover rounded-full" />
+            <img src={user.profileImageUrl} alt="" className="w-full h-full object-cover" />
           ) : (
-            <UserIcon className="w-8 h-8" style={{ color: "var(--terra)" }} />
+            <span className="font-display text-2xl font-black" style={{ color: "var(--terra)" }}>{initials}</span>
           )}
+          {/* camera overlay on hover */}
           {!photoMutation.isPending && (
-            <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" style={{ background: "rgba(0,0,0,0.55)" }}>
               <Camera className="w-5 h-5 text-white" />
+            </div>
+          )}
+          {/* small camera badge always visible when no photo */}
+          {!user.profileImageUrl && !photoMutation.isPending && (
+            <div className="absolute bottom-0 right-0 w-5 h-5 rounded-full flex items-center justify-center" style={{ background: "var(--terra)", border: "2px solid var(--background)" }}>
+              <Camera className="w-2.5 h-2.5 text-white" />
             </div>
           )}
         </button>
         <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={handlePhotoSelect} data-testid="input-photo-upload" />
 
-        {/* name + handle */}
-        <div className="flex-1 min-w-0">
-          {editing ? null : (
-            <>
-              <div className="flex items-center gap-2">
-                <h1 className="font-display text-2xl font-black leading-tight truncate" style={{ color: "var(--terra)" }} data-testid="text-profile-name">{displayName}</h1>
-                <button
-                  onClick={() => setEditing(true)}
-                  className="w-7 h-7 rounded-full glass-card text-muted-foreground flex items-center justify-center shrink-0"
-                  data-testid="button-edit-name"
-                >
-                  <Edit2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              {handle && <p className="text-sm text-muted-foreground truncate" data-testid="text-profile-handle">{handle}</p>}
-              {user.city && (
-                <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1" data-testid="text-profile-city">
-                  <MapPin className="w-3 h-3 shrink-0" />{user.city}
-                </p>
-              )}
-              {user.bio && (
-                <p className="text-sm text-foreground mt-1.5 leading-snug" data-testid="text-profile-bio">{user.bio}</p>
-              )}
-            </>
-          )}
-        </div>
+        {/* edit profile button */}
+        {!editing && (
+          <button
+            onClick={() => setEditing(true)}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all"
+            style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: "var(--foreground)" }}
+            data-testid="button-edit-name"
+          >
+            <Edit2 className="w-3.5 h-3.5" />
+            Edit Profile
+          </button>
+        )}
       </div>
 
-      {/* edit form */}
-      {editing && (
-        <div className="mt-4 space-y-3">
-          <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">Name</label>
-            <input type="text" value={editName} onChange={e => setEditName(e.target.value)}
-              className="w-full px-3 py-2 rounded-md border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-              style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}
-              data-testid="input-edit-name" autoFocus />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">City</label>
-            <input type="text" value={editCity} onChange={e => setEditCity(e.target.value)} placeholder="e.g. Hyderabad"
-              className="w-full px-3 py-2 rounded-md border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-              style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}
-              data-testid="input-edit-city" />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">Bio</label>
-            <textarea value={editBio} onChange={e => setEditBio(e.target.value.slice(0, 200))} placeholder="Tell your club about yourself" rows={3}
-              className="w-full px-3 py-2 rounded-md border text-sm text-foreground focus:outline-none focus:ring-2 resize-none"
-              style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}
-              data-testid="input-edit-bio" />
-            <p className="text-xs text-muted-foreground text-right mt-0.5">{editBio.length}/200</p>
-          </div>
-          {error && <p className="text-xs text-destructive">{error}</p>}
-          <div className="flex gap-2">
-            <button onClick={handleSave} disabled={updateMutation.isPending}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold disabled:opacity-50 text-black"
-              style={{ background: "var(--terra)" }} data-testid="button-save-profile">
-              <Check className="w-3.5 h-3.5" />{updateMutation.isPending ? "Saving…" : "Save"}
-            </button>
-            <button onClick={() => { setEditing(false); setEditName(user.firstName || ""); setEditBio(user.bio || ""); setEditCity(user.city || ""); setError(""); }}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-md glass-card text-muted-foreground text-xs font-semibold"
-              data-testid="button-cancel-edit">
-              <X className="w-3.5 h-3.5" />Cancel
-            </button>
-          </div>
-        </div>
-      )}
+      {/* ── name / handle / location / bio ── */}
+      <div className="px-5 pb-5">
+        {!editing ? (
+          <>
+            <h1 className="font-display text-2xl font-black leading-tight" style={{ color: "var(--terra)" }} data-testid="text-profile-name">
+              {displayName}
+            </h1>
+            {handle && (
+              <p className="text-sm text-muted-foreground mt-0.5 truncate" data-testid="text-profile-handle">{handle}</p>
+            )}
+            {user.city && (
+              <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1" data-testid="text-profile-city">
+                <MapPin className="w-3 h-3 shrink-0" />{user.city}
+              </p>
+            )}
+            {user.bio ? (
+              <p className="text-sm text-foreground mt-2.5 leading-relaxed" data-testid="text-profile-bio">{user.bio}</p>
+            ) : (
+              <button
+                onClick={() => setEditing(true)}
+                className="mt-2.5 text-xs font-semibold"
+                style={{ color: "var(--terra)" }}
+                data-testid="button-add-bio"
+              >
+                + Add a bio
+              </button>
+            )}
 
-      {/* badge chips */}
-      {!editing && (
-        <div className="flex flex-wrap items-center gap-2 mt-3">
-          {since && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full"
-              style={{ background: "var(--ink3)", color: "var(--muted-warm)", border: "1px solid rgba(255,255,255,0.08)" }}
-              data-testid="badge-member-since">
-              🏕 {since}
-            </span>
-          )}
-          {isAnyFoundingMember && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full"
-              style={{ background: "rgba(245,158,11,0.15)", color: "#F59E0B", border: "1px solid rgba(245,158,11,0.3)" }}
-              data-testid="badge-founding-member">
-              ⚡ Founding Member
-            </span>
-          )}
-          {totalAttended > 0 && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full"
-              style={{ background: "var(--terra-pale)", color: "var(--terra)", border: "1px solid rgba(255,255,255,0.12)" }}
-              data-testid="badge-attended-total">
-              <CheckCircle2 className="w-3 h-3" />{totalAttended} attended
-            </span>
-          )}
-        </div>
-      )}
+            {/* badge chips */}
+            <div className="flex flex-wrap items-center gap-2 mt-3">
+              {since && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full"
+                  style={{ background: "var(--ink3)", color: "var(--muted-warm)", border: "1px solid rgba(255,255,255,0.08)" }}
+                  data-testid="badge-member-since">
+                  🏕 {since}
+                </span>
+              )}
+              {isAnyFoundingMember && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full"
+                  style={{ background: "rgba(245,158,11,0.15)", color: "#F59E0B", border: "1px solid rgba(245,158,11,0.3)" }}
+                  data-testid="badge-founding-member">
+                  ⚡ Founding Member
+                </span>
+              )}
+              {totalAttended > 0 && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full"
+                  style={{ background: "var(--terra-pale)", color: "var(--terra)", border: "1px solid rgba(255,255,255,0.12)" }}
+                  data-testid="badge-attended-total">
+                  <CheckCircle2 className="w-3 h-3" />{totalAttended} attended
+                </span>
+              )}
+            </div>
+          </>
+        ) : (
+          /* ── edit form ── */
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs font-bold text-muted-foreground mb-1.5 block uppercase tracking-wider">Name</label>
+              <input type="text" value={editName} onChange={e => setEditName(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl border text-sm text-foreground focus:outline-none"
+                style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}
+                data-testid="input-edit-name" autoFocus />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-muted-foreground mb-1.5 block uppercase tracking-wider">City</label>
+              <input type="text" value={editCity} onChange={e => setEditCity(e.target.value)} placeholder="e.g. Hyderabad"
+                className="w-full px-3 py-2.5 rounded-xl border text-sm text-foreground focus:outline-none"
+                style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}
+                data-testid="input-edit-city" />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-muted-foreground mb-1.5 block uppercase tracking-wider">Bio</label>
+              <textarea value={editBio} onChange={e => setEditBio(e.target.value.slice(0, 200))} placeholder="Tell your club about yourself" rows={3}
+                className="w-full px-3 py-2.5 rounded-xl border text-sm text-foreground focus:outline-none resize-none"
+                style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}
+                data-testid="input-edit-bio" />
+              <p className="text-xs text-muted-foreground text-right mt-0.5">{editBio.length}/200</p>
+            </div>
+            {error && <p className="text-xs text-destructive">{error}</p>}
+            <div className="flex gap-2 pt-1">
+              <button onClick={handleSave} disabled={updateMutation.isPending}
+                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 text-black"
+                style={{ background: "var(--terra)" }} data-testid="button-save-profile">
+                <Check className="w-4 h-4" />{updateMutation.isPending ? "Saving…" : "Save changes"}
+              </button>
+              <button onClick={() => { setEditing(false); setEditName(user.firstName || ""); setEditBio(user.bio || ""); setEditCity(user.city || ""); setError(""); }}
+                className="px-4 py-2.5 rounded-xl glass-card text-sm font-semibold text-muted-foreground"
+                data-testid="button-cancel-edit">
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
