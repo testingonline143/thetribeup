@@ -720,10 +720,14 @@ export function registerPaymentRoutes(
       }
 
       const enriched = (await storage.getPlatformTransactions({ clubId: tx.clubId, page: 1, limit: 1000 })).transactions.find(t => t.id === tx.id);
-      const eventTitle = enriched?.eventTitle ?? "Event";
-      const clubName = enriched?.clubName ?? "Club";
-      const userName = enriched?.userName ?? "Member";
-      const ticketName = enriched?.ticketTypeName ?? "Standard";
+
+      const he = (s: string) =>
+        s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+      const eventTitle = he(enriched?.eventTitle ?? "Event");
+      const clubName = he(enriched?.clubName ?? "Club");
+      const userName = he(enriched?.userName ?? "Member");
+      const ticketName = he(enriched?.ticketTypeName ?? "Standard");
 
       const date = new Date(tx.createdAt!).toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" });
       const total = (tx.totalAmount / 100).toFixed(2);
