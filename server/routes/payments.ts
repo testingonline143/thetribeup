@@ -2,7 +2,7 @@ import type { Express, RequestHandler } from "express";
 import crypto from "crypto";
 import { storage } from "../storage/index";
 import { isAuthenticated } from "../auth";
-import { sendRsvpConfirmationEmail, sendOrganizerBookingEmail } from "../email";
+import { sendRsvpConfirmationEmail, sendOrganizerBookingEmail, sendPayoutTransferredEmail } from "../email";
 import { writeRateLimiter } from "../middleware";
 import { hashCheckinToken } from "../auth/tokenUtils";
 import {
@@ -297,6 +297,19 @@ export function registerPaymentRoutes(
           linkUrl: `/organizer/earnings?club=${club.id}`,
           isRead: false,
         });
+        if (transferStatus === "transferred") {
+          storage.getUser(club.creatorUserId).then(organizer => {
+            if (organizer?.email) {
+              sendPayoutTransferredEmail(
+                organizer.email,
+                organizer.firstName ?? "there",
+                breakdown.baseAmount,
+                event.title,
+                club.id,
+              ).catch(e => console.error("[email] payout email error:", e));
+            }
+          }).catch(() => {});
+        }
       }
 
       res.json({ success: true, rsvp, transaction: { ...tx, status: transferStatus, razorpayTransferId: transferId } });
@@ -360,6 +373,17 @@ export function registerPaymentRoutes(
                     linkUrl: `/organizer/earnings?club=${club.id}`,
                     isRead: false,
                   });
+                  storage.getUser(club.creatorUserId).then(organizer => {
+                    if (organizer?.email) {
+                      sendPayoutTransferredEmail(
+                        organizer.email,
+                        organizer.firstName ?? "there",
+                        existingTx.baseAmount,
+                        retryEvent?.title ?? "an event",
+                        club.id,
+                      ).catch(e => console.error("[email] retry payout email error:", e));
+                    }
+                  }).catch(() => {});
                 }
               } catch (err) {
                 console.error("[webhook] Transfer retry failed:", err);
@@ -496,6 +520,19 @@ export function registerPaymentRoutes(
             linkUrl: `/organizer/earnings?club=${club.id}`,
             isRead: false,
           });
+          if (transferStatus === "transferred") {
+            storage.getUser(club.creatorUserId).then(organizer => {
+              if (organizer?.email) {
+                sendPayoutTransferredEmail(
+                  organizer.email,
+                  organizer.firstName ?? "there",
+                  breakdown.baseAmount,
+                  event.title,
+                  club.id,
+                ).catch(e => console.error("[email] webhook payout email error:", e));
+              }
+            }).catch(() => {});
+          }
         }
 
         console.log(`[webhook] payment.captured processed: tx=${tx.id} transfer=${transferStatus}`);

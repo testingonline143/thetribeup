@@ -7,6 +7,7 @@ import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
 
 import { isCrawler, readHtmlTemplate, buildOgHtml, buildClubSvg, buildPlatformSvg } from "../og";
+import { sendNewMemberEmail, sendNewProposalAdminEmail } from "../email";
 import sharp from "sharp";
 
 const createClubBody = z.object({
@@ -207,6 +208,22 @@ export function registerClubRoutes(
         answer2: answer2 || null,
       });
       await storage.incrementMemberCount(validated.clubId);
+
+      if (club?.creatorUserId && club.creatorUserId !== userId) {
+        storage.getUser(club.creatorUserId).then(organizer => {
+          if (organizer?.email) {
+            const memberDisplayName = validated.name || "A new member";
+            sendNewMemberEmail(
+              organizer.email,
+              organizer.firstName ?? "there",
+              memberDisplayName,
+              club.name,
+              club.id,
+            ).catch(e => console.error("[email] new member email error:", e));
+          }
+        }).catch(() => {});
+      }
+
       res.json({ success: true, message: "You've joined the club!", data: request, club });
     } catch (err) {
       if (err instanceof ZodError) {
@@ -713,6 +730,25 @@ export function registerClubRoutes(
         schedule: schedule || "TBD",
         motivation,
       });
+
+      const adminUserId = process.env.ADMIN_USER_ID;
+      if (adminUserId) {
+        Promise.all([storage.getUser(adminUserId), storage.getUser(userId)])
+          .then(([admin, proposer]) => {
+            if (admin?.email) {
+              const proposerName = [proposer?.firstName, proposer?.lastName].filter(Boolean).join(" ") || proposer?.email || "Someone";
+              sendNewProposalAdminEmail(
+                admin.email,
+                proposerName,
+                clubName,
+                category,
+                city || "Tirupati",
+                shortDesc,
+              ).catch(e => console.error("[email] proposal admin email error:", e));
+            }
+          }).catch(() => {});
+      }
+
       res.status(201).json(proposal);
     } catch (err) {
       console.error("Error creating club proposal:", err);

@@ -187,6 +187,112 @@ export async function sendEventReminderEmail(
   );
 }
 
+export async function sendNewMemberEmail(
+  to: string,
+  organizerFirstName: string,
+  memberName: string,
+  clubName: string,
+  clubId: string,
+): Promise<void> {
+  const membersUrl = `${APP_URL}/organizer?club=${clubId}&tab=members`;
+  await send(
+    to,
+    `New member: ${memberName} joined ${clubName}`,
+    shell(`
+      <div style="font-size:36px;margin:0 0 16px;">🤝</div>
+      <h1 style="margin:0 0 8px;font-size:26px;font-weight:900;color:#fff;line-height:1.2;">New member!</h1>
+      <p style="margin:0 0 32px;font-size:15px;color:#888;line-height:1.6;">
+        <strong style="color:#ccc;">${memberName}</strong> just joined
+        <strong style="color:#C2714F;">${clubName}</strong>. Say hello and keep growing your tribe.
+      </p>
+      ${btn(membersUrl, "View Members")}
+    `),
+    `New member: ${memberName} just joined ${clubName}.\n\nView your member list: ${membersUrl}`,
+    "new member email",
+  );
+}
+
+export async function sendPayoutTransferredEmail(
+  to: string,
+  organizerFirstName: string,
+  amountPaise: number,
+  eventTitle: string,
+  clubId: string,
+): Promise<void> {
+  const earningsUrl = `${APP_URL}/organizer/earnings?club=${clubId}`;
+  const amountStr = `₹${(amountPaise / 100).toFixed(2)}`;
+  await send(
+    to,
+    `Payout confirmed — ${amountStr} from ${eventTitle}`,
+    shell(`
+      <div style="font-size:36px;margin:0 0 16px;">💰</div>
+      <h1 style="margin:0 0 8px;font-size:26px;font-weight:900;color:#fff;line-height:1.2;">Payout transferred!</h1>
+      <p style="margin:0 0 24px;font-size:15px;color:#888;line-height:1.6;">
+        Your earnings from <strong style="color:#ccc;">${eventTitle}</strong> have been transferred to your bank account.
+      </p>
+      <table cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 32px;">
+        <tr>
+          <td style="padding:10px 0;">
+            <span style="font-size:12px;color:#555;text-transform:uppercase;letter-spacing:0.08em;">Amount transferred</span><br>
+            <span style="font-size:28px;color:#C2714F;font-weight:900;">${amountStr}</span>
+          </td>
+        </tr>
+      </table>
+      ${btn(earningsUrl, "View Earnings")}
+      <p style="margin:24px 0 0;font-size:13px;color:#555;line-height:1.6;">
+        Funds typically arrive in 1–2 business days depending on your bank.
+      </p>
+    `),
+    `Payout confirmed: ${amountStr} from ${eventTitle} has been transferred to your bank account.\n\nView your earnings: ${earningsUrl}`,
+    "payout transferred email",
+  );
+}
+
+export async function sendNewProposalAdminEmail(
+  to: string,
+  proposerName: string,
+  clubName: string,
+  category: string,
+  city: string,
+  description: string,
+): Promise<void> {
+  const adminUrl = `${APP_URL}/admin`;
+  await send(
+    to,
+    `New club proposal: ${clubName} (${city})`,
+    shell(`
+      <div style="font-size:36px;margin:0 0 16px;">📋</div>
+      <h1 style="margin:0 0 8px;font-size:26px;font-weight:900;color:#fff;line-height:1.2;">New club proposal</h1>
+      <p style="margin:0 0 24px;font-size:15px;color:#888;line-height:1.6;">
+        <strong style="color:#ccc;">${proposerName}</strong> submitted a proposal for a new club.
+      </p>
+      <table cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 32px;">
+        <tr>
+          <td style="padding:10px 0;border-bottom:1px solid #2A2A2A;">
+            <span style="font-size:12px;color:#555;text-transform:uppercase;letter-spacing:0.08em;">Club Name</span><br>
+            <span style="font-size:15px;color:#C2714F;font-weight:700;">${clubName}</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:10px 0;border-bottom:1px solid #2A2A2A;">
+            <span style="font-size:12px;color:#555;text-transform:uppercase;letter-spacing:0.08em;">Category &amp; City</span><br>
+            <span style="font-size:15px;color:#ccc;font-weight:600;">${category} · ${city}</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:10px 0;">
+            <span style="font-size:12px;color:#555;text-transform:uppercase;letter-spacing:0.08em;">Description</span><br>
+            <span style="font-size:14px;color:#888;line-height:1.6;">${description}</span>
+          </td>
+        </tr>
+      </table>
+      ${btn(adminUrl, "Review in Admin Panel")}
+    `),
+    `New club proposal: ${clubName}\nProposed by: ${proposerName}\nCategory: ${category} · City: ${city}\nDescription: ${description}\n\nReview it here: ${adminUrl}`,
+    "new proposal admin email",
+  );
+}
+
 export async function sendOrganizerBookingEmail(
   to: string,
   organizerFirstName: string,
