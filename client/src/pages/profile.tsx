@@ -109,16 +109,18 @@ function ProfileContent({ user }: { user: User }) {
 
   return (
     <div className="min-h-screen bg-background" style={{ paddingBottom: "calc(6rem + env(safe-area-inset-bottom))" }}>
-      {/* ── Cover banner ── */}
-      <CoverBanner />
+      <div className="max-w-2xl mx-auto px-4 pt-4">
+        {/* ── Profile completion (top, replaces cover banner) ── */}
+        <ProfileCompletion user={user} />
 
-      <div className="max-w-2xl mx-auto px-4">
         {/* ── Hero card (avatar + name + handle + badges) ── */}
+        <div className="mt-3">
         <ProfileHero
           user={user}
           totalAttended={totalAttended}
           isAnyFoundingMember={isAnyFoundingMember}
         />
+        </div>
 
         {/* ── Stats grid ── */}
         <div className="glass-card rounded-2xl px-2 py-3 mt-4" data-testid="section-stats">
@@ -160,10 +162,7 @@ function ProfileContent({ user }: { user: User }) {
         {/* ── Tab content ── */}
         <div className="mt-4 space-y-4">
           {activeTab === "profile" && (
-            <>
-              <ProfileCompletion user={user} />
-              <QuickActions user={user} />
-            </>
+            <QuickActions user={user} />
           )}
 
           {activeTab === "social" && (
@@ -185,24 +184,6 @@ function ProfileContent({ user }: { user: User }) {
   );
 }
 
-/* ─── cover banner ─────────────────────────────────────────────── */
-function CoverBanner() {
-  return (
-    <div
-      className="w-full h-36 flex items-center justify-center text-xs font-medium select-none relative overflow-hidden"
-      style={{
-        background: "linear-gradient(135deg, #0A0A0A 0%, #141414 60%, #1A1A1A 100%)",
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
-      }}
-      data-testid="div-cover-banner"
-    >
-      {/* decorative blobs */}
-      <div className="absolute top-4 right-8 w-24 h-24 rounded-full opacity-20" style={{ background: "radial-gradient(circle, var(--terra) 0%, transparent 70%)" }} />
-      <div className="absolute bottom-2 left-12 w-16 h-16 rounded-full opacity-10" style={{ background: "radial-gradient(circle, #F59E0B 0%, transparent 70%)" }} />
-      <span className="text-muted-foreground z-10 tracking-wide">✦ TribeUp Profile</span>
-    </div>
-  );
-}
 
 /* ─── profile hero ─────────────────────────────────────────────── */
 function ProfileHero({ user, totalAttended, isAnyFoundingMember }: { user: User; totalAttended: number; isAnyFoundingMember: boolean }) {
@@ -263,7 +244,7 @@ function ProfileHero({ user, totalAttended, isAnyFoundingMember }: { user: User;
   const since = memberSince((user as any).createdAt);
 
   return (
-    <div className="glass-card rounded-2xl p-5 -mt-6 relative" data-testid="card-profile">
+    <div className="glass-card rounded-2xl p-5 relative" data-testid="card-profile">
       {/* top row: avatar + name + edit */}
       <div className="flex items-start gap-4">
         {/* avatar */}
