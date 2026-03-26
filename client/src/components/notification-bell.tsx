@@ -7,7 +7,7 @@ export default function NotificationBell() {
 
   const { data: unreadData } = useQuery<{ count: number }>({
     queryKey: ["/api/notifications/unread-count"],
-    refetchInterval: 30_000,
+    refetchInterval: 120_000,
   });
 
   const unreadCount = unreadData?.count ?? 0;

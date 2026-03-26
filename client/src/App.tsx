@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLogin } from "@/hooks/use-login";
 import { useAuthModal, AuthModalProvider } from "@/hooks/use-auth-modal";
 import { AuthModal } from "@/components/auth-modal";
+import { useRealtimeNotifications } from "@/hooks/use-realtime-notifications";
 import { useEffect, useState, lazy, Suspense, Component } from "react";
 import { BottomNav } from "@/components/bottom-nav";
 import { Loader as Loader2 } from "lucide-react";
@@ -124,6 +125,11 @@ function GlobalAuthModal() {
   return <AuthModal onClose={closeAuthModal} onSuccess={onAuthSuccess} />;
 }
 
+function RealtimeNotifications() {
+  useRealtimeNotifications();
+  return null;
+}
+
 function RootRoute() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const [, navigate] = useLocation();
@@ -150,6 +156,7 @@ function Router() {
   return (
     <AuthModalProvider>
       <GlobalAuthModal />
+      <RealtimeNotifications />
         <QuizGate>
         <ErrorBoundary>
         <Suspense fallback={<PageLoader />}>
