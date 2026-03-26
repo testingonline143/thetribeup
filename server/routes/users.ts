@@ -64,15 +64,6 @@ export function registerUserRoutes(
     }
   });
 
-  app.get("/api/user/kudos", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const userKudos = await storage.getKudosByReceiver(userId);
-      res.json(userKudos);
-    } catch (err) {
-      res.status(500).json({ message: "Failed to fetch kudos" });
-    }
-  });
 
   app.get("/api/user/payments", isAuthenticated, async (req: any, res) => {
     try {

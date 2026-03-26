@@ -1,10 +1,10 @@
-import { eq, desc, asc, and, sql, gte, ne, inArray } from "drizzle-orm";
+import { eq, desc, asc, and, sql, gte, inArray } from "drizzle-orm";
 import { db } from "../db";
 import {
-  events, eventRsvps, users, clubs, eventComments, kudos,
+  events, eventRsvps, users, clubs, eventComments,
   eventFormQuestions, eventFormResponses, eventTicketTypes, joinRequests,
   type Event, type InsertEvent, type EventRsvp, type InsertEventRsvp,
-  type EventComment, type Kudo,
+  type EventComment,
 } from "@shared/schema";
 
 export const eventsStorage = {
@@ -330,42 +330,6 @@ export const eventsStorage = {
     return created;
   },
 
-  async createKudo(data: { eventId: string; giverId: string; receiverId: string; kudoType: string }): Promise<Kudo> {
-    const [kudo] = await db.insert(kudos).values(data).returning();
-    return kudo;
-  },
-
-  async hasGivenKudo(eventId: string, giverId: string): Promise<boolean> {
-    const [row] = await db.select({ id: kudos.id }).from(kudos)
-      .where(and(eq(kudos.eventId, eventId), eq(kudos.giverId, giverId)));
-    return !!row;
-  },
-
-  async getKudosByReceiver(userId: string): Promise<(Kudo & { eventTitle: string; eventStartsAt: Date })[]> {
-    const rows = await db.select({
-      id: kudos.id, eventId: kudos.eventId, giverId: kudos.giverId,
-      receiverId: kudos.receiverId, kudoType: kudos.kudoType, createdAt: kudos.createdAt,
-      eventTitle: events.title, eventStartsAt: events.startsAt,
-    }).from(kudos)
-      .innerJoin(events, eq(kudos.eventId, events.id))
-      .where(eq(kudos.receiverId, userId))
-      .orderBy(desc(kudos.createdAt));
-    return rows as any;
-  },
-
-  async getEventAttendeesForKudo(eventId: string, excludeUserId: string): Promise<{ userId: string; userName: string | null }[]> {
-    const rows = await db.select({
-      userId: eventRsvps.userId,
-      userName: users.firstName,
-    }).from(eventRsvps)
-      .leftJoin(users, eq(eventRsvps.userId, users.id))
-      .where(and(
-        eq(eventRsvps.eventId, eventId),
-        eq(eventRsvps.status, "going"),
-        ne(eventRsvps.userId, excludeUserId),
-      ));
-    return rows.map(r => ({ userId: r.userId, userName: r.userName }));
-  },
 
   async getEventAttendanceReport(eventId: string, clubId: string): Promise<{ userId: string; userName: string | null; status: string; phone: string | null; ticketTypeName: string | null; paymentStatus: string | null }[]> {
     return db.select({

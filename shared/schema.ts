@@ -290,17 +290,6 @@ export const pollVotes = pgTable("poll_votes", {
   createdAt: timestamp("created_at").defaultNow(),
 }, (t) => [index("poll_votes_poll_id_idx").on(t.pollId)]);
 
-export const kudos = pgTable("kudos", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  eventId: varchar("event_id").notNull(),
-  giverId: varchar("giver_id").notNull(),
-  receiverId: varchar("receiver_id").notNull(),
-  kudoType: text("kudo_type").notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
-}, (t) => [
-  uniqueIndex("kudos_giver_event_unique").on(t.eventId, t.giverId),
-  index("kudos_receiver_id_idx").on(t.receiverId),
-]);
 
 export const clubProposals = pgTable("club_proposals", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -381,7 +370,6 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
 export const insertClubAnnouncementSchema = createInsertSchema(clubAnnouncements).omit({ id: true, createdAt: true });
 export const insertClubPollSchema = createInsertSchema(clubPolls).omit({ id: true, createdAt: true });
 export const insertPollVoteSchema = createInsertSchema(pollVotes).omit({ id: true, createdAt: true });
-export const insertKudoSchema = createInsertSchema(kudos).omit({ id: true, createdAt: true });
 export const insertClubPageSectionSchema = createInsertSchema(clubPageSections).omit({ id: true, createdAt: true });
 export const insertSectionEventSchema = createInsertSchema(sectionEvents).omit({ id: true, createdAt: true });
 export const insertClubProposalSchema = createInsertSchema(clubProposals).omit({ id: true, createdAt: true, status: true, reviewNote: true });
@@ -416,8 +404,6 @@ export type ClubPoll = typeof clubPolls.$inferSelect;
 export type InsertClubPoll = z.infer<typeof insertClubPollSchema>;
 export type PollVote = typeof pollVotes.$inferSelect;
 export type InsertPollVote = z.infer<typeof insertPollVoteSchema>;
-export type Kudo = typeof kudos.$inferSelect;
-export type InsertKudo = z.infer<typeof insertKudoSchema>;
 export type ClubPageSection = typeof clubPageSections.$inferSelect;
 export type InsertClubPageSection = z.infer<typeof insertClubPageSectionSchema>;
 export type SectionEvent = typeof sectionEvents.$inferSelect;

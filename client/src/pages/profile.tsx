@@ -11,7 +11,7 @@ import {
   Edit2, Check, X, Calendar, MapPin, RefreshCw,
   User as UserIcon, Users, LogIn, Camera, Loader2, LayoutDashboard,
   ChevronRight, LogOut, Clock3, CheckCircle2, XCircle, Ticket,
-  ChevronDown, BarChart3, ShieldCheck, Medal, Link2,
+  ChevronDown, BarChart3, ShieldCheck, Link2,
 } from "lucide-react";
 
 /* ─── helpers ─────────────────────────────────────────────────── */
@@ -175,7 +175,6 @@ function ProfileContent({ user }: { user: User }) {
               <JoinedClubs userId={user.id} joinRequests={joinRequests as any[]} />
               <AttendanceSection />
               <MyProposals proposals={proposals} />
-              <KudosReceived userId={user.id} />
             </section>
           )}
         </div>
@@ -874,40 +873,3 @@ function MyProposals({ proposals }: { proposals: { id: string; clubName: string;
   );
 }
 
-/* ─── kudos received ───────────────────────────────────────────── */
-function KudosReceived({ userId }: { userId: string }) {
-  const { data: kudos = [] } = useQuery<{ id: string; kudoType: string; eventTitle: string; createdAt: string | null }[]>({
-    queryKey: ["/api/user/kudos"],
-    queryFn: async () => { const r = await apiRequest("GET", "/api/user/kudos"); return r.json(); },
-    enabled: !!userId,
-  });
-
-  return (
-    <div className="mt-8" data-testid="section-kudos-received">
-      <div className="flex items-center gap-2 mb-4">
-        <Medal className="w-4 h-4" style={{ color: "var(--terra)" }} />
-        <h2 className="font-display text-lg font-bold text-foreground" data-testid="text-kudos-title">Kudos Received</h2>
-        {kudos.length > 0 && <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "var(--terra-pale)", color: "var(--terra)" }}>{kudos.length}</span>}
-      </div>
-      {kudos.length === 0 ? (
-        <div className="glass-card rounded-2xl p-6 text-center" data-testid="text-no-kudos">
-          <span className="text-3xl block mb-2">🏅</span>
-          <p className="text-sm font-semibold text-foreground mb-1">No kudos yet</p>
-          <p className="text-xs text-muted-foreground">Attend events to earn kudos from fellow members.</p>
-        </div>
-      ) : (
-        <div className="flex flex-wrap gap-2" data-testid="list-kudos">
-          {kudos.map(kudo => (
-            <div key={kudo.id} className="flex items-center gap-2 px-3 py-2 rounded-full text-sm font-semibold"
-              style={{ background: "rgba(251,191,36,0.12)", color: "#92400e", border: "1px solid rgba(251,191,36,0.4)" }}
-              data-testid={`badge-kudo-${kudo.id}`}>
-              <Medal className="w-3.5 h-3.5 shrink-0" />
-              <span>{kudo.kudoType}</span>
-              <span className="text-[11px] opacity-70 truncate max-w-[120px]">· {kudo.eventTitle}</span>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
