@@ -188,7 +188,7 @@ export function registerUserRoutes(
     try {
       const user = await storage.getUser(req.params.id);
       if (!user) return res.status(404).json({ message: "User not found" });
-      const name = [user.firstName, user.lastName].filter(Boolean).join(" ") || "CultFam Member";
+      const name = [user.firstName, user.lastName].filter(Boolean).join(" ") || "TribeUp Member";
       res.json({
         id: user.id,
         name,

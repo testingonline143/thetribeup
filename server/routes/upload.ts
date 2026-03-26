@@ -62,7 +62,7 @@ async function uploadToCloudinary(buffer: Buffer, mimetype: string): Promise<str
     const resourceType = mimetype.startsWith("image/") ? "image" : "raw";
     const uploadStream = cloudinary.uploader.upload_stream(
       {
-        folder: "cultfam",
+        folder: "tribeup",
         resource_type: resourceType,
         transformation: [{ quality: "auto", fetch_format: "auto" }],
       },

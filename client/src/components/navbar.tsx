@@ -47,7 +47,7 @@ export function Navbar() {
                 <span className="text-[13px] font-black" style={{ color: "#000000" }}>C</span>
               </div>
               <span className="text-lg font-display font-black tracking-tight" style={{ color: "#FFFFFF" }}>
-                CultFam
+                TribeUp
               </span>
             </Link>
 

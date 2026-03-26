@@ -70,19 +70,19 @@ export default function PublicClub() {
   const totalEvents = (pastEventCount || 0) + (upcomingEventCount || 0);
 
   useEffect(() => {
-    document.title = `${club.emoji} ${club.name} | CultFam`;
-    return () => { document.title = "CultFam - Find Your Tribe"; };
+    document.title = `${club.emoji} ${club.name} | TribeUp`;
+    return () => { document.title = "TribeUp - Find Your Tribe"; };
   }, [club.name, club.emoji]);
 
   const shareUrl = `${window.location.origin}/c/${slug}`;
-  const waInviteText = encodeURIComponent(`Hey! Check out ${club.emoji} ${club.name} on CultFam — looks like a great community! 🙌\n${shareUrl}`);
+  const waInviteText = encodeURIComponent(`Hey! Check out ${club.emoji} ${club.name} on TribeUp — looks like a great community! 🙌\n${shareUrl}`);
   const handleCopyLink = () => {
     navigator.clipboard.writeText(shareUrl)
       .then(() => setShowShareSheet(false))
       .catch(() => window.prompt("Copy this link:", shareUrl));
   };
   const handleNativeShare = () => {
-    navigator.share({ title: club.name, text: `Check out ${club.emoji} ${club.name} on CultFam!`, url: shareUrl })
+    navigator.share({ title: club.name, text: `Check out ${club.emoji} ${club.name} on TribeUp!`, url: shareUrl })
       .catch(() => {})
       .finally(() => setShowShareSheet(false));
   };
@@ -270,7 +270,7 @@ export default function PublicClub() {
       )}
 
       <div className="text-center mt-8 pb-4">
-        <p className="text-[11px] text-[var(--muted-warm)] tracking-wider">Powered by <span className="font-bold text-[var(--terra)]">CultFam</span></p>
+        <p className="text-[11px] text-[var(--muted-warm)] tracking-wider">Powered by <span className="font-bold text-[var(--terra)]">TribeUp</span></p>
       </div>
 
       <div className="fixed left-0 right-0 z-40" style={{ bottom: "calc(64px + env(safe-area-inset-bottom, 0px))", background: "linear-gradient(to top, var(--cream) 80%, transparent)" }}>

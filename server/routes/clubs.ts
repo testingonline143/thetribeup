@@ -608,7 +608,7 @@ export function registerClubRoutes(
       const baseUrl = `${req.protocol}://${req.get("host")}`;
       const template = await readHtmlTemplate();
       const html = buildOgHtml(template, {
-        title: `${club.emoji} ${club.name} | CultFam Tirupati`,
+        title: `${club.emoji} ${club.name} | TribeUp Tirupati`,
         description: club.shortDesc,
         imageUrl: `${baseUrl}/api/og-image/club/${club.id}`,
         url: `${baseUrl}/club/${club.id}`,
@@ -629,7 +629,7 @@ export function registerClubRoutes(
       const baseUrl = `${req.protocol}://${req.get("host")}`;
       const template = await readHtmlTemplate();
       const html = buildOgHtml(template, {
-        title: `${club.emoji} ${club.name} | CultFam Tirupati`,
+        title: `${club.emoji} ${club.name} | TribeUp Tirupati`,
         description: club.shortDesc,
         imageUrl: `${baseUrl}/api/og-image/club/${club.id}`,
         url: `${baseUrl}/c/${club.slug}`,

@@ -1,8 +1,8 @@
-# CultFam - Tirupati Club Discovery Platform
+# TribeUp - Tirupati Club Discovery Platform
 
 ## Overview
 
-CultFam is a club discovery platform for Indian cities. It helps users find and join local community clubs (trekking, books, cycling, photography, fitness, art, etc.). The landing page features a bold dark gradient hero with floating category icons, a category showcase grid, horizontally scrolling club cards, a simplified 3-step "How It Works" section, and a dark organizer CTA section.
+TribeUp is a club discovery platform for Indian cities. It helps users find and join local community clubs (trekking, books, cycling, photography, fitness, art, etc.). The landing page features a bold dark gradient hero with floating category icons, a category showcase grid, horizontally scrolling club cards, a simplified 3-step "How It Works" section, and a dark organizer CTA section.
 
 The project follows a full-stack TypeScript monorepo pattern with a React frontend, Express backend, and PostgreSQL database.
 

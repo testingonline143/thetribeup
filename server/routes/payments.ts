@@ -785,8 +785,8 @@ export function registerPaymentRoutes(
   </div>
 
   <div class="footer">
-    This is an auto-generated receipt from CultFam.<br/>
-    For disputes, contact support@cultfam.in
+    This is an auto-generated receipt from TribeUp.<br/>
+    For disputes, contact support@tribeup.in
   </div>
 </div>
 </body>

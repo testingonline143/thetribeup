@@ -55,7 +55,7 @@ export function AuthModal({ onClose, onSignIn, onSignUp }: AuthModalProps) {
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-4">
             <span className="w-2 h-2 rounded-full" style={{ background: "var(--terra)" }} />
-            <span className="text-sm font-bold" style={{ color: "var(--terra)" }}>CultFam</span>
+            <span className="text-sm font-bold" style={{ color: "var(--terra)" }}>TribeUp</span>
           </div>
           <h2 className="text-xl font-bold mb-1" style={{ color: "#FAFAFA" }}>
             {mode === "signin" ? "Welcome back" : "Join the community"}

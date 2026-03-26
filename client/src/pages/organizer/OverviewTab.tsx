@@ -27,7 +27,7 @@ function SetupChecklist({ club, events, setActiveTab }: {
   setActiveTab: (tab: TabKey) => void;
 }) {
   const { toast } = useToast();
-  const lsKey = `cultfam_share_dismissed_${club.id}`;
+  const lsKey = `tribeup_share_dismissed_${club.id}`;
   const [shareDismissed, setShareDismissed] = useState(() => {
     try { return localStorage.getItem(lsKey) === "1"; } catch { return false; }
   });

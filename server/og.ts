@@ -63,7 +63,7 @@ export function buildOgHtml(template: string, og: OgData): string {
     <meta property="og:image" content="${escapeAttr(og.imageUrl)}" />
     <meta property="og:url" content="${escapeAttr(og.url)}" />
     <meta property="og:type" content="${escapeAttr(type)}" />
-    <meta property="og:site_name" content="CultFam" />
+    <meta property="og:site_name" content="TribeUp" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeAttr(og.title)}" />
     <meta name="twitter:description" content="${escapeAttr(og.description)}" />
@@ -137,9 +137,9 @@ export function buildClubSvg(club: {
   <text x="40" y="450" font-family="Arial, sans-serif" font-size="28" fill="#4A3F35" fill-opacity="0.85">${escapeHtml(desc)}</text>
 
   <line x1="40" y1="540" x2="1160" y2="540" stroke="#1A1410" stroke-opacity="0.1" stroke-width="1"/>
-  <text x="40" y="590" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#C4622D" fill-opacity="0.7">CULTFAM</text>
+  <text x="40" y="590" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#C4622D" fill-opacity="0.7">TRIBEUP</text>
   <text x="160" y="590" font-family="Arial, sans-serif" font-size="22" fill="#1A1410" fill-opacity="0.4">${escapeHtml(cityLabel)}</text>
-  <text x="1160" y="590" font-family="Arial, sans-serif" font-size="22" fill="#1A1410" fill-opacity="0.35" text-anchor="end">cultfam.in</text>
+  <text x="1160" y="590" font-family="Arial, sans-serif" font-size="22" fill="#1A1410" fill-opacity="0.35" text-anchor="end">tribeup.in</text>
 </svg>`;
 }
 
@@ -152,7 +152,7 @@ export function buildEventSvg(event: {
 }): string {
   const title = truncate(event.title, 44);
   const location = truncate(event.locationText, 60);
-  const clubName = truncate(event.clubName ?? "CultFam", 36);
+  const clubName = truncate(event.clubName ?? "TribeUp", 36);
   const emoji = event.clubEmoji ?? "📅";
   const dateStr = formatEventDate(event.startsAt);
 
@@ -185,9 +185,9 @@ export function buildEventSvg(event: {
   <text x="40" y="535" font-family="Arial, sans-serif" font-size="20" fill="#F5F0E8" fill-opacity="0.45">${escapeHtml(clubName)}</text>
 
   <line x1="40" y1="552" x2="1160" y2="552" stroke="#F5F0E8" stroke-opacity="0.08" stroke-width="1"/>
-  <text x="40" y="600" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#C4622D" fill-opacity="0.7">CULTFAM</text>
+  <text x="40" y="600" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#C4622D" fill-opacity="0.7">TRIBEUP</text>
   <text x="160" y="600" font-family="Arial, sans-serif" font-size="22" fill="#F5F0E8" fill-opacity="0.3"> • TIRUPATI</text>
-  <text x="1160" y="600" font-family="Arial, sans-serif" font-size="22" fill="#F5F0E8" fill-opacity="0.3" text-anchor="end">cultfam.in</text>
+  <text x="1160" y="600" font-family="Arial, sans-serif" font-size="22" fill="#F5F0E8" fill-opacity="0.3" text-anchor="end">tribeup.in</text>
 </svg>`;
 }
 

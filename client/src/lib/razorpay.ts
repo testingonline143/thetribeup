@@ -78,7 +78,7 @@ export async function openRazorpayCheckout(opts: OpenRazorpayCheckoutOptions): P
       key: opts.order.keyId,
       amount: opts.order.amount,
       currency: opts.order.currency,
-      name: "CultFam",
+      name: "TribeUp",
       description: `${opts.order.ticketTypeName} — ${opts.order.eventTitle}`,
       order_id: opts.order.orderId,
       prefill: {

@@ -17,7 +17,7 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string): Prom
   const { error } = await resend.emails.send({
     from: FROM_ADDRESS,
     to,
-    subject: "Reset your CultFam password",
+    subject: "Reset your TribeUp password",
     html: `
 <!DOCTYPE html>
 <html>
@@ -27,10 +27,10 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string): Prom
     <tr><td align="center">
       <table width="100%" style="max-width:480px;background:#161616;border-radius:24px;padding:40px 32px;border:1px solid #2A2A2A;">
         <tr><td>
-          <p style="margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#555;">CultFam</p>
+          <p style="margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#555;">TribeUp</p>
           <h1 style="margin:0 0 16px;font-size:26px;font-weight:900;color:#fff;line-height:1.2;">Reset your password</h1>
           <p style="margin:0 0 32px;font-size:15px;color:#888;line-height:1.6;">
-            We received a request to reset the password for your CultFam account.
+            We received a request to reset the password for your TribeUp account.
             Click the button below to choose a new password. This link expires in <strong style="color:#ccc;">1 hour</strong>.
           </p>
           <a href="${resetUrl}" style="display:inline-block;padding:16px 32px;background:#fff;color:#000;font-size:15px;font-weight:700;text-decoration:none;border-radius:14px;">
@@ -50,7 +50,7 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string): Prom
   </table>
 </body>
 </html>`,
-    text: `Reset your CultFam password\n\nClick this link to set a new password (expires in 1 hour):\n${resetUrl}\n\nIf you didn't request this, ignore this email.`,
+    text: `Reset your TribeUp password\n\nClick this link to set a new password (expires in 1 hour):\n${resetUrl}\n\nIf you didn't request this, ignore this email.`,
   });
 
   if (error) {

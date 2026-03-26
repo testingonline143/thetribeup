@@ -571,7 +571,7 @@ export function registerAdminRoutes(
       ]);
 
       const csv = [headers, ...rows].map(r => r.map(escape).join(",")).join("\n");
-      const filename = `cultfam-payments-${new Date().toISOString().slice(0, 10)}.csv`;
+      const filename = `tribeup-payments-${new Date().toISOString().slice(0, 10)}.csv`;
       res.setHeader("Content-Type", "text/csv; charset=utf-8");
       res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
       res.send("\uFEFF" + csv);

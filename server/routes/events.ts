@@ -552,7 +552,7 @@ export function registerEventRoutes(
       const fallbackDesc = event.description ?? `${dateStr} at ${event.locationText}`;
       const template = await readHtmlTemplate();
       const html = buildOgHtml(template, {
-        title: `${event.title} | CultFam`,
+        title: `${event.title} | TribeUp`,
         description: fallbackDesc.slice(0, 200),
         imageUrl: `${baseUrl}/api/og-image/event/${event.id}`,
         url: `${baseUrl}/event/${event.id}`,

@@ -30,11 +30,11 @@ function buildWhatsAppEventUrl(event: Event, clubName: string, type: "discover" 
   const timeStr = date.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
   let text: string;
   if (type === "rsvp") {
-    text = `✅ I'm going to *${event.title}*!\n\n📅 ${dateStr} · ${timeStr}\n📍 ${event.locationText}\n🏛️ By ${clubName}\n\nJoin me — book your spot on CultFam:\n${url}`;
+    text = `✅ I'm going to *${event.title}*!\n\n📅 ${dateStr} · ${timeStr}\n📍 ${event.locationText}\n🏛️ By ${clubName}\n\nJoin me — book your spot on TribeUp:\n${url}`;
   } else if (type === "organiser") {
     text = `📣 *${event.title}* is happening!\n\n📅 ${dateStr} · ${timeStr}\n📍 ${event.locationText}\n\nSecure your spot now:\n${url}`;
   } else {
-    text = `🎉 *${event.title}*\n\n📅 ${dateStr} · ${timeStr}\n📍 ${event.locationText}\n🏛️ By ${clubName}\n\nBook your spot on CultFam:\n${url}`;
+    text = `🎉 *${event.title}*\n\n📅 ${dateStr} · ${timeStr}\n📍 ${event.locationText}\n🏛️ By ${clubName}\n\nBook your spot on TribeUp:\n${url}`;
   }
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
@@ -58,9 +58,9 @@ function downloadCalendarFile(event: EventDetailResponse, clubName: string) {
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//CultFam//CultFam//EN",
+    "PRODID:-//TribeUp//TribeUp//EN",
     "BEGIN:VEVENT",
-    `UID:${event.id}@cultfam`,
+    `UID:${event.id}@tribeup`,
     `DTSTAMP:${formatIcs(new Date())}`,
     `DTSTART:${dtStart}`,
     `DTEND:${dtEnd}`,

@@ -86,7 +86,7 @@ async function main() {
   const client = await pool.connect();
   try {
     const lines: string[] = [
-      "-- CultFam data export",
+      "-- TribeUp data export",
       `-- Exported at ${new Date().toISOString()}`,
       "",
       "SET session_replication_role = 'replica';",

@@ -291,7 +291,7 @@ export default function HomeFeed() {
     const url = `${window.location.origin}/club/${moment.clubId}`;
     const shareData = {
       title: moment.clubName,
-      text: moment.caption || `Check out ${moment.clubName} on CultFam!`,
+      text: moment.caption || `Check out ${moment.clubName} on TribeUp!`,
       url,
     };
     if (navigator.share) {

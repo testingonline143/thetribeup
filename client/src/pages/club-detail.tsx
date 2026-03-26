@@ -445,7 +445,7 @@ function ClubDetailContent({ club }: { club: Club }) {
       {club.whatsappNumber && (
         <div className="px-6 mt-3" data-testid="section-whatsapp-cta">
           <a
-            href={`https://wa.me/${club.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi! I'd love to join ${club.name}. I found you on CultFam! 🙌`)}`}
+            href={`https://wa.me/${club.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi! I'd love to join ${club.name}. I found you on TribeUp! 🙌`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center justify-center gap-2.5 w-full py-3 rounded-2xl text-sm font-bold transition-all active:scale-[0.98]"
@@ -798,7 +798,7 @@ function ClubDetailContent({ club }: { club: Club }) {
               )}
               {club.whatsappNumber && (
                 <a
-                  href={`https://wa.me/${club.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${club.organizerName}! I'd love to connect about ${club.name} on CultFam.`)}`}
+                  href={`https://wa.me/${club.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${club.organizerName}! I'd love to connect about ${club.name} on TribeUp.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-sm font-bold transition-all active:scale-[0.98]"
@@ -845,7 +845,7 @@ function ClubDetailContent({ club }: { club: Club }) {
             </p>
             {club.whatsappNumber && (
               <a
-                href={`https://wa.me/${club.whatsappNumber}?text=${encodeURIComponent(`Hi! I just requested to join ${club.name} on CultFam. Please review my request!`)}`}
+                href={`https://wa.me/${club.whatsappNumber}?text=${encodeURIComponent(`Hi! I just requested to join ${club.name} on TribeUp. Please review my request!`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 text-white rounded-md px-5 py-3 text-sm font-semibold transition-all"
@@ -1007,7 +1007,7 @@ function ClubDetailContent({ club }: { club: Club }) {
       {/* Share / Invite Sheet */}
       {showShareSheet && (() => {
         const shareUrl = getClubPublicUrl(club);
-        const waText = encodeURIComponent(`Hey! I'm part of ${club.emoji} ${club.name} on CultFam — you should check it out! It's a great community 🙌\n${shareUrl}`);
+        const waText = encodeURIComponent(`Hey! I'm part of ${club.emoji} ${club.name} on TribeUp — you should check it out! It's a great community 🙌\n${shareUrl}`);
         const handleCopyLink = () => {
           navigator.clipboard.writeText(shareUrl).then(() => {
             setShowShareSheet(false);
@@ -1016,7 +1016,7 @@ function ClubDetailContent({ club }: { club: Club }) {
           });
         };
         const handleNativeShare = () => {
-          navigator.share({ title: club.name, text: `Check out ${club.emoji} ${club.name} on CultFam!`, url: shareUrl })
+          navigator.share({ title: club.name, text: `Check out ${club.emoji} ${club.name} on TribeUp!`, url: shareUrl })
             .catch(() => {})
             .finally(() => setShowShareSheet(false));
         };

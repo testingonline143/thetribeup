@@ -22,7 +22,7 @@ export function Footer() {
               <span className="text-[14px] font-black" style={{ color: "#000000" }}>C</span>
             </div>
             <span className="text-xl font-display font-black" style={{ color: "#FFFFFF" }}>
-              CultFam
+              TribeUp
             </span>
           </div>
 
@@ -53,7 +53,7 @@ export function Footer() {
             style={{ color: "rgba(255,255,255,0.1)" }}
             data-testid="text-footer-copyright"
           >
-            &copy; {new Date().getFullYear()} CultFam &middot; Built for India's hobby community
+            &copy; {new Date().getFullYear()} TribeUp &middot; Built for India's hobby community
           </div>
         </div>
       </div>

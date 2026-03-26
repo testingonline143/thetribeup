@@ -318,7 +318,7 @@ export default function Admin() {
       <div className="sticky top-0 z-40 px-5 pt-5 pb-4" style={{ background: "#0A0A0A", borderBottom: "1px solid #1A1A1A" }}>
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest mb-0.5" style={{ color: "#444" }}>CultFam Admin</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest mb-0.5" style={{ color: "#444" }}>TribeUp Admin</p>
             <h1 className="text-[26px] font-black text-white leading-none">{meta.label}</h1>
             <p className="text-[12px] mt-1" style={{ color: "#555" }}>{meta.sub}</p>
           </div>
@@ -1237,7 +1237,7 @@ function UsersTab() {
       u.id, u.firstName || "", u.email || "", u.city || "", u.role || "user",
       String(u.clubCount), u.createdAt ? new Date(u.createdAt).toLocaleDateString("en-IN") : "",
     ]);
-    downloadCSV("cultfam_users.csv", rows, headers);
+    downloadCSV("tribeup_users.csv", rows, headers);
   };
 
   const roles = ["user", "organiser", "admin"] as const;
@@ -1623,7 +1623,7 @@ function JoinRequestsTab() {
       r.name || "", r.phone || "", r.clubName || "", r.status || "",
       r.createdAt ? new Date(r.createdAt).toLocaleDateString("en-IN") : "",
     ]);
-    downloadCSV("cultfam_join_requests.csv", rows, headers);
+    downloadCSV("tribeup_join_requests.csv", rows, headers);
   };
 
   const pending = requests.filter(r => r.status === "pending" && !r.markedDone);
@@ -2331,7 +2331,7 @@ function PaymentsTab() {
                 {fmt(data?.platformRevenue ?? 0)}
               </div>
             )}
-            <div className="text-[11px] mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>CultFam's cut</div>
+            <div className="text-[11px] mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>TribeUp's cut</div>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -2348,7 +2348,7 @@ function PaymentsTab() {
                   const url = URL.createObjectURL(blob);
                   const a = document.createElement("a");
                   a.href = url;
-                  a.download = `cultfam-payments-${new Date().toISOString().slice(0, 10)}.csv`;
+                  a.download = `tribeup-payments-${new Date().toISOString().slice(0, 10)}.csv`;
                   a.click();
                   URL.revokeObjectURL(url);
                 } catch { toast({ title: "Export failed", variant: "destructive" }); }
@@ -2723,7 +2723,7 @@ function PaymentsTab() {
                         />
                       </div>
                       <div className="text-[10px] font-semibold shrink-0 min-w-[6rem] text-right" style={{ color: "#555" }}>
-                        CultFam: <span style={{ color: "#34d399" }}>{fmt(tc.platformEarned)}</span>
+                        TribeUp: <span style={{ color: "#34d399" }}>{fmt(tc.platformEarned)}</span>
                       </div>
                     </div>
                     <div className="mt-1 text-[10px]" style={{ color: "#444" }}>
@@ -3052,7 +3052,7 @@ function CommissionRatesSection({ commissionRates, onUpdated }: {
                   <div className="text-xs font-bold truncate text-white">{cr.clubName}</div>
                   <div className="text-[10px]" style={{ color: "#555" }}>
                     {cr.city} · {cr.totalTickets} tickets
-                    {cr.totalEarned > 0 && <span className="font-semibold" style={{ color: "#34d399" }}> · CultFam: ₹{(cr.totalEarned / 100).toLocaleString("en-IN")}</span>}
+                    {cr.totalEarned > 0 && <span className="font-semibold" style={{ color: "#34d399" }}> · TribeUp: ₹{(cr.totalEarned / 100).toLocaleString("en-IN")}</span>}
                   </div>
                 </div>
                 <span

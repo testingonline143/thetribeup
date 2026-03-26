@@ -70,7 +70,7 @@ export default function Login() {
           throw new Error(data.message || "Registration failed");
         }
         await queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-        toast({ title: "Account created!", description: "Welcome to CultFam. You're now signed in." });
+        toast({ title: "Account created!", description: "Welcome to TribeUp. You're now signed in." });
       } else {
         const res = await fetch("/api/auth/login", {
           method: "POST",

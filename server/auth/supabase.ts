@@ -5,7 +5,7 @@ import jwt from "jsonwebtoken";
 import { authStorage } from "./storage";
 import { verifyPassword } from "./crypto";
 
-const JWT_COOKIE = "cultfam_token";
+const JWT_COOKIE = "tribeup_token";
 const JWT_EXPIRY_SECONDS = 7 * 24 * 60 * 60;
 
 function jwtSecret(): string {

@@ -161,7 +161,7 @@ function CoverBanner() {
       {/* decorative blobs */}
       <div className="absolute top-4 right-8 w-24 h-24 rounded-full opacity-20" style={{ background: "radial-gradient(circle, var(--terra) 0%, transparent 70%)" }} />
       <div className="absolute bottom-2 left-12 w-16 h-16 rounded-full opacity-10" style={{ background: "radial-gradient(circle, #F59E0B 0%, transparent 70%)" }} />
-      <span className="text-muted-foreground z-10 tracking-wide">✦ CultFam Profile</span>
+      <span className="text-muted-foreground z-10 tracking-wide">✦ TribeUp Profile</span>
     </div>
   );
 }
