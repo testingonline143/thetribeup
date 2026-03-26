@@ -136,7 +136,7 @@ function RootRoute() {
       } else {
         const redirectTo = sessionStorage.getItem("redirectAfterAuth");
         sessionStorage.removeItem("redirectAfterAuth");
-        navigate(redirectTo || "/home");
+        navigate(redirectTo || "/explore");
       }
     }, 0);
     return () => clearTimeout(timeoutId);
