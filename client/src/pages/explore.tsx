@@ -99,7 +99,7 @@ function ProposeClubModal({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center pt-4 px-4 pb-20 sm:p-4" style={{ background: "rgba(0,0,0,0.7)" }}>
       <div className="w-full max-w-md rounded-t-2xl sm:rounded-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-6rem)] sm:max-h-[85vh]" style={{ background: "var(--cream)" }}>
         <div className="flex items-center justify-between p-4 border-b shrink-0" style={{ borderColor: "var(--warm-border)" }}>
-          <h2 className="font-display text-lg font-bold text-foreground">Propose a Club</h2>
+          <h2 className="font-display text-lg font-bold text-foreground">Start Your Own Tribe</h2>
           <button onClick={onClose} className="p-1 rounded-lg" data-testid="button-close-proposal"><X className="w-5 h-5" style={{ color: "var(--muted-warm)" }} /></button>
         </div>
         <div className="flex gap-1 px-4 pt-3 shrink-0">
@@ -623,7 +623,7 @@ export default function Explore() {
               </button>
               {isAuthenticated && (
                 <button onClick={() => setShowProposalModal(true)} className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold text-black" style={{ background: "var(--terra)" }} data-testid="button-propose-empty-state">
-                  <PlusCircle className="w-4 h-4" /> Propose a Club
+                  <PlusCircle className="w-4 h-4" /> Start Your Own Tribe
                 </button>
               )}
             </div>
@@ -686,8 +686,8 @@ export default function Explore() {
                       <PlusCircle className="w-6 h-6" style={{ color: "var(--terra)" }} />
                     </div>
                     <h3 className="font-display text-base font-bold" style={{ color: "var(--terra)" }}>Don't see your hobby?</h3>
-                    <p className="text-xs" style={{ color: "var(--muted-warm)" }}>Propose a new club and we'll help you get started!</p>
-                    <span className="inline-block text-sm font-semibold" style={{ color: "var(--terra)" }}>Propose a Club</span>
+                    <p className="text-xs" style={{ color: "var(--muted-warm)" }}>Start your own tribe — we'll help you launch!</p>
+                    <span className="inline-block text-sm font-semibold" style={{ color: "var(--terra)" }}>Start Your Own Tribe →</span>
                   </div>
                 </button>
               </div>

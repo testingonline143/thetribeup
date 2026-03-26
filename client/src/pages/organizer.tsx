@@ -457,7 +457,7 @@ export default function Organizer() {
           </div>
           <h1 className="font-display text-2xl font-bold" style={{ color: "var(--terra)" }} data-testid="text-no-club-title">No Clubs Yet</h1>
           <p className="text-sm text-muted-foreground mt-1">You aren't managing any clubs yet. Create one or ask a club owner to add you as a co-organizer.</p>
-          <button onClick={() => navigate("/create")} className="w-full rounded-md py-3 text-sm font-semibold text-black" style={{ background: "var(--terra)" }} data-testid="button-go-create-club">Propose a Club</button>
+          <button onClick={() => navigate("/create")} className="w-full rounded-md py-3 text-sm font-semibold text-black" style={{ background: "var(--terra)" }} data-testid="button-go-create-club">Start Your Own Tribe</button>
         </div>
       </div>
     );

@@ -240,10 +240,10 @@ export function BottomNav() {
                   </div>
                   <div>
                     <p className="font-semibold text-[15px] text-white">
-                      {isOrganiser ? "Create Club" : "Propose a Club"}
+                      {isOrganiser ? "Create Club" : "New Tribe"}
                     </p>
                     <p className="text-[12px]" style={{ color: "#666666" }}>
-                      {isOrganiser ? "Start your own community" : "Submit a club idea for your city"}
+                      {isOrganiser ? "Start your own community" : "Start your own tribe"}
                     </p>
                   </div>
                 </Link>

@@ -87,7 +87,7 @@ export default function Create() {
     <div className="min-h-screen bg-background pb-24 px-4 pt-6">
       <div className="max-w-lg mx-auto">
         <h1 className="font-display italic text-3xl font-bold text-foreground mb-6" data-testid="text-create-title">
-          {!isOrganiser ? "Propose a Club" : activeTab === "event" ? "Create Event" : "Create Club"}
+          {!isOrganiser ? "Start Your Own Tribe" : activeTab === "event" ? "Create Event" : "Create Club"}
         </h1>
 
         {activeTab === "club" ? (
@@ -232,7 +232,7 @@ function ProposalForm() {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl text-xs" style={{ background: 'rgba(255,255,255,0.05)', color: 'var(--terra)' }}>
         <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-        <span>Your proposal will be reviewed by our team. Once approved, you'll become the organizer of your club.</span>
+        <span>Your submission will be reviewed by our team. Once approved, you'll become the organiser of your tribe.</span>
       </div>
 
       <div>
