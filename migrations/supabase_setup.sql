@@ -393,4 +393,17 @@ CREATE INDEX IF NOT EXISTS "webhook_logs_payment_id_idx" ON "webhook_logs" ("raz
 -- REALTIME (enables live notifications)
 
 ALTER TABLE notifications REPLICA IDENTITY FULL;
-ALTER PUBLICATION supabase_realtime ADD TABLE notifications;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_publication p
+    JOIN pg_publication_rel pr ON pr.prpubid = p.oid
+    JOIN pg_class c ON c.oid = pr.prrelid
+    WHERE p.pubname = 'supabase_realtime'
+      AND c.relname = 'notifications'
+  ) THEN
+    EXECUTE 'ALTER PUBLICATION supabase_realtime ADD TABLE notifications;';
+  END IF;
+END $$;
