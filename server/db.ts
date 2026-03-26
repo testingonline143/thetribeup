@@ -8,10 +8,16 @@ if (!dbUrl) {
   throw new Error("[db] DATABASE_URL is not set — cannot start without a database.");
 }
 
+const isRemote =
+  dbUrl.includes("supabase.co") ||
+  dbUrl.includes("neon.tech") ||
+  dbUrl.includes("sslmode=require");
+
 export const pool = new pg.Pool({
   connectionString: dbUrl,
   connectionTimeoutMillis: 5000,
   max: 10,
+  ...(isRemote ? { ssl: { rejectUnauthorized: false } } : {}),
 });
 
 export const db = drizzle(pool, { schema });
