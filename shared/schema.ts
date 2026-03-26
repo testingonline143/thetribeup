@@ -174,6 +174,10 @@ export const eventRsvps = pgTable("event_rsvps", {
   razorpayOrderId: varchar("razorpay_order_id"),
   razorpayPaymentId: varchar("razorpay_payment_id"),
   paymentStatus: varchar("payment_status").default("free"),
+  // Check-in fields
+  checkinToken: varchar("checkin_token").default(sql`gen_random_uuid()`),
+  checkedIn: boolean("checked_in").default(false),
+  checkedInAt: timestamp("checked_in_at"),
 }, (t) => [
   index("event_rsvps_event_id_idx").on(t.eventId),
   index("event_rsvps_user_id_idx").on(t.userId),

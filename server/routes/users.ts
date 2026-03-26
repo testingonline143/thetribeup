@@ -229,12 +229,7 @@ export function registerUserRoutes(
   app.patch("/api/notifications/:id/read", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const notifications = await storage.getNotificationsByUser(userId);
-      const notification = notifications.find(n => n.id === req.params.id);
-      if (!notification) {
-        return res.status(404).json({ message: "Notification not found" });
-      }
-      const updated = await storage.markNotificationRead(req.params.id);
+      const updated = await storage.markNotificationRead(req.params.id, userId);
       if (!updated) return res.status(404).json({ message: "Notification not found" });
       res.json(updated);
     } catch (err) {

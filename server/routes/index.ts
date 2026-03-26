@@ -8,6 +8,7 @@ import { registerAdminRoutes } from "./admin";
 import { registerUserRoutes } from "./users";
 import { registerPaymentRoutes } from "./payments";
 import { registerUploadRoutes } from "./upload";
+import { registerCheckinRoutes } from "./checkin";
 
 export function registerAllRoutes(app: Express, httpServer: Server): Server {
   registerClubRoutes(app, isAdmin, requireRole, requireClubManager);
@@ -17,5 +18,6 @@ export function registerAllRoutes(app: Express, httpServer: Server): Server {
   registerUserRoutes(app);
   registerPaymentRoutes(app, isAdmin, requireClubManager);
   registerUploadRoutes(app);
+  registerCheckinRoutes(app, requireClubManager);
   return httpServer;
 }

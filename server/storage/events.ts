@@ -181,6 +181,9 @@ export const eventsStorage = {
       razorpayOrderId: eventRsvps.razorpayOrderId,
       razorpayPaymentId: eventRsvps.razorpayPaymentId,
       paymentStatus: eventRsvps.paymentStatus,
+      checkinToken: eventRsvps.checkinToken,
+      checkedIn: eventRsvps.checkedIn,
+      checkedInAt: eventRsvps.checkedInAt,
       userName: users.firstName,
     })
       .from(eventRsvps)
@@ -241,6 +244,9 @@ export const eventsStorage = {
       razorpayOrderId: eventRsvps.razorpayOrderId,
       razorpayPaymentId: eventRsvps.razorpayPaymentId,
       paymentStatus: eventRsvps.paymentStatus,
+      checkinToken: eventRsvps.checkinToken,
+      checkedIn: eventRsvps.checkedIn,
+      checkedInAt: eventRsvps.checkedInAt,
       userName: users.firstName,
     })
       .from(eventRsvps)
@@ -427,6 +433,24 @@ export const eventsStorage = {
 
   async deleteEventTicketType(id: number): Promise<void> {
     await db.delete(eventTicketTypes).where(eq(eventTicketTypes.id, id));
+  },
+
+  async checkInByToken(rawToken: string, eventId: string): Promise<EventRsvp | null> {
+    const { hashCheckinToken } = await import("../auth/tokenUtils");
+    const hashed = hashCheckinToken(rawToken);
+    const [rsvp] = await db.update(eventRsvps)
+      .set({ checkedIn: true, checkedInAt: new Date() })
+      .where(and(eq(eventRsvps.eventId, eventId), eq(eventRsvps.checkinToken, hashed)))
+      .returning();
+    return rsvp ?? null;
+  },
+
+  async manualCheckIn(rsvpId: string): Promise<EventRsvp | null> {
+    const [rsvp] = await db.update(eventRsvps)
+      .set({ checkedIn: true, checkedInAt: new Date() })
+      .where(eq(eventRsvps.id, rsvpId))
+      .returning();
+    return rsvp ?? null;
   },
 
   async getAllEventsAdmin() {
