@@ -69,6 +69,8 @@ export default function Profile() {
 
 /* ─── main content (authenticated) ─────────────────────────────── */
 function ProfileContent({ user }: { user: User }) {
+  const [activeTab, setActiveTab] = useState<"profile" | "social" | "activity">("profile");
+
   const { data: rsvps = [] } = useQuery<UserRsvp[]>({
     queryKey: ["/api/user/events", user.id],
     queryFn: async () => { const r = await apiRequest("GET", "/api/user/events"); return r.json(); },
@@ -99,12 +101,18 @@ function ProfileContent({ user }: { user: User }) {
     { label: "Proposed", value: proposals.length, icon: "💡" },
   ];
 
+  const tabs = [
+    { key: "profile"  as const, label: "Profile" },
+    { key: "social"   as const, label: "Social"  },
+    { key: "activity" as const, label: "Activity" },
+  ];
+
   return (
     <div className="min-h-screen bg-background" style={{ paddingBottom: "calc(6rem + env(safe-area-inset-bottom))" }}>
       {/* ── Cover banner ── */}
       <CoverBanner />
 
-      <div className="max-w-2xl mx-auto px-4 space-y-4">
+      <div className="max-w-2xl mx-auto px-4">
         {/* ── Hero card (avatar + name + handle + badges) ── */}
         <ProfileHero
           user={user}
@@ -113,7 +121,7 @@ function ProfileContent({ user }: { user: User }) {
         />
 
         {/* ── Stats grid ── */}
-        <div className="glass-card rounded-2xl px-2 py-3" data-testid="section-stats">
+        <div className="glass-card rounded-2xl px-2 py-3 mt-4" data-testid="section-stats">
           <div className="grid grid-cols-4 divide-x" style={{ borderColor: "var(--warm-border)" }}>
             {stats.map((s) => (
               <div key={s.label} className="flex flex-col items-center gap-1 py-1" data-testid={`stat-${s.label.toLowerCase()}`}>
@@ -125,23 +133,53 @@ function ProfileContent({ user }: { user: User }) {
           </div>
         </div>
 
-        {/* ── Profile completion card ── */}
-        <ProfileCompletion user={user} />
+        {/* ── Tab bar ── */}
+        <div className="mt-4 flex rounded-2xl overflow-hidden glass-card" data-testid="tab-bar-profile">
+          {tabs.map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className="flex-1 py-3 text-sm font-semibold transition-all relative"
+              style={{
+                color: activeTab === tab.key ? "var(--terra)" : "var(--muted-warm)",
+                background: activeTab === tab.key ? "var(--terra-pale)" : "transparent",
+              }}
+              data-testid={`tab-${tab.key}`}
+            >
+              {tab.label}
+              {activeTab === tab.key && (
+                <span
+                  className="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full"
+                  style={{ background: "var(--terra)" }}
+                />
+              )}
+            </button>
+          ))}
+        </div>
 
-        {/* ── Social media ── */}
-        <SocialMedia user={user} />
+        {/* ── Tab content ── */}
+        <div className="mt-4 space-y-4">
+          {activeTab === "profile" && (
+            <>
+              <ProfileCompletion user={user} />
+              <QuickActions user={user} />
+            </>
+          )}
 
-        {/* ── Quick action links ── */}
-        <QuickActions user={user} />
+          {activeTab === "social" && (
+            <SocialMedia user={user} />
+          )}
 
-        {/* ── Activity sections ── */}
-        <section data-testid="section-activity" className="space-y-0">
-          <UserEvents rsvps={rsvps} />
-          <JoinedClubs userId={user.id} joinRequests={joinRequests as any[]} />
-          <AttendanceSection />
-          <MyProposals proposals={proposals} />
-          <KudosReceived userId={user.id} />
-        </section>
+          {activeTab === "activity" && (
+            <section data-testid="section-activity" className="space-y-0">
+              <UserEvents rsvps={rsvps} />
+              <JoinedClubs userId={user.id} joinRequests={joinRequests as any[]} />
+              <AttendanceSection />
+              <MyProposals proposals={proposals} />
+              <KudosReceived userId={user.id} />
+            </section>
+          )}
+        </div>
       </div>
     </div>
   );
