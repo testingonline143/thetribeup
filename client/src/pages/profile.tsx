@@ -402,47 +402,32 @@ function ProfileCompletion({ user }: { user: User }) {
   if (pct === 100) return null;
 
   return (
-    <div className="rounded-2xl p-5 overflow-hidden relative" style={{
-      background: "linear-gradient(135deg, #7C3AED 0%, #9333EA 60%, #C026D3 100%)",
-    }} data-testid="card-profile-completion">
-      <div className="absolute top-0 right-0 w-32 h-32 rounded-full opacity-20" style={{ background: "radial-gradient(circle, #fff 0%, transparent 70%)", transform: "translate(30%, -30%)" }} />
+    <div className="glass-card rounded-2xl p-5 overflow-hidden relative" data-testid="card-profile-completion">
       <div className="flex items-start gap-3 mb-4">
-        <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-          <UserIcon className="w-5 h-5 text-white" />
+        <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "var(--terra-pale)" }}>
+          <UserIcon className="w-4 h-4" style={{ color: "var(--terra)" }} />
         </div>
         <div>
-          <h3 className="font-display text-base font-black text-white">Complete Your Profile</h3>
-          <p className="text-xs text-white/70 mt-0.5">Unlock all features by completing your profile</p>
+          <h3 className="font-display text-sm font-black text-foreground">Complete Your Profile</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">Unlock all features by completing your profile</p>
         </div>
+        <span className="ml-auto text-xs font-black" style={{ color: "var(--terra)" }} data-testid="text-completion-pct">{pct}%</span>
       </div>
 
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-xs font-bold text-white">Profile Completion</span>
-        <span className="text-xs font-black text-white" data-testid="text-completion-pct">{pct}%</span>
-      </div>
-      <div className="h-2 rounded-full bg-white/20 mb-4">
-        <div className="h-full rounded-full bg-white transition-all" style={{ width: `${pct}%` }} data-testid="bar-completion" />
+      <div className="h-1.5 rounded-full mb-4 overflow-hidden" style={{ background: "var(--warm-border)" }}>
+        <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: "var(--terra)" }} data-testid="bar-completion" />
       </div>
 
-      <div className="space-y-1.5 mb-4">
+      <div className="space-y-2">
         {steps.map(s => (
           <div key={s.label} className="flex items-center gap-2 text-xs" data-testid={`step-${s.label.toLowerCase().replace(/ /g, "-")}`}>
             {s.done
-              ? <CheckCircle2 className="w-3.5 h-3.5 text-white shrink-0" />
-              : <div className="w-3.5 h-3.5 rounded-full border border-white/40 shrink-0" />}
-            <span className={s.done ? "text-white/90" : "text-white/50 line-through"}>{s.label}</span>
+              ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--terra)" }} />
+              : <div className="w-3.5 h-3.5 rounded-full border shrink-0" style={{ borderColor: "var(--warm-border)" }} />}
+            <span className={s.done ? "text-foreground font-medium" : "text-muted-foreground line-through"}>{s.label}</span>
           </div>
         ))}
       </div>
-
-      <button
-        onClick={() => { }}
-        className="w-full py-2.5 rounded-xl bg-white text-center text-sm font-black transition-all"
-        style={{ color: "#7C3AED" }}
-        data-testid="button-complete-profile"
-      >
-        Complete Your Profile →
-      </button>
     </div>
   );
 }
