@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { X, Eye, EyeOff } from "lucide-react";
+import { supabase } from "@/lib/supabase";
 
 interface AuthModalProps {
   onClose: () => void;
@@ -23,25 +24,61 @@ export function AuthModal({ onClose, onSignIn, onSignUp }: AuthModalProps) {
     setIsLoading(true);
     try {
       if (mode === "forgot") {
-        const res = await fetch("/api/auth/forgot-password", {
+        await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        });
+        await fetch("/api/auth/forgot-password", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email }),
         });
-        if (!res.ok) {
-          const d = await res.json().catch(() => ({}));
-          throw new Error(d.message || "Failed to send reset email");
-        }
         setForgotSent(true);
       } else if (mode === "signin") {
-        await onSignIn(email, password);
+        const { data, error: sbError } = await supabase.auth.signInWithPassword({ email, password });
+        if (!sbError && data.session) {
+          const res = await fetch("/api/auth/supabase-login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ access_token: data.session.access_token }),
+            credentials: "include",
+          });
+          if (!res.ok) {
+            const d = await res.json().catch(() => ({}));
+            throw new Error(d.message || "Sign in failed");
+          }
+          await onSignIn(email, password);
+        } else {
+          await onSignIn(email, password);
+        }
       } else {
         if (!name.trim()) {
           setError("Please enter your name");
           setIsLoading(false);
           return;
         }
-        await onSignUp(email, password, name);
+        const firstName = name.trim().split(" ")[0];
+        const lastName = name.trim().split(" ").slice(1).join(" ") || undefined;
+        const { data, error: sbError } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { first_name: firstName, last_name: lastName } },
+        });
+        if (sbError) throw new Error(sbError.message);
+        if (data.session) {
+          const res = await fetch("/api/auth/supabase-login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ access_token: data.session.access_token }),
+            credentials: "include",
+          });
+          if (!res.ok) {
+            const d = await res.json().catch(() => ({}));
+            throw new Error(d.message || "Registration failed");
+          }
+          await onSignUp(email, password, name);
+        } else {
+          await onSignUp(email, password, name);
+        }
       }
     } catch (err: any) {
       setError(err?.message || "Something went wrong. Please try again.");

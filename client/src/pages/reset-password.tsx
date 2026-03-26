@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Lock, CheckCircle2 } from "lucide-react";
+import { supabase } from "@/lib/supabase";
 
 export default function ResetPassword() {
   const [, navigate] = useLocation();
@@ -12,11 +13,22 @@ export default function ResetPassword() {
   const [isLoading, setIsLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [token, setToken] = useState<string | null>(null);
+  const [supabaseSession, setSupabaseSession] = useState<any>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const t = params.get("token");
-    setToken(t);
+    setToken(params.get("token"));
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) setSupabaseSession(session);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" && session) {
+        setSupabaseSession(session);
+      }
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -29,20 +41,26 @@ export default function ResetPassword() {
       toast({ title: "Passwords don't match", variant: "destructive" });
       return;
     }
-    if (!token) {
+    if (!supabaseSession && !token) {
       toast({ title: "Invalid reset link", description: "Please request a new password reset.", variant: "destructive" });
       return;
     }
     setIsLoading(true);
     try {
-      const res = await fetch("/api/auth/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, password }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.message || "Reset failed");
+      if (supabaseSession) {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw new Error(error.message);
+        await supabase.auth.signOut();
+      } else {
+        const res = await fetch("/api/auth/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token, password }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.message || "Reset failed");
+        }
       }
       setDone(true);
       setTimeout(() => navigate("/login"), 2500);

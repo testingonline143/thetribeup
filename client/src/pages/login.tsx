@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, ArrowLeft, Mail, Lock, User as UserIcon, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
 
 export default function Login() {
   const [, navigate] = useLocation();
@@ -36,15 +37,14 @@ export default function Login() {
     }
     setIsLoading(true);
     try {
-      const res = await fetch("/api/auth/forgot-password", {
+      await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || "Failed to send reset email");
-      }
       setForgotSent(true);
     } catch (err: any) {
       toast({ title: "Failed to send reset email", description: err.message, variant: "destructive" });
@@ -59,28 +59,49 @@ export default function Login() {
     try {
       if (isSignUp) {
         if (!firstName) throw new Error("Please enter your first name");
-        const res = await fetch("/api/auth/register", {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { first_name: firstName, last_name: lastName || undefined } },
+        });
+        if (error) throw new Error(error.message);
+        if (!data.session) throw new Error("Please check your email to confirm your account, then sign in.");
+        const res = await fetch("/api/auth/supabase-login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password, firstName, lastName: lastName || undefined }),
+          body: JSON.stringify({ access_token: data.session.access_token }),
           credentials: "include",
         });
         if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
-          throw new Error(data.message || "Registration failed");
+          const d = await res.json().catch(() => ({}));
+          throw new Error(d.message || "Registration failed");
         }
         await queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
         toast({ title: "Account created!", description: "Welcome to TribeUp. You're now signed in." });
       } else {
-        const res = await fetch("/api/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
-          credentials: "include",
-        });
-        if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
-          throw new Error(data.message || "Sign in failed");
+        const { data, error: sbError } = await supabase.auth.signInWithPassword({ email, password });
+        if (!sbError && data.session) {
+          const res = await fetch("/api/auth/supabase-login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ access_token: data.session.access_token }),
+            credentials: "include",
+          });
+          if (!res.ok) {
+            const d = await res.json().catch(() => ({}));
+            throw new Error(d.message || "Sign in failed");
+          }
+        } else {
+          const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+            credentials: "include",
+          });
+          if (!res.ok) {
+            const d = await res.json().catch(() => ({}));
+            throw new Error(d.message || sbError?.message || "Invalid email or password");
+          }
         }
         await queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
         toast({ title: "Welcome back!", description: "You've successfully signed in." });

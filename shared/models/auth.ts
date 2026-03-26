@@ -21,6 +21,7 @@ export const users = pgTable("users", {
   city: text("city"),
   role: text("role").default("user").notNull(),
   quizCompleted: boolean("quiz_completed").default(false),
+  supabaseAuthId: varchar("supabase_auth_id").unique(),
   passwordHash: varchar("password_hash"),
   passwordResetToken: varchar("password_reset_token"),
   passwordResetExpiry: timestamp("password_reset_expiry"),

@@ -6,6 +6,9 @@ import { hashPassword } from "./crypto";
 export interface IAuthStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getUserBySupabaseId(supabaseId: string): Promise<User | undefined>;
+  linkSupabaseId(userId: string, supabaseId: string): Promise<void>;
+  createUserFromSupabase(data: { supabaseAuthId: string; email: string; firstName: string; lastName?: string | null }): Promise<User>;
   createUser(data: { email: string; password: string; firstName: string; lastName?: string | null }): Promise<User>;
   getOrCreateUser(data: { id: string; email: string; name: string }): Promise<User>;
   upsertUser(user: {
@@ -29,6 +32,28 @@ class AuthStorage implements IAuthStorage {
 
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async getUserBySupabaseId(supabaseId: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.supabaseAuthId, supabaseId));
+    return user;
+  }
+
+  async linkSupabaseId(userId: string, supabaseId: string): Promise<void> {
+    await db.update(users).set({ supabaseAuthId: supabaseId, updatedAt: new Date() }).where(eq(users.id, userId));
+  }
+
+  async createUserFromSupabase(data: { supabaseAuthId: string; email: string; firstName: string; lastName?: string | null }): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values({
+        email: data.email.toLowerCase().trim(),
+        firstName: data.firstName,
+        lastName: data.lastName ?? null,
+        supabaseAuthId: data.supabaseAuthId,
+      })
+      .returning();
     return user;
   }
 

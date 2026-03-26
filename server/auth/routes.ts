@@ -5,6 +5,7 @@ import { authStorage } from "./storage";
 import { isAuthenticated, issueToken, clearToken } from "./supabase";
 import { hashPassword, generateToken } from "./crypto";
 import { sendPasswordResetEmail } from "../email";
+import { supabaseAdmin } from "../supabase";
 
 const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -54,6 +55,37 @@ export function registerAuthRoutes(app: Express): void {
     })(req, res, next);
   });
 
+  app.post("/api/auth/supabase-login", async (req, res) => {
+    try {
+      const { access_token } = req.body;
+      if (!access_token) return res.status(400).json({ message: "access_token is required" });
+
+      const { data: { user }, error } = await supabaseAdmin.auth.getUser(access_token);
+      if (error || !user || !user.email) {
+        return res.status(401).json({ message: "Invalid Supabase token" });
+      }
+
+      let dbUser = await authStorage.getUserBySupabaseId(user.id);
+      if (!dbUser) {
+        dbUser = await authStorage.getUserByEmail(user.email.toLowerCase());
+        if (dbUser) {
+          await authStorage.linkSupabaseId(dbUser.id, user.id);
+        } else {
+          const firstName = (user.user_metadata?.first_name as string) || user.email.split("@")[0];
+          const lastName = (user.user_metadata?.last_name as string) || null;
+          dbUser = await authStorage.createUserFromSupabase({ supabaseAuthId: user.id, email: user.email, firstName, lastName });
+        }
+      }
+
+      issueToken(res, dbUser);
+      const { passwordHash, passwordResetToken, passwordResetExpiry, ...safeUser } = dbUser;
+      return res.json(safeUser);
+    } catch (err: any) {
+      console.error("Supabase login error:", err);
+      return res.status(500).json({ message: "Login failed" });
+    }
+  });
+
   app.post("/api/auth/logout", (req, res) => {
     clearToken(res);
     res.json({ ok: true });
@@ -78,21 +110,22 @@ export function registerAuthRoutes(app: Express): void {
       if (!email) return res.status(400).json({ message: "Email is required" });
 
       const user = await authStorage.getUserByEmail(email.toLowerCase().trim());
-      if (!user) {
+      if (!user) return res.json({ ok: true });
+
+      const domain = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS?.split(",")[0];
+      const baseUrl = domain ? `https://${domain}` : `${req.protocol}://${req.get("host")}`;
+
+      if (user.supabaseAuthId) {
+        await supabaseAdmin.auth.resetPasswordForEmail(email.toLowerCase().trim(), {
+          redirectTo: `${baseUrl}/reset-password`,
+        });
         return res.json({ ok: true });
       }
 
       const token = generateToken();
       const expiry = new Date(Date.now() + 60 * 60 * 1000);
       await authStorage.setPasswordResetToken(user.id, token, expiry);
-
-      const domain = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS?.split(",")[0];
-      const resetUrl = domain
-        ? `https://${domain}/reset-password?token=${token}`
-        : `${req.protocol}://${req.get("host")}/reset-password?token=${token}`;
-
-      await sendPasswordResetEmail(email, resetUrl);
-
+      await sendPasswordResetEmail(email, `${baseUrl}/reset-password?token=${token}`);
       return res.json({ ok: true });
     } catch (err: any) {
       console.error("Forgot password error:", err);

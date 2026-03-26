@@ -3,6 +3,7 @@ import { storage } from "../storage/index";
 import { isAuthenticated } from "../auth";
 import { CATEGORY_EMOJI } from "@shared/schema";
 import { suggestCommissionForCity } from "../commission";
+import { migrateUsersToSupabase } from "../scripts/migrate-users-to-supabase";
 
 export function registerAdminRoutes(
   app: Express,
@@ -19,6 +20,16 @@ export function registerAdminRoutes(
     }
     const isCurrentUserAdmin = isEnvAdmin || isDbAdmin;
     res.json({ configured: isCurrentUserAdmin, isCurrentUserAdmin });
+  });
+
+  app.post("/api/admin/migrate-to-supabase", isAuthenticated, isAdmin, async (_req, res) => {
+    try {
+      const result = await migrateUsersToSupabase();
+      res.json(result);
+    } catch (err: any) {
+      console.error("Migration error:", err);
+      res.status(500).json({ message: "Migration failed", error: err.message });
+    }
   });
 
   app.get("/api/admin/join-requests", isAuthenticated, isAdmin, async (_req, res) => {
