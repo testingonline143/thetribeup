@@ -836,8 +836,8 @@ function AttendanceSection() {
 
 /* ─── my proposals ─────────────────────────────────────────────── */
 function MyProposals({ proposals }: { proposals: { id: string; clubName: string; category: string; status: string; reviewNote: string | null; createdAt: string }[] }) {
-  if (proposals.length === 0) return null;
   const [, navigate] = useLocation();
+  if (proposals.length === 0) return null;
 
   const statusConfig: Record<string, { label: string; bg: string; color: string }> = {
     pending:  { label: "Under Review",  bg: "rgba(251,191,36,0.12)",  color: "#92400e" },
