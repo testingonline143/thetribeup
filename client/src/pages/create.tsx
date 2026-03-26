@@ -552,7 +552,7 @@ function ProposalForm({
         <p className="text-sm text-muted-foreground max-w-xs mx-auto">
           {isEditMode
             ? "Your proposal has been updated and is under review."
-            : "Your club proposal is under review. We'll notify you once it's approved — usually within 1–2 days."}
+            : "Your club proposal is under review. We'll notify you once it's approved — usually within 24 hours."}
         </p>
         <button
           onClick={() => navigate("/profile")}
