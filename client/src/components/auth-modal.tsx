@@ -4,11 +4,10 @@ import { supabase } from "@/lib/supabase";
 
 interface AuthModalProps {
   onClose: () => void;
-  onSignIn: (email: string, password: string) => Promise<void>;
-  onSignUp: (email: string, password: string, name: string) => Promise<void>;
+  onSuccess: () => Promise<void>;
 }
 
-export function AuthModal({ onClose, onSignIn, onSignUp }: AuthModalProps) {
+export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,9 +23,10 @@ export function AuthModal({ onClose, onSignIn, onSignUp }: AuthModalProps) {
     setIsLoading(true);
     try {
       if (mode === "forgot") {
-        await supabase.auth.resetPasswordForEmail(email, {
+        const { error: sbErr } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/reset-password`,
         });
+        if (sbErr) throw new Error(sbErr.message);
         await fetch("/api/auth/forgot-password", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -35,21 +35,20 @@ export function AuthModal({ onClose, onSignIn, onSignUp }: AuthModalProps) {
         setForgotSent(true);
       } else if (mode === "signin") {
         const { data, error: sbError } = await supabase.auth.signInWithPassword({ email, password });
-        if (!sbError && data.session) {
-          const res = await fetch("/api/auth/supabase-login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ access_token: data.session.access_token }),
-            credentials: "include",
-          });
-          if (!res.ok) {
-            const d = await res.json().catch(() => ({}));
-            throw new Error(d.message || "Sign in failed");
-          }
-          await onSignIn(email, password);
-        } else {
-          await onSignIn(email, password);
+        if (sbError || !data.session) {
+          throw new Error(sbError?.message || "Invalid email or password");
         }
+        const res = await fetch("/api/auth/supabase-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ access_token: data.session.access_token }),
+          credentials: "include",
+        });
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          throw new Error(d.message || "Sign in failed");
+        }
+        await onSuccess();
       } else {
         if (!name.trim()) {
           setError("Please enter your name");
@@ -64,21 +63,22 @@ export function AuthModal({ onClose, onSignIn, onSignUp }: AuthModalProps) {
           options: { data: { first_name: firstName, last_name: lastName } },
         });
         if (sbError) throw new Error(sbError.message);
-        if (data.session) {
-          const res = await fetch("/api/auth/supabase-login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ access_token: data.session.access_token }),
-            credentials: "include",
-          });
-          if (!res.ok) {
-            const d = await res.json().catch(() => ({}));
-            throw new Error(d.message || "Registration failed");
-          }
-          await onSignUp(email, password, name);
-        } else {
-          await onSignUp(email, password, name);
+        if (!data.session) {
+          setError("Please check your email to confirm your account, then sign in.");
+          setIsLoading(false);
+          return;
         }
+        const res = await fetch("/api/auth/supabase-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ access_token: data.session.access_token }),
+          credentials: "include",
+        });
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          throw new Error(d.message || "Registration failed");
+        }
+        await onSuccess();
       }
     } catch (err: any) {
       setError(err?.message || "Something went wrong. Please try again.");
@@ -127,7 +127,6 @@ export function AuthModal({ onClose, onSignIn, onSignUp }: AuthModalProps) {
           </p>
         </div>
 
-        {/* ── Forgot password — sent confirmation ── */}
         {mode === "forgot" && forgotSent ? (
           <div className="text-center space-y-4">
             <div className="text-4xl">📬</div>

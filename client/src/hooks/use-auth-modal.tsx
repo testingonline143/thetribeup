@@ -6,8 +6,7 @@ interface AuthModalContextValue {
   login: (returnTo?: string) => void;
   showAuthModal: boolean;
   closeAuthModal: () => void;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, name: string) => Promise<void>;
+  onAuthSuccess: () => Promise<void>;
 }
 
 const AuthModalContext = createContext<AuthModalContextValue | null>(null);
@@ -27,45 +26,14 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     setShowAuthModal(false);
   }, []);
 
-  const handleAuthSuccess = useCallback(async () => {
+  const onAuthSuccess = useCallback(async () => {
     setShowAuthModal(false);
     await queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
     navigate(pendingReturnTo);
   }, [queryClient, navigate, pendingReturnTo]);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-      credentials: "include",
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      throw new Error(data.message || "Sign in failed");
-    }
-    await handleAuthSuccess();
-  }, [handleAuthSuccess]);
-
-  const signUp = useCallback(async (email: string, password: string, name: string) => {
-    const parts = name.trim().split(" ");
-    const firstName = parts[0];
-    const lastName = parts.slice(1).join(" ") || undefined;
-    const res = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password, firstName, lastName }),
-      credentials: "include",
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      throw new Error(data.message || "Sign up failed");
-    }
-    await handleAuthSuccess();
-  }, [handleAuthSuccess]);
-
   return (
-    <AuthModalContext.Provider value={{ login, showAuthModal, closeAuthModal, signIn, signUp }}>
+    <AuthModalContext.Provider value={{ login, showAuthModal, closeAuthModal, onAuthSuccess }}>
       {children}
     </AuthModalContext.Provider>
   );

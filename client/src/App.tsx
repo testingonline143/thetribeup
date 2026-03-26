@@ -119,9 +119,9 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
 
 
 function GlobalAuthModal() {
-  const { showAuthModal, closeAuthModal, signIn, signUp } = useAuthModal();
+  const { showAuthModal, closeAuthModal, onAuthSuccess } = useAuthModal();
   if (!showAuthModal) return null;
-  return <AuthModal onClose={closeAuthModal} onSignIn={signIn} onSignUp={signUp} />;
+  return <AuthModal onClose={closeAuthModal} onSuccess={onAuthSuccess} />;
 }
 
 function RootRoute() {

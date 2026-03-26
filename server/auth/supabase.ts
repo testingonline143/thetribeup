@@ -1,9 +1,5 @@
 import type { Express, RequestHandler } from "express";
-import passport from "passport";
-import { Strategy as LocalStrategy } from "passport-local";
 import jwt from "jsonwebtoken";
-import { authStorage } from "./storage";
-import { verifyPassword } from "./crypto";
 
 const JWT_COOKIE = "tribeup_token";
 const JWT_EXPIRY_SECONDS = 7 * 24 * 60 * 60;
@@ -14,26 +10,6 @@ function jwtSecret(): string {
 
 export async function setupAuth(app: Express) {
   app.set("trust proxy", 1);
-
-  passport.use(
-    new LocalStrategy({ usernameField: "email" }, async (email, password, done) => {
-      try {
-        const user = await authStorage.getUserByEmail(email.toLowerCase().trim());
-        if (!user || !user.passwordHash) {
-          return done(null, false, { message: "Invalid email or password" });
-        }
-        const valid = await verifyPassword(password, user.passwordHash);
-        if (!valid) {
-          return done(null, false, { message: "Invalid email or password" });
-        }
-        return done(null, user);
-      } catch (err) {
-        return done(err);
-      }
-    })
-  );
-
-  app.use(passport.initialize());
 }
 
 export function issueToken(res: any, user: any): void {

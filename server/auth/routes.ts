@@ -1,9 +1,8 @@
 import type { Express } from "express";
-import passport from "passport";
 import rateLimit from "express-rate-limit";
 import { authStorage } from "./storage";
 import { isAuthenticated, issueToken, clearToken } from "./supabase";
-import { hashPassword, generateToken } from "./crypto";
+import { generateToken } from "./crypto";
 import { sendPasswordResetEmail } from "../email";
 import { supabaseAdmin } from "../supabase";
 
@@ -20,42 +19,7 @@ const loginRateLimiter = rateLimit({
 });
 
 export function registerAuthRoutes(app: Express): void {
-  app.post("/api/auth/register", async (req, res) => {
-    try {
-      const { email, password, firstName, lastName } = req.body;
-      if (!email || !password || !firstName) {
-        return res.status(400).json({ message: "Email, password and first name are required" });
-      }
-      if (password.length < 6) {
-        return res.status(400).json({ message: "Password must be at least 6 characters" });
-      }
-      const existing = await authStorage.getUserByEmail(email.toLowerCase().trim());
-      if (existing) {
-        return res.status(409).json({ message: "An account with this email already exists" });
-      }
-      const user = await authStorage.createUser({ email, password, firstName, lastName });
-      issueToken(res, user);
-      const { passwordHash, passwordResetToken, passwordResetExpiry, ...safeUser } = user;
-      return res.status(201).json(safeUser);
-    } catch (err: any) {
-      console.error("Register error:", err);
-      return res.status(500).json({ message: "Registration failed" });
-    }
-  });
-
-  app.post("/api/auth/login", loginRateLimiter, (req, res, next) => {
-    passport.authenticate("local", (err: any, user: any, info: any) => {
-      if (err) return next(err);
-      if (!user) {
-        return res.status(401).json({ message: info?.message || "Invalid email or password" });
-      }
-      issueToken(res, user);
-      const { passwordHash, passwordResetToken, passwordResetExpiry, ...safeUser } = user;
-      return res.json(safeUser);
-    })(req, res, next);
-  });
-
-  app.post("/api/auth/supabase-login", async (req, res) => {
+  app.post("/api/auth/supabase-login", loginRateLimiter, async (req, res) => {
     try {
       const { access_token } = req.body;
       if (!access_token) return res.status(400).json({ message: "access_token is required" });
@@ -155,10 +119,7 @@ export function registerAuthRoutes(app: Express): void {
         return res.status(400).json({ message: "Reset token has expired" });
       }
 
-      const hash = await hashPassword(password);
-      await authStorage.updatePasswordHash(user.id, hash);
       await authStorage.clearPasswordResetToken(user.id);
-
       return res.json({ ok: true });
     } catch (err: any) {
       console.error("Reset password error:", err);

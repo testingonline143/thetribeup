@@ -95,7 +95,7 @@ export default function ResetPassword() {
                 <p className="text-sm text-muted-foreground">Choose a new password for your account.</p>
               </div>
 
-              {!token && (
+              {!token && !supabaseSession && (
                 <p className="text-xs text-center text-muted-foreground mb-4 px-2 py-2 rounded-lg" style={{ background: "rgba(255,255,255,0.04)" }}>
                   No reset token found. Please request a new reset link from the login page.
                 </p>
@@ -147,7 +147,7 @@ export default function ResetPassword() {
 
                 <button
                   type="submit"
-                  disabled={isLoading || !token}
+                  disabled={isLoading || (!token && !supabaseSession)}
                   className="w-full h-12 rounded-xl text-sm font-bold text-black shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-70 disabled:hover:scale-100"
                   style={{ background: "var(--terra)" }}
                   data-testid="button-update-password"

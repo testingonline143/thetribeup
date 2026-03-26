@@ -80,28 +80,18 @@ export default function Login() {
         toast({ title: "Account created!", description: "Welcome to TribeUp. You're now signed in." });
       } else {
         const { data, error: sbError } = await supabase.auth.signInWithPassword({ email, password });
-        if (!sbError && data.session) {
-          const res = await fetch("/api/auth/supabase-login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ access_token: data.session.access_token }),
-            credentials: "include",
-          });
-          if (!res.ok) {
-            const d = await res.json().catch(() => ({}));
-            throw new Error(d.message || "Sign in failed");
-          }
-        } else {
-          const res = await fetch("/api/auth/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password }),
-            credentials: "include",
-          });
-          if (!res.ok) {
-            const d = await res.json().catch(() => ({}));
-            throw new Error(d.message || sbError?.message || "Invalid email or password");
-          }
+        if (sbError || !data.session) {
+          throw new Error(sbError?.message || "Invalid email or password");
+        }
+        const res = await fetch("/api/auth/supabase-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ access_token: data.session.access_token }),
+          credentials: "include",
+        });
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          throw new Error(d.message || "Sign in failed");
         }
         await queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
         toast({ title: "Welcome back!", description: "You've successfully signed in." });
