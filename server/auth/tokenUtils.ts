@@ -11,9 +11,3 @@ export function hashCheckinToken(rawToken: string): string {
 export function isTokenHashed(token: string): boolean {
   return /^[0-9a-f]{64}$/.test(token);
 }
-
-export function validateCheckinSecret(): void {
-  if (!process.env.CHECKIN_SECRET) {
-    console.warn("[auth] CHECKIN_SECRET not set — checkin token validation disabled (non-Replit environment).");
-  }
-}
