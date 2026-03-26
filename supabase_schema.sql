@@ -521,5 +521,4 @@ CREATE INDEX webhook_logs_created_at_idx ON public.webhook_logs USING btree (cre
 
 CREATE INDEX webhook_logs_payment_id_idx ON public.webhook_logs USING btree (razorpay_payment_id);
 
-\unrestrict 9YNdA1Hv16AlJCKwjWxlBtMkrz0UtYr9XtRyCQj2KfNKHw3hsyvirQa9sb848Of
 
