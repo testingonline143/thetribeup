@@ -2,7 +2,7 @@ import type { Express } from "express";
 import rateLimit from "express-rate-limit";
 import { authStorage } from "./storage";
 import { isAuthenticated, issueToken, clearToken } from "./supabase";
-import { generateToken } from "./crypto";
+import { generateToken, hashPassword } from "./crypto";
 import { sendPasswordResetEmail } from "../email";
 import { supabaseAdmin } from "../supabase";
 
@@ -80,16 +80,15 @@ export function registerAuthRoutes(app: Express): void {
       const user = await authStorage.getUserByEmail(email.toLowerCase().trim());
       if (!user) return res.json({ ok: true });
 
-      const domain = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS?.split(",")[0];
-      const baseUrl = domain ? `https://${domain}` : `${req.protocol}://${req.get("host")}`;
-
-      if (user.supabaseAuthId && supabaseAdmin) {
-        await supabaseAdmin.auth.resetPasswordForEmail(email.toLowerCase().trim(), {
-          redirectTo: `${baseUrl}/reset-password`,
-        });
+      // Supabase users: frontend already called supabase.auth.resetPasswordForEmail.
+      // Don't duplicate; just confirm silently.
+      if (user.supabaseAuthId) {
         return res.json({ ok: true });
       }
 
+      // Legacy local-password users: send token-based reset email via Resend.
+      const domain = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS?.split(",")[0];
+      const baseUrl = domain ? `https://${domain}` : `${req.protocol}://${req.get("host")}`;
       const token = generateToken();
       const expiry = new Date(Date.now() + 60 * 60 * 1000);
       await authStorage.setPasswordResetToken(user.id, token, expiry);
@@ -119,6 +118,8 @@ export function registerAuthRoutes(app: Express): void {
         return res.status(400).json({ message: "Reset token has expired" });
       }
 
+      const hash = await hashPassword(password);
+      await authStorage.updatePasswordHash(user.id, hash);
       await authStorage.clearPasswordResetToken(user.id);
       return res.json({ ok: true });
     } catch (err: any) {
