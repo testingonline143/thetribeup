@@ -51,11 +51,11 @@ interface TabBarProps {
 }
 
 function OrganizerTabBar({ activeTab, setActiveTab, isCreator, pendingCount }: TabBarProps) {
-  const allTabs: { key: TabKey; label: string; icon: React.ElementType; creatorOnly?: boolean }[] = [
-    { key: "overview",  label: "Overview",  icon: Eye },
-    { key: "people",    label: "People",    icon: Users2 },
-    { key: "content",   label: "Content",   icon: FileText },
-    { key: "revenue",   label: "Revenue",   icon: IndianRupee },
+  const allTabs: { key: TabKey; label: string; icon: React.ElementType }[] = [
+    { key: "overview", label: "Home",     icon: Eye },
+    { key: "content",  label: "Events",   icon: CalendarDays },
+    { key: "people",   label: "Members",  icon: Users2 },
+    { key: "revenue",  label: "Earnings", icon: IndianRupee },
     ...(isCreator ? [{ key: "settings" as TabKey, label: "Settings", icon: Settings }] : []),
   ];
 
@@ -71,7 +71,7 @@ function OrganizerTabBar({ activeTab, setActiveTab, isCreator, pendingCount }: T
           className={`px-4 py-2.5 text-sm font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 border-b-2 -mb-px shrink-0 ${
             activeTab === key
               ? "border-[var(--terra)] text-[var(--terra)]"
-              : "border-transparent text-muted-foreground hover:text-foreground"
+              : "border-transparent text-muted-foreground"
           }`}
           data-testid={`tab-organizer-${key}`}
         >
@@ -98,53 +98,63 @@ function AttentionStrip({ pendingCount, nextEvent, onRequestsTap, onEventTap }: 
   onRequestsTap: () => void;
   onEventTap: () => void;
 }) {
-  const items: { icon: React.ElementType; label: string; onClick: () => void; urgent?: boolean }[] = [];
+  if (pendingCount === 0 && !nextEvent) return null;
 
-  if (pendingCount > 0) {
-    items.push({
-      icon: Bell,
-      label: `${pendingCount} pending ${pendingCount === 1 ? "request" : "requests"}`,
-      onClick: onRequestsTap,
-      urgent: true,
-    });
-  }
-
-  if (nextEvent) {
-    const d = new Date(nextEvent.startsAt);
+  const fmtDate = (d: Date) => {
     const now = new Date();
-    const diffMs = d.getTime() - now.getTime();
-    const diffDays = Math.floor(diffMs / 86400000);
-    const label = diffDays === 0 ? "Today" : diffDays === 1 ? "Tomorrow" : d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
-    items.push({
-      icon: CalendarDays,
-      label: `${nextEvent.title} · ${label} · ${nextEvent.rsvpCount} going`,
-      onClick: onEventTap,
-    });
-  }
-
-  if (items.length === 0) return null;
+    const diffDays = Math.floor((d.getTime() - now.getTime()) / 86400000);
+    if (diffDays === 0) return "Today";
+    if (diffDays === 1) return "Tomorrow";
+    return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  };
 
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1 mb-5" style={{ scrollbarWidth: "none" }} data-testid="section-attention-strip">
-      {items.map((item, i) => {
-        const Icon = item.icon;
-        return (
-          <button
-            key={i}
-            onClick={item.onClick}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all"
-            style={item.urgent
-              ? { background: "var(--terra)", color: "#000" }
-              : { background: "var(--warm-white)", border: "1.5px solid var(--warm-border)", color: "var(--foreground)" }
-            }
-            data-testid={`attention-chip-${i}`}
-          >
-            <Icon className="w-3.5 h-3.5 shrink-0" />
-            <span className="max-w-[200px] truncate">{item.label}</span>
-            <ChevronRight className="w-3 h-3 opacity-60 shrink-0" />
-          </button>
-        );
-      })}
+    <div className="space-y-2 mb-5" data-testid="section-attention-strip">
+      {pendingCount > 0 && (
+        <button
+          onClick={onRequestsTap}
+          className="w-full flex items-center gap-3 px-4 py-3.5 rounded-[16px] text-left transition-all active:scale-[0.98]"
+          style={{ background: "var(--terra)", color: "#000" }}
+          data-testid="attention-pending-requests"
+        >
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(0,0,0,0.15)" }}>
+            <Bell className="w-4.5 h-4.5" style={{ width: 18, height: 18 }} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-wider opacity-70">Action needed</div>
+            <div className="text-sm font-bold mt-0.5 truncate">
+              {pendingCount} {pendingCount === 1 ? "person wants" : "people want"} to join
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-xs font-bold px-2.5 py-1 rounded-lg" style={{ background: "rgba(0,0,0,0.2)" }}>
+              Review
+            </span>
+            <ChevronRight className="w-4 h-4 opacity-60" />
+          </div>
+        </button>
+      )}
+
+      {nextEvent && (
+        <button
+          onClick={onEventTap}
+          className="w-full flex items-center gap-3 px-4 py-3.5 rounded-[16px] text-left transition-all active:scale-[0.98]"
+          style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
+          data-testid="attention-next-event"
+        >
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "var(--terra-pale)" }}>
+            <CalendarDays className="w-4.5 h-4.5" style={{ width: 18, height: 18, color: "var(--terra)" }} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Next event</div>
+            <div className="text-sm font-bold text-foreground mt-0.5 truncate">{nextEvent.title}</div>
+            <div className="text-[11px] text-muted-foreground mt-0.5">
+              {fmtDate(new Date(nextEvent.startsAt))} · {nextEvent.rsvpCount} going
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+        </button>
+      )}
     </div>
   );
 }
@@ -275,9 +285,9 @@ function PeopleSection({ clubId, club, defaultSection }: {
   const membersCount = requests.filter(r => r.status === "approved").length;
 
   const segments: { key: PeopleSection; label: string; badge?: number }[] = [
-    { key: "requests",  label: "Requests",  badge: pendingCount },
-    { key: "members",   label: "Members",   badge: membersCount },
-    { key: "broadcast", label: "Broadcast" },
+    { key: "requests",  label: "Join Requests",  badge: pendingCount },
+    { key: "members",   label: "All Members",    badge: membersCount },
+    { key: "broadcast", label: "Announce" },
   ];
 
   return (

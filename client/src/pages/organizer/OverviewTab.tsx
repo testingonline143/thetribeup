@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useLocation } from "wouter";
-import { Calendar, Check, Copy, Clock3, Image, Link2, Globe, Pencil, IndianRupee, CheckCircle2, AlertCircle, Plus, Megaphone, Users, Share2, ChevronRight, Timer, PartyPopper, AlignLeft, X } from "lucide-react";
+import { Calendar, Check, Copy, Image, Globe, Pencil, IndianRupee, CheckCircle2, AlertCircle, Plus, Megaphone, Users, Share2, PartyPopper, AlignLeft, X } from "lucide-react";
 import type { Club, Event } from "@shared/schema";
 
 type TabKey = "overview" | "requests" | "insights" | "events" | "content" | "edit" | "announcements" | "earnings";
@@ -193,19 +193,6 @@ function SetupChecklist({ club, events, setActiveTab }: {
 
 function ClubOverview({ club, user, setActiveTab, setContentInitialSection }: { club: Club; user: any; setActiveTab: (tab: TabKey) => void; setContentInitialSection?: (s: "faqs" | "schedule" | "moments") => void }) {
   const { toast } = useToast();
-  const healthColors: Record<string, string> = {
-    green: "text-[var(--green-accent)] bg-[var(--green-accent)]/10",
-    yellow: "text-chart-4 bg-chart-4/10",
-    red: "text-destructive bg-destructive/10",
-  };
-
-  const { data: pendingData } = useQuery<{ count: number }>({
-    queryKey: ["/api/organizer/clubs", club.id, "pending-count"],
-    queryFn: async () => {
-      const res = await apiRequest("GET", `/api/organizer/clubs/${club.id}/pending-count`);
-      return res.json();
-    },
-  });
 
   const { data: clubEvents = [] } = useQuery<(Event & { rsvpCount: number })[]>({
     queryKey: ["/api/clubs", club.id, "events"],
@@ -216,11 +203,15 @@ function ClubOverview({ club, user, setActiveTab, setContentInitialSection }: { 
     },
   });
 
+  const { data: pendingData } = useQuery<{ count: number }>({
+    queryKey: ["/api/organizer/clubs", club.id, "pending-count"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", `/api/organizer/clubs/${club.id}/pending-count`);
+      return res.json();
+    },
+  });
+
   const pendingCount = pendingData?.count ?? 0;
-  const now = new Date();
-  const nextEvent = clubEvents
-    .filter(e => !e.isCancelled && new Date(e.startsAt) > now)
-    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())[0] || null;
 
   const clubLink = club.slug
     ? `${window.location.origin}/c/${club.slug}`
@@ -231,108 +222,91 @@ function ClubOverview({ club, user, setActiveTab, setContentInitialSection }: { 
     });
   };
 
+  const quickActions = [
+    {
+      icon: Plus,
+      label: "Create Event",
+      sublabel: "Schedule a meetup",
+      action: () => setActiveTab("events"),
+      badge: 0,
+      testId: "quick-action-create-event",
+    },
+    {
+      icon: Megaphone,
+      label: "Announce",
+      sublabel: "Message all members",
+      action: () => setActiveTab("announcements"),
+      badge: 0,
+      testId: "quick-action-announce",
+    },
+    {
+      icon: Users,
+      label: "Members",
+      sublabel: pendingCount > 0 ? `${pendingCount} waiting` : `${club.memberCount} joined`,
+      action: () => setActiveTab("requests"),
+      badge: pendingCount,
+      testId: "quick-action-members",
+    },
+    {
+      icon: Share2,
+      label: "Share Club",
+      sublabel: "Copy invite link",
+      action: copyClubLink,
+      badge: 0,
+      testId: "quick-action-share",
+    },
+  ];
+
   return (
     <>
-      <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] rounded-md p-5" style={{ borderRadius: 18 }} data-testid="card-club-overview">
-        <div className="flex items-start gap-4">
-          <div
-            className="w-14 h-14 rounded-md flex items-center justify-center text-3xl shrink-0"
-            style={{ backgroundColor: club.bgColor || undefined, borderRadius: 14 }}
-          >
-            {club.emoji}
-          </div>
-          <div className="flex-1 min-w-0">
-            <h2 className="font-display text-lg font-bold text-[var(--terra)]">{club.name}</h2>
-            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{club.shortDesc}</p>
-            {club.schedule && (
-              <div className="flex items-center gap-1 mt-1.5">
-                <Clock3 className="w-3 h-3 text-muted-foreground shrink-0" />
-                <span className="text-[11px] text-muted-foreground truncate">{club.schedule}</span>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] rounded-md p-4 text-center" style={{ borderRadius: 18 }}>
-          <div className="text-2xl font-bold text-[var(--terra)] font-mono" data-testid="text-overview-members">{club.memberCount}</div>
-          <div className="text-xs text-muted-foreground mt-1">Total Members</div>
-        </div>
-        <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] rounded-md p-4 text-center" style={{ borderRadius: 18 }}>
-          <div className="text-2xl font-bold text-[var(--terra)] font-mono" data-testid="text-overview-events">
-            {clubEvents.filter(e => !e.isCancelled).length}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Total Events</div>
-        </div>
-        <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] rounded-md p-4 text-center" style={{ borderRadius: 18 }}>
-          <div className="text-2xl font-bold text-[var(--terra)] font-mono" data-testid="text-overview-founding">
-            {club.foundingTaken ?? 0}/{club.foundingTotal ?? 20}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Founding Spots</div>
-        </div>
-        <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] rounded-md p-4 text-center" style={{ borderRadius: 18 }}>
-          <div className={`inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1 rounded-md ${healthColors[club.healthStatus] || healthColors.green}`} data-testid="text-overview-health">
-            {club.healthLabel}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Health Status</div>
-        </div>
-      </div>
-
-      {/* ── Setup Checklist (above Quick Actions) ── */}
+      {/* ── Setup Checklist (first if incomplete) ── */}
       <SetupChecklist club={club} events={clubEvents} setActiveTab={setActiveTab} />
 
-      {/* ── Quick Actions ── */}
-      <div className="grid grid-cols-4 gap-2" data-testid="section-quick-actions">
-        {[
-          { icon: Plus, label: "Event", action: () => setActiveTab("events"), color: "var(--terra)" },
-          { icon: Megaphone, label: "Announce", action: () => setActiveTab("announcements"), color: "var(--terra)" },
-          { icon: Users, label: "Members", action: () => setActiveTab("requests"), color: "var(--terra)", badge: pendingCount },
-          { icon: Share2, label: "Share", action: copyClubLink, color: "var(--terra)" },
-        ].map(({ icon: Icon, label, action, badge }) => (
+      {/* ── Quick Actions 2×2 grid ── */}
+      <div className="grid grid-cols-2 gap-3" data-testid="section-quick-actions">
+        {quickActions.map(({ icon: Icon, label, sublabel, action, badge, testId }) => (
           <button
             key={label}
             onClick={action}
-            className="flex flex-col items-center gap-1.5 py-3 rounded-[14px] relative"
+            className="flex items-center gap-3 px-4 py-4 rounded-[16px] text-left relative transition-all active:scale-[0.97]"
             style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
-            data-testid={`quick-action-${label.toLowerCase()}`}
+            data-testid={testId}
           >
-            {badge != null && badge > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full text-[9px] font-bold text-black flex items-center justify-center" style={{ background: "var(--terra)" }}>
+            {badge > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full text-[10px] font-bold text-black flex items-center justify-center" style={{ background: "var(--terra)" }}>
                 {badge}
               </span>
             )}
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: "var(--terra-pale)" }}>
-              <Icon className="w-4 h-4" style={{ color: "var(--terra)" }} />
+            <div className="w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0" style={{ background: "var(--terra-pale)" }}>
+              <Icon className="w-4.5 h-4.5" style={{ width: 18, height: 18, color: "var(--terra)" }} />
             </div>
-            <span className="text-[10px] font-semibold text-muted-foreground">{label}</span>
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-foreground truncate">{label}</div>
+              <div className="text-[11px] text-muted-foreground truncate mt-0.5">{sublabel}</div>
+            </div>
           </button>
         ))}
       </div>
 
-      {/* ── Next Event Banner ── */}
-      {nextEvent && (
-        <button
-          onClick={() => setActiveTab("events")}
-          className="w-full text-left rounded-[18px] p-4 flex items-center gap-3"
-          style={{ background: "var(--terra)", color: "#000" }}
-          data-testid="card-next-event"
-        >
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(255,255,255,0.15)" }}>
-            <Timer className="w-5 h-5 text-white" />
+      {/* ── Stats row ── */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] rounded-[16px] p-4 text-center">
+          <div className="text-2xl font-bold text-[var(--terra)] font-mono" data-testid="text-overview-members">{club.memberCount}</div>
+          <div className="text-[10px] font-semibold text-muted-foreground mt-1 uppercase tracking-wide">Members</div>
+        </div>
+        <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] rounded-[16px] p-4 text-center">
+          <div className="text-2xl font-bold text-[var(--terra)] font-mono" data-testid="text-overview-events">
+            {clubEvents.filter(e => !e.isCancelled).length}
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">Next Event</div>
-            <div className="text-sm font-bold truncate mt-0.5">{nextEvent.title}</div>
-            <div className="text-[11px] opacity-75 mt-0.5">
-              {new Date(nextEvent.startsAt).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}
-              {" · "}
-              {new Date(nextEvent.startsAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
-            </div>
+          <div className="text-[10px] font-semibold text-muted-foreground mt-1 uppercase tracking-wide">Events</div>
+        </div>
+        <div className="bg-[var(--warm-white)] border-[1.5px] border-[var(--warm-border)] rounded-[16px] p-4 text-center">
+          <div className="text-2xl font-bold text-[var(--terra)] font-mono" data-testid="text-overview-founding">
+            {club.foundingTaken ?? 0}/{club.foundingTotal ?? 20}
           </div>
-          <ChevronRight className="w-4 h-4 opacity-60 shrink-0" />
-        </button>
-      )}
+          <div className="text-[10px] font-semibold text-muted-foreground mt-1 uppercase tracking-wide">Founding</div>
+        </div>
+      </div>
 
       <PublicPageCard club={club} />
       <EarningsCard club={club} />
