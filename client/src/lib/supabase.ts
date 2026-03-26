@@ -1,17 +1,16 @@
-export const supabase = {
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+
+if (!supabaseUrl || !supabaseAnonKey) {
+  throw new Error("Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY");
+}
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    getSession: async () => ({ data: { session: null }, error: null }),
-    onAuthStateChange: (_event: any, _session: any) => ({ data: { subscription: { unsubscribe: () => {} } } }),
-    signOut: async () => ({ error: null }),
-    signInWithPassword: async () => ({ error: new Error("Use /api/auth/login instead") }),
-    signUp: async () => ({ error: new Error("Use /api/auth/register instead") }),
-    resetPasswordForEmail: async () => ({ error: null }),
-    updateUser: async () => ({ error: new Error("Use /api/auth/reset-password instead") }),
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
   },
-  storage: {
-    from: (_bucket: string) => ({
-      upload: async () => ({ data: null, error: new Error("Use /api/upload instead") }),
-      getPublicUrl: (_path: string) => ({ data: { publicUrl: "" } }),
-    }),
-  },
-} as any;
+});
