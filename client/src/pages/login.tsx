@@ -37,9 +37,10 @@ export default function Login() {
     }
     setIsLoading(true);
     try {
-      await supabase.auth.resetPasswordForEmail(email, {
+      const { error: sbErr } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password`,
       });
+      if (sbErr) throw new Error(sbErr.message);
       await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
