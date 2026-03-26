@@ -42,10 +42,13 @@ function proposalToWizardAnswers(p: ClubProposal): WizardAnswers {
   let story = p.motivation;
   let phone = "";
   let social = "";
-  const visionMatch = p.motivation.match(/^Vision: ([\s\S]+?)\. Contact:/);
-  const contactMatch = p.motivation.match(/Contact: (.+?) \/ (.+)$/);
-  if (visionMatch) story = visionMatch[1];
-  if (contactMatch) { phone = contactMatch[1]; social = contactMatch[2]; }
+  const visionMatch = p.motivation.match(/^Vision:\s*([\s\S]+?)\.\s*Contact:/i);
+  if (visionMatch) story = visionMatch[1].trim();
+  const contactMatch = p.motivation.match(/Contact:\s*(.+?)\s*\/\s*(.+?)(\.|$)/i);
+  if (contactMatch) {
+    phone = contactMatch[1].trim();
+    social = contactMatch[2].trim();
+  }
   return { category: p.category, story, phone, social, tribeName: p.clubName, oneLiner: p.shortDesc };
 }
 
@@ -180,6 +183,24 @@ function ClubForm({ onSuccess }: { onSuccess: (name: string, id: string) => void
     return (
       <div className="flex items-center justify-center py-20">
         <Loader2 className="w-6 h-6 animate-spin" style={{ color: "var(--terra)" }} />
+      </div>
+    );
+  }
+
+  if (editProposalId && myProposals && !editProposal) {
+    return (
+      <div className="glass-card rounded-2xl p-8 text-center space-y-4" data-testid="edit-proposal-not-found">
+        <p className="text-sm text-muted-foreground">
+          This proposal could not be found, or it has already been reviewed and can no longer be edited.
+        </p>
+        <button
+          onClick={() => { window.location.href = "/profile"; }}
+          className="text-black rounded-xl px-6 py-2.5 text-sm font-semibold"
+          style={{ background: "var(--terra)" }}
+          data-testid="button-back-to-profile"
+        >
+          View My Proposals
+        </button>
       </div>
     );
   }
