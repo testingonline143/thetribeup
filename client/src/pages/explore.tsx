@@ -473,6 +473,8 @@ export default function Explore() {
   const [page, setPage] = useState(1);
   const [allClubs, setAllClubs] = useState<ClubWithEvents[]>([]);
   const [scrolled, setScrolled] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const { data: cityData } = useQuery<PlatformCity[]>({ queryKey: ["/api/cities"] });
   const cityNames: string[] = cityData?.map(c => c.name) ?? [...CITIES];
@@ -534,40 +536,79 @@ export default function Explore() {
           transition: "box-shadow 0.2s ease",
         }}
       >
-        {/* title row */}
-        <div className="flex items-start justify-between mb-4">
-          <div>
-            <h1 className="font-display text-[28px] font-black leading-tight tracking-tight" data-testid="text-explore-title">
-              <span style={{ color: "#FAFAFA" }}>Discover </span>
-              <span style={{ color: "var(--terra)" }}>Clubs</span>
-            </h1>
-            <p className="text-[11px] font-medium mt-0.5" style={{ color: "var(--muted-warm)", letterSpacing: "0.04em" }}>
-              your city · your people
-            </p>
-          </div>
-          <div className="mt-0.5">
+        {/* title row — search icon toggles inline expand */}
+        <div className="flex items-center justify-between mb-3.5">
+          {searchOpen ? (
+            /* expanded search input */
+            <div className="relative flex-1 mr-2">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: "var(--terra)" }} />
+              <input
+                ref={searchInputRef}
+                autoFocus
+                type="text"
+                placeholder="Search tribes..."
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); setAllClubs([]); }}
+                className="w-full pl-9 pr-8 text-sm focus:outline-none placeholder:opacity-40"
+                style={{
+                  height: 40,
+                  borderRadius: 10,
+                  background: "var(--warm-white)",
+                  border: "1.5px solid var(--terra)",
+                  color: "#FAFAFA",
+                }}
+                data-testid="input-explore-search"
+              />
+              {search && (
+                <button
+                  onClick={() => { setSearch(""); setPage(1); setAllClubs([]); }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2"
+                  data-testid="button-clear-search"
+                >
+                  <X className="w-3.5 h-3.5" style={{ color: "var(--muted-warm)" }} />
+                </button>
+              )}
+            </div>
+          ) : (
+            <div>
+              <h1 className="font-display text-[28px] font-black leading-tight tracking-tight" data-testid="text-explore-title">
+                <span style={{ color: "#FAFAFA" }}>Discover </span>
+                <span style={{ color: "var(--terra)" }}>Clubs</span>
+              </h1>
+              <p className="text-[11px] font-medium mt-0.5" style={{ color: "var(--muted-warm)", letterSpacing: "0.04em" }}>
+                your city · your people
+              </p>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 shrink-0">
+            {/* search icon / close toggle */}
+            <button
+              onClick={() => {
+                if (searchOpen) {
+                  setSearchOpen(false);
+                  setSearch("");
+                  setPage(1);
+                  setAllClubs([]);
+                } else {
+                  setSearchOpen(true);
+                  setTimeout(() => searchInputRef.current?.focus(), 50);
+                }
+              }}
+              className="w-9 h-9 flex items-center justify-center rounded-xl transition-all"
+              style={{
+                background: searchOpen ? "var(--terra-pale)" : "var(--warm-white)",
+                border: searchOpen ? "1.5px solid var(--terra)" : "1.5px solid var(--warm-border)",
+              }}
+              data-testid="button-toggle-search"
+            >
+              {searchOpen
+                ? <X className="w-4 h-4" style={{ color: "var(--terra)" }} />
+                : <Search className="w-4 h-4" style={{ color: "#FAFAFA" }} />
+              }
+            </button>
             <NotificationBell />
           </div>
-        </div>
-
-        {/* search bar */}
-        <div className="relative mb-3.5">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: "var(--terra)" }} />
-          <input
-            type="text"
-            placeholder="Search tribes..."
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); setAllClubs([]); }}
-            className="w-full pl-10 pr-4 text-sm focus:outline-none placeholder:opacity-40"
-            style={{
-              height: 44,
-              borderRadius: 12,
-              background: "var(--warm-white)",
-              border: "1.5px solid var(--warm-border)",
-              color: "#FAFAFA",
-            }}
-            data-testid="input-explore-search"
-          />
         </div>
 
         {/* category + city chips in one horizontal scroll row */}
