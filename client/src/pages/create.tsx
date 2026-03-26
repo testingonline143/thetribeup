@@ -38,18 +38,36 @@ function firstSentence(text: string): string {
   return trimmed.slice(0, 120).trim();
 }
 
+const CONTACT_MARKER = "\nContact: ";
+
+function buildMotivation(a: WizardAnswers): string {
+  const contact = a.social ? `${a.phone} / ${a.social}` : a.phone;
+  return `Vision: ${a.story}${CONTACT_MARKER}${contact}`;
+}
+
 function proposalToWizardAnswers(p: ClubProposal): WizardAnswers {
   let story = p.motivation;
   let phone = "";
   let social = "";
-  const visionMatch = p.motivation.match(/^Vision:\s*([\s\S]+?)\.\s*Contact:/i);
-  if (visionMatch) story = visionMatch[1].trim();
-  const contactSection = p.motivation.match(/Contact:\s*(.+?)(\.|$)/i);
-  if (contactSection) {
-    const parts = contactSection[1].split(/\s*\/\s*/);
-    phone = parts[0]?.trim() ?? "";
-    social = parts[1]?.trim() ?? "";
+
+  const newlineIdx = p.motivation.lastIndexOf(CONTACT_MARKER);
+  const legacyIdx = p.motivation.lastIndexOf(". Contact: ");
+
+  const splitIdx = newlineIdx !== -1 ? newlineIdx : legacyIdx;
+  const markerLen = newlineIdx !== -1 ? CONTACT_MARKER.length : ". Contact: ".length;
+
+  if (splitIdx !== -1) {
+    story = p.motivation.substring(0, splitIdx).replace(/^Vision:\s*/i, "").trim();
+    const contactPart = p.motivation.substring(splitIdx + markerLen).trim();
+    const slashIdx = contactPart.indexOf(" / ");
+    if (slashIdx !== -1) {
+      phone = contactPart.substring(0, slashIdx).trim();
+      social = contactPart.substring(slashIdx + 3).trim();
+    } else {
+      phone = contactPart;
+    }
   }
+
   return { category: p.category, story, phone, social, tribeName: p.clubName, oneLiner: p.shortDesc };
 }
 
@@ -58,7 +76,7 @@ function wizardToFormValues(a: WizardAnswers) {
     clubName: a.tribeName,
     category: a.category,
     description: a.oneLiner,
-    motivation: `Vision: ${a.story}. Contact: ${a.phone} / ${a.social}`,
+    motivation: buildMotivation(a),
   };
 }
 
