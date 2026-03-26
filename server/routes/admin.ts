@@ -4,6 +4,7 @@ import { isAuthenticated } from "../auth";
 import { CATEGORY_EMOJI } from "@shared/schema";
 import { suggestCommissionForCity } from "../commission";
 import { migrateUsersToSupabase } from "../scripts/migrate-users-to-supabase";
+import { sendClubApprovedEmail, sendClubRejectedEmail } from "../email";
 
 export function registerAdminRoutes(
   app: Express,
@@ -406,6 +407,15 @@ export function registerAdminRoutes(
           message: `Your club "${proposal.clubName}" has been approved! You can now manage it from your organizer dashboard.`,
           linkUrl: "/organizer",
         });
+
+        if (proposalUser?.email) {
+          sendClubApprovedEmail(
+            proposalUser.email,
+            proposalUser.firstName ?? "there",
+            proposal.clubName,
+            newClub.id,
+          ).catch(err => console.error("[email] Club approved email failed:", err));
+        }
       } else {
         await storage.createNotification({
           userId: proposal.userId,
@@ -416,6 +426,16 @@ export function registerAdminRoutes(
             : `Your proposal for "${proposal.clubName}" was not approved at this time.`,
           linkUrl: "/profile",
         });
+
+        const rejectedUser = await storage.getUser(proposal.userId);
+        if (rejectedUser?.email) {
+          sendClubRejectedEmail(
+            rejectedUser.email,
+            rejectedUser.firstName ?? "there",
+            proposal.clubName,
+            reviewNote,
+          ).catch(err => console.error("[email] Club rejected email failed:", err));
+        }
       }
 
       const updated = await storage.updateClubProposalStatus(req.params.id, status, reviewNote);
