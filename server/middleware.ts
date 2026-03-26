@@ -14,6 +14,18 @@ export const writeRateLimiter = rateLimit({
   },
 });
 
+export const readRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: { keyGeneratorIpFallback: false },
+  keyGenerator: (req: any) => req.ip ?? "unknown",
+  handler: (_req, res) => {
+    res.status(429).json({ message: "Too many requests. Please slow down." });
+  },
+});
+
 export const isAdmin: RequestHandler = async (req: any, res, next) => {
   try {
     const userId = req.user?.claims?.sub;

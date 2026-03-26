@@ -3,8 +3,20 @@ import { storage } from "../storage/index";
 import { isAuthenticated } from "../auth";
 import { writeRateLimiter } from "../middleware";
 import { insertQuizAnswersSchema } from "@shared/schema";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
+
+const updateProfileBody = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters").max(100).optional(),
+  bio: z.string().max(200).optional(),
+  city: z.string().max(100).optional(),
+  profileImageUrl: z.string().optional().nullable(),
+  socialLinks: z.object({
+    instagram: z.string().max(300).optional(),
+    twitter: z.string().max(300).optional(),
+    linkedin: z.string().max(300).optional(),
+  }).optional(),
+});
 
 export function registerUserRoutes(
   app: Express,
@@ -79,28 +91,19 @@ export function registerUserRoutes(
   app.patch("/api/user/profile", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { name, bio, city, profileImageUrl, socialLinks } = req.body;
+
+      const parsed = updateProfileBody.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ success: false, message: fromZodError(parsed.error).message });
+      }
+      const { name, bio, city, profileImageUrl, socialLinks } = parsed.data;
 
       const updates: Record<string, any> = {};
 
-      if (name !== undefined) {
-        if (name.length < 2) {
-          return res.status(400).json({ success: false, message: "Name is required (minimum 2 characters)" });
-        }
-        updates.firstName = name;
-      }
-
-      if (bio !== undefined) {
-        updates.bio = bio.slice(0, 200);
-      }
-
-      if (city !== undefined && city.trim().length > 0) {
-        updates.city = city.trim();
-      }
-
-      if (profileImageUrl !== undefined) {
-        updates.profileImageUrl = profileImageUrl;
-      }
+      if (name !== undefined) updates.firstName = name;
+      if (bio !== undefined) updates.bio = bio.slice(0, 200);
+      if (city !== undefined && city.trim().length > 0) updates.city = city.trim();
+      if (profileImageUrl !== undefined) updates.profileImageUrl = profileImageUrl;
 
       if (socialLinks !== undefined) {
         const clean: Record<string, string> = {};

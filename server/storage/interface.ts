@@ -202,6 +202,10 @@ export interface IStorage {
   createEventTicketType(eventId: string, data: { name: string; price: number; description?: string; sortOrder?: number }): Promise<import("@shared/schema").EventTicketType>;
   updateEventTicketType(id: number, data: { name?: string; price?: number; description?: string | null; sortOrder?: number; isActive?: boolean }): Promise<import("@shared/schema").EventTicketType | undefined>;
   deleteEventTicketType(id: number): Promise<void>;
+  atomicCreateRsvpAndTransaction(
+    rsvpData: InsertEventRsvp,
+    makeTxData: (rsvpId: string) => InsertPlatformTransaction,
+  ): Promise<{ rsvp: EventRsvp; transaction: PlatformTransaction }>;
   createPlatformTransaction(data: InsertPlatformTransaction): Promise<PlatformTransaction>;
   updatePlatformTransaction(id: string, data: Partial<Pick<PlatformTransaction, "status" | "razorpayTransferId">>): Promise<PlatformTransaction | undefined>;
   getPlatformTransactions(params: { clubId?: string; userId?: string; status?: string; search?: string; fromDate?: string; toDate?: string; page?: number; limit?: number }): Promise<{ transactions: (PlatformTransaction & { eventTitle: string; clubName: string; userName: string | null; ticketTypeName: string | null })[]; total: number }>;

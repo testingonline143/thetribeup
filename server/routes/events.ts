@@ -1,16 +1,29 @@
 import type { Express, RequestHandler } from "express";
 import { storage } from "../storage/index";
 import { isAuthenticated } from "../auth";
-import { writeRateLimiter } from "../middleware";
+import { writeRateLimiter, readRateLimiter } from "../middleware";
 import { isCrawler, readHtmlTemplate, buildOgHtml, buildEventSvg } from "../og";
 import sharp from "sharp";
+import { z, ZodError } from "zod";
+import { fromZodError } from "zod-validation-error";
+
+const createEventBody = z.object({
+  title: z.string().min(3, "Title must be at least 3 characters").max(200),
+  description: z.string().max(5000).optional(),
+  startsAt: z.string().min(1, "Start time is required"),
+  endsAt: z.string().optional().nullable(),
+  locationText: z.string().max(300).optional().nullable(),
+  maxCapacity: z.union([z.string(), z.number()]),
+  coverImageUrl: z.string().optional().nullable(),
+  recurrenceRule: z.string().optional().nullable(),
+});
 
 export function registerEventRoutes(
   app: Express,
   requireRole: (...roles: string[]) => RequestHandler,
   requireEventManager: (param?: string) => RequestHandler,
 ): void {
-  app.get("/api/events", async (req, res) => {
+  app.get("/api/events", readRateLimiter, async (req, res) => {
     try {
       const city = req.query.city as string | undefined;
       const rawLimit = parseInt(req.query.limit as string);
@@ -63,6 +76,12 @@ export function registerEventRoutes(
   app.post("/api/clubs/:id/events", isAuthenticated, requireRole("organiser", "admin"), async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+
+      const parsed = createEventBody.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ success: false, message: fromZodError(parsed.error).message });
+      }
+
       const club = await storage.getClub(req.params.id);
       if (!club) {
         return res.status(404).json({ success: false, message: "Club not found" });

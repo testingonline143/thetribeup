@@ -20,7 +20,20 @@ app.use(compression());
 
 app.use(
   helmet({
-    contentSecurityPolicy: false,
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "checkout.razorpay.com", "cdn.razorpay.com"],
+        styleSrc: ["'self'", "'unsafe-inline'", "fonts.googleapis.com"],
+        fontSrc: ["'self'", "fonts.gstatic.com"],
+        imgSrc: ["'self'", "data:", "blob:", "res.cloudinary.com", "*.cloudinary.com", "*.supabase.co", "lh3.googleusercontent.com"],
+        connectSrc: ["'self'", "*.razorpay.com", "api.razorpay.com", "*.supabase.co", "*.cloudinary.com", "api.cloudinary.com"],
+        frameSrc: ["'self'", "api.razorpay.com", "checkout.razorpay.com"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+      },
+    },
   }),
 );
 

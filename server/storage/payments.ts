@@ -3,6 +3,7 @@ import { db } from "../db";
 import {
   platformTransactions, events, clubs, eventRsvps, eventTicketTypes, users, webhookLogs,
   type PlatformTransaction, type InsertPlatformTransaction, type WebhookLog, type InsertWebhookLog,
+  type EventRsvp, type InsertEventRsvp,
 } from "@shared/schema";
 
 function padMonthlyRevenue(rows: { month: string; revenue: number }[], months = 6): { month: string; revenue: number }[] {
@@ -18,6 +19,39 @@ function padMonthlyRevenue(rows: { month: string; revenue: number }[], months = 
 }
 
 export const paymentsStorage = {
+  async atomicCreateRsvpAndTransaction(
+    rsvpData: InsertEventRsvp,
+    makeTxData: (rsvpId: string) => InsertPlatformTransaction,
+  ): Promise<{ rsvp: EventRsvp; transaction: PlatformTransaction }> {
+    return db.transaction(async (dbTx) => {
+      const [existing] = await dbTx
+        .select()
+        .from(eventRsvps)
+        .where(and(eq(eventRsvps.eventId, rsvpData.eventId), eq(eventRsvps.userId, rsvpData.userId)));
+
+      let rsvp: EventRsvp;
+      if (existing) {
+        const [updated] = await dbTx
+          .update(eventRsvps)
+          .set({
+            status: "going",
+            ...(rsvpData.ticketTypeId !== undefined
+              ? { ticketTypeId: rsvpData.ticketTypeId, ticketTypeName: rsvpData.ticketTypeName }
+              : {}),
+          })
+          .where(eq(eventRsvps.id, existing.id))
+          .returning();
+        rsvp = updated;
+      } else {
+        const [created] = await dbTx.insert(eventRsvps).values(rsvpData).returning();
+        rsvp = created;
+      }
+
+      const [transaction] = await dbTx.insert(platformTransactions).values(makeTxData(rsvp.id)).returning();
+      return { rsvp, transaction };
+    });
+  },
+
   async createPlatformTransaction(data: InsertPlatformTransaction): Promise<PlatformTransaction> {
     const [created] = await db.insert(platformTransactions).values(data).returning();
     return created;

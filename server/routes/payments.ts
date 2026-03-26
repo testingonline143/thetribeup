@@ -179,16 +179,32 @@ export function registerPaymentRoutes(
       const rsvpCount = await storage.getRsvpCount(event.id);
       const rsvpStatus = rsvpCount >= event.maxCapacity ? "waitlisted" : "going";
       const rawToken1 = crypto.randomUUID();
-      const rsvpCreated = await storage.createRsvp({
-        eventId: event.id,
-        userId,
-        status: rsvpStatus,
-        ticketTypeId: ticket?.id,
-        ticketTypeName: ticket?.name,
-        razorpayOrderId,
-        razorpayPaymentId,
-        paymentStatus: "paid",
-      }, hashCheckinToken(rawToken1));
+
+      const { rsvp: rsvpCreated, transaction: tx } = await storage.atomicCreateRsvpAndTransaction(
+        {
+          eventId: event.id,
+          userId,
+          status: rsvpStatus,
+          ticketTypeId: ticket?.id,
+          ticketTypeName: ticket?.name,
+          razorpayOrderId,
+          razorpayPaymentId,
+          paymentStatus: "paid",
+        },
+        (rsvpId) => ({
+          eventId: event.id,
+          rsvpId,
+          clubId: club.id,
+          userId,
+          razorpayOrderId,
+          razorpayPaymentId,
+          totalAmount: breakdown.totalAmount,
+          baseAmount: breakdown.baseAmount,
+          platformFee: breakdown.platformFee,
+          currency: "INR",
+          status: "pending",
+        }),
+      );
       const rsvp = { ...rsvpCreated, checkinToken: rawToken1 };
 
       const rawFormResponses: { questionId: string; answer: string }[] = formResponses ?? [];
@@ -200,20 +216,6 @@ export function registerPaymentRoutes(
           .map(r => ({ questionId: r.questionId, answer: String(r.answer ?? "").trim().slice(0, 1000) }));
         if (cleaned.length > 0) await storage.saveEventFormResponses(event.id, userId, cleaned);
       }
-
-      const tx = await storage.createPlatformTransaction({
-        eventId: event.id,
-        rsvpId: rsvp.id,
-        clubId: club.id,
-        userId,
-        razorpayOrderId,
-        razorpayPaymentId,
-        totalAmount: breakdown.totalAmount,
-        baseAmount: breakdown.baseAmount,
-        platformFee: breakdown.platformFee,
-        currency: "INR",
-        status: "pending",
-      });
 
       let transferStatus = "pending";
       let transferId: string | undefined;

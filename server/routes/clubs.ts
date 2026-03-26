@@ -1,12 +1,25 @@
 import type { Express, RequestHandler } from "express";
 import { storage } from "../storage/index";
 import { isAuthenticated } from "../auth";
-import { writeRateLimiter } from "../middleware";
+import { writeRateLimiter, readRateLimiter } from "../middleware";
 import { insertJoinRequestSchema, CATEGORY_EMOJI } from "@shared/schema";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
+
 import { isCrawler, readHtmlTemplate, buildOgHtml, buildClubSvg, buildPlatformSvg } from "../og";
 import sharp from "sharp";
+
+const createClubBody = z.object({
+  name: z.string().min(3, "Club name must be at least 3 characters").max(100),
+  category: z.string().min(1, "Category is required"),
+  organizerName: z.string().min(2, "Organizer name must be at least 2 characters").max(100),
+  city: z.string().max(100).optional(),
+  shortDesc: z.string().max(300).optional(),
+  fullDesc: z.string().max(5000).optional(),
+  schedule: z.string().max(200).optional(),
+  location: z.string().max(200).optional(),
+  whatsappNumber: z.string().max(20).optional().nullable(),
+});
 
 export function registerClubRoutes(
   app: Express,
@@ -14,7 +27,7 @@ export function registerClubRoutes(
   requireRole: (...roles: string[]) => RequestHandler,
   requireClubManager: (param?: string) => RequestHandler,
 ): void {
-  app.get("/api/clubs", async (req, res) => {
+  app.get("/api/clubs", readRateLimiter, async (req, res) => {
     try {
       const rawSearch = req.query.search as string | undefined;
       const { category, city, vibe } = req.query as Record<string, string | undefined>;
@@ -67,17 +80,12 @@ export function registerClubRoutes(
   app.post("/api/clubs/create", isAuthenticated, requireRole("organiser", "admin"), async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { name, category, shortDesc, fullDesc, schedule, location, organizerName, whatsappNumber, city } = req.body;
 
-      if (!name || name.length < 3) {
-        return res.status(400).json({ success: false, message: "Club name must be at least 3 characters" });
+      const parsed = createClubBody.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ success: false, message: fromZodError(parsed.error).message });
       }
-      if (!category) {
-        return res.status(400).json({ success: false, message: "Category is required" });
-      }
-      if (!organizerName || organizerName.length < 2) {
-        return res.status(400).json({ success: false, message: "Organizer name must be at least 2 characters" });
-      }
+      const { name, category, shortDesc, fullDesc, schedule, location, organizerName, whatsappNumber, city } = parsed.data;
 
       const emoji = CATEGORY_EMOJI[category] || "🎯";
       let baseSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
