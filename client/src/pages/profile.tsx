@@ -190,6 +190,10 @@ function ProfileHero({ user, totalAttended, isAnyFoundingMember }: { user: User;
   const [editName, setEditName] = useState(user.firstName || "");
   const [editBio, setEditBio] = useState(user.bio || "");
   const [editCity, setEditCity] = useState(user.city || "");
+  const existingSocial = (user as any).socialLinks as { instagram?: string; twitter?: string; linkedin?: string } | null ?? {};
+  const [editInstagram, setEditInstagram] = useState(existingSocial.instagram ?? "");
+  const [editTwitter, setEditTwitter] = useState(existingSocial.twitter ?? "");
+  const [editLinkedin, setEditLinkedin] = useState(existingSocial.linkedin ?? "");
   const [error, setError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -213,7 +217,7 @@ function ProfileHero({ user, totalAttended, isAnyFoundingMember }: { user: User;
   });
 
   const updateMutation = useMutation({
-    mutationFn: async (data: { name: string; bio: string; city: string }) => {
+    mutationFn: async (data: { name: string; bio: string; city: string; socialLinks: { instagram: string; twitter: string; linkedin: string } }) => {
       const res = await apiRequest("PATCH", "/api/user/profile", data);
       return res.json();
     },
@@ -235,7 +239,12 @@ function ProfileHero({ user, totalAttended, isAnyFoundingMember }: { user: User;
 
   const handleSave = () => {
     if (!editName || editName.length < 2) { setError("Name must be at least 2 characters"); return; }
-    updateMutation.mutate({ name: editName, bio: editBio, city: editCity });
+    updateMutation.mutate({
+      name: editName,
+      bio: editBio,
+      city: editCity,
+      socialLinks: { instagram: editInstagram, twitter: editTwitter, linkedin: editLinkedin },
+    });
   };
 
   const displayName = user.firstName || (user.email ? user.email.split("@")[0] : "User");
@@ -373,6 +382,31 @@ function ProfileHero({ user, totalAttended, isAnyFoundingMember }: { user: User;
                 data-testid="input-edit-bio" />
               <p className="text-xs text-muted-foreground text-right mt-0.5">{editBio.length}/200</p>
             </div>
+            {/* ── Social links ── */}
+            <div className="pt-1">
+              <p className="text-xs font-bold text-muted-foreground mb-3 uppercase tracking-wider">Social Links</p>
+              <div className="space-y-2.5">
+                {[
+                  { icon: "📸", label: "Instagram", value: editInstagram, set: setEditInstagram, placeholder: "https://instagram.com/yourprofile", testId: "input-edit-instagram" },
+                  { icon: "🐦", label: "X / Twitter", value: editTwitter, set: setEditTwitter, placeholder: "https://x.com/yourhandle", testId: "input-edit-twitter" },
+                  { icon: "💼", label: "LinkedIn", value: editLinkedin, set: setEditLinkedin, placeholder: "https://linkedin.com/in/yourname", testId: "input-edit-linkedin" },
+                ].map(({ icon, label, value, set, placeholder, testId }) => (
+                  <div key={label} className="flex items-center gap-3">
+                    <span className="text-lg shrink-0 w-6 text-center">{icon}</span>
+                    <input
+                      type="url"
+                      value={value}
+                      onChange={e => set(e.target.value)}
+                      placeholder={placeholder}
+                      className="flex-1 px-3 py-2 rounded-xl border text-sm text-foreground focus:outline-none"
+                      style={{ borderColor: "var(--warm-border)", background: "var(--cream)" }}
+                      data-testid={testId}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {error && <p className="text-xs text-destructive">{error}</p>}
             <div className="flex gap-2 pt-1">
               <button onClick={handleSave} disabled={updateMutation.isPending}
@@ -380,7 +414,16 @@ function ProfileHero({ user, totalAttended, isAnyFoundingMember }: { user: User;
                 style={{ background: "var(--terra)" }} data-testid="button-save-profile">
                 <Check className="w-4 h-4" />{updateMutation.isPending ? "Saving…" : "Save changes"}
               </button>
-              <button onClick={() => { setEditing(false); setEditName(user.firstName || ""); setEditBio(user.bio || ""); setEditCity(user.city || ""); setError(""); }}
+              <button onClick={() => {
+                setEditing(false);
+                setEditName(user.firstName || "");
+                setEditBio(user.bio || "");
+                setEditCity(user.city || "");
+                setEditInstagram(existingSocial.instagram ?? "");
+                setEditTwitter(existingSocial.twitter ?? "");
+                setEditLinkedin(existingSocial.linkedin ?? "");
+                setError("");
+              }}
                 className="px-4 py-2.5 rounded-xl glass-card text-sm font-semibold text-muted-foreground"
                 data-testid="button-cancel-edit">
                 Cancel
