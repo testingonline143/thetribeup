@@ -5,7 +5,7 @@ import { writeRateLimiter } from "../middleware";
 import { insertJoinRequestSchema, CATEGORY_EMOJI } from "@shared/schema";
 import { ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
-import { isCrawler, readHtmlTemplate, buildOgHtml, buildClubSvg } from "../og";
+import { isCrawler, readHtmlTemplate, buildOgHtml, buildClubSvg, buildPlatformSvg } from "../og";
 import sharp from "sharp";
 
 export function registerClubRoutes(
@@ -563,6 +563,18 @@ export function registerClubRoutes(
     } catch (err) {
       console.error("Error fetching polls:", err);
       res.status(500).json({ message: "Failed to fetch polls" });
+    }
+  });
+
+  app.get("/api/og-image", async (_req, res) => {
+    try {
+      const svg = buildPlatformSvg();
+      const pngBuffer = await sharp(Buffer.from(svg)).png().toBuffer();
+      res.set({ "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" });
+      res.send(pngBuffer);
+    } catch (err) {
+      console.error("Error generating platform OG image:", err);
+      res.status(500).send("Error");
     }
   });
 

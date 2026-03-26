@@ -191,6 +191,39 @@ export function buildEventSvg(event: {
 </svg>`;
 }
 
+export function buildPlatformSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A0A0A"/>
+      <stop offset="100%" stop-color="#1A1008"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C4622D"/>
+      <stop offset="100%" stop-color="#9E4D22"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="0" y="0" width="10" height="630" fill="url(#accent)"/>
+
+  <circle cx="1050" cy="120" r="260" fill="#C4622D" fill-opacity="0.06"/>
+  <circle cx="150" cy="520" r="180" fill="#C4622D" fill-opacity="0.04"/>
+
+  <text x="60" y="240" font-family="Georgia, serif" font-size="96" font-weight="900" fill="#F5F0E8" letter-spacing="-2">Find Your Tribe.</text>
+
+  <text x="62" y="330" font-family="Arial, sans-serif" font-size="32" fill="#F5F0E8" fill-opacity="0.55">Discover local clubs for trekking, books, cycling, art &amp; more.</text>
+  <text x="62" y="380" font-family="Arial, sans-serif" font-size="32" fill="#F5F0E8" fill-opacity="0.55">Real communities. Real people. Your city.</text>
+
+  <rect x="62" y="450" width="260" height="60" rx="30" fill="#C4622D"/>
+  <text x="192" y="488" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">Join TribeUp →</text>
+
+  <line x1="60" y1="556" x2="1140" y2="556" stroke="#F5F0E8" stroke-opacity="0.07" stroke-width="1"/>
+  <text x="60" y="600" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="4" fill="#C4622D" fill-opacity="0.8">TRIBEUP</text>
+  <text x="1140" y="600" font-family="Arial, sans-serif" font-size="22" fill="#F5F0E8" fill-opacity="0.3" text-anchor="end">tribeup.in</text>
+</svg>`;
+}
+
 function truncate(s: string, max: number): string {
   if (s.length <= max) return s;
   return s.slice(0, max - 1) + "…";
