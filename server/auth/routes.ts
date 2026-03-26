@@ -60,6 +60,10 @@ export function registerAuthRoutes(app: Express): void {
       const { access_token } = req.body;
       if (!access_token) return res.status(400).json({ message: "access_token is required" });
 
+      if (!supabaseAdmin) {
+        return res.status(503).json({ message: "Supabase integration not configured" });
+      }
+
       const { data: { user }, error } = await supabaseAdmin.auth.getUser(access_token);
       if (error || !user || !user.email) {
         return res.status(401).json({ message: "Invalid Supabase token" });
@@ -115,7 +119,7 @@ export function registerAuthRoutes(app: Express): void {
       const domain = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS?.split(",")[0];
       const baseUrl = domain ? `https://${domain}` : `${req.protocol}://${req.get("host")}`;
 
-      if (user.supabaseAuthId) {
+      if (user.supabaseAuthId && supabaseAdmin) {
         await supabaseAdmin.auth.resetPasswordForEmail(email.toLowerCase().trim(), {
           redirectTo: `${baseUrl}/reset-password`,
         });

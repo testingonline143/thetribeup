@@ -162,20 +162,13 @@ Design preference: Warm editorial design with cream background (#F5F0E8) and ter
 - **Seeding**: `server/seed.ts` contains hardcoded club data for initial population
 - **Supabase migration**: `server/db.ts` auto-detects Supabase URLs and adds `ssl: { rejectUnauthorized: false }`. Data dumps (`scripts/data-export.sql`, `scripts/supabase-setup.sql`) are gitignored due to PII content.
 
-### Supabase Migration — Remaining Manual Steps
+### Replit-Native Database Setup
 
-1. **Create schema in Supabase**: Open Supabase Dashboard → SQL Editor → paste `scripts/supabase-setup.sql` → Run All.
-2. **Update DATABASE_URL**: In Replit Secrets, set `DATABASE_URL` to the Supabase connection pooler URL (from Supabase Dashboard → Settings → Database → Connection Pooling). Use format: `postgresql://postgres.{project_ref}:{password}@{pooler_host}:5432/postgres?sslmode=require`
-3. **Restart app**: Restart the "Start application" workflow after updating the secret.
-4. **Post-migration smoke test** (run in Supabase SQL editor):
-   ```sql
-   SELECT COUNT(*) FROM clubs;          -- expect 7
-   SELECT COUNT(*) FROM users;          -- expect 1+
-   SELECT COUNT(*) FROM club_faqs;      -- expect 18
-   SELECT COUNT(*) FROM club_schedule_entries; -- expect ~21
-   SELECT id, name, slug FROM clubs ORDER BY created_at;
-   ```
-   Then in the running app: verify home feed shows clubs, explore page works, club detail page loads, auth/login works.
+- **Database**: Replit PostgreSQL (provisioned automatically via the Replit database integration)
+- **`DATABASE_URL`**: Set automatically as a Replit environment variable — do NOT change this
+- **Schema sync**: Run `npm run db:push` to push schema changes to the database
+- **Auth**: JWT-based via `SESSION_SECRET` (set as a Replit secret); no external auth service required
+- **Supabase**: Optional — if `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are not set, the app falls back to local JWT auth only. The Supabase client on both server and client is gracefully optional.
 
 ### Shared Code (shared/)
 - `shared/schema.ts` re-exports users/sessions from `shared/models/auth.ts`, defines all other Drizzle tables, Zod insert schemas, TypeScript types, CATEGORIES, CITIES constants
