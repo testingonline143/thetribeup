@@ -613,6 +613,11 @@ export const clubsStorage = {
     return updated;
   },
 
+  async updateClubProposal(id: string, data: Partial<InsertClubProposal>): Promise<ClubProposal | undefined> {
+    const [updated] = await db.update(clubProposals).set(data).where(eq(clubProposals.id, id)).returning();
+    return updated;
+  },
+
   async getClubProposal(id: string): Promise<ClubProposal | undefined> {
     const [proposal] = await db.select().from(clubProposals).where(eq(clubProposals.id, id));
     return proposal;

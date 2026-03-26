@@ -694,7 +694,6 @@ export function registerClubRoutes(
       if (!clubName || clubName.length < 3) return res.status(400).json({ message: "Club name must be at least 3 characters" });
       if (!category) return res.status(400).json({ message: "Category is required" });
       if (!shortDesc) return res.status(400).json({ message: "Description is required" });
-      if (!schedule) return res.status(400).json({ message: "Schedule is required" });
       if (!motivation) return res.status(400).json({ message: "Motivation is required" });
       const proposal = await storage.createClubProposal({
         userId,
@@ -703,13 +702,39 @@ export function registerClubRoutes(
         vibe: vibe || "casual",
         shortDesc,
         city: city || "Tirupati",
-        schedule,
+        schedule: schedule || "TBD",
         motivation,
       });
       res.status(201).json(proposal);
     } catch (err) {
       console.error("Error creating club proposal:", err);
       res.status(500).json({ message: "Failed to submit proposal" });
+    }
+  });
+
+  app.patch("/api/club-proposals/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id } = req.params;
+      const existing = await storage.getClubProposal(id);
+      if (!existing) return res.status(404).json({ message: "Proposal not found" });
+      if (existing.userId !== userId) return res.status(403).json({ message: "Not authorised" });
+      if (existing.status !== "pending") return res.status(400).json({ message: "Only pending proposals can be edited" });
+      const { clubName, category, vibe, shortDesc, city, schedule, motivation } = req.body;
+      if (clubName && clubName.length < 3) return res.status(400).json({ message: "Club name must be at least 3 characters" });
+      const updated = await storage.updateClubProposal(id, {
+        ...(clubName && { clubName }),
+        ...(category && { category }),
+        ...(vibe && { vibe }),
+        ...(shortDesc && { shortDesc }),
+        ...(city && { city }),
+        schedule: schedule || existing.schedule,
+        ...(motivation && { motivation }),
+      });
+      res.json(updated);
+    } catch (err) {
+      console.error("Error updating club proposal:", err);
+      res.status(500).json({ message: "Failed to update proposal" });
     }
   });
 

@@ -837,6 +837,7 @@ function AttendanceSection() {
 /* ─── my proposals ─────────────────────────────────────────────── */
 function MyProposals({ proposals }: { proposals: { id: string; clubName: string; category: string; status: string; reviewNote: string | null; createdAt: string }[] }) {
   if (proposals.length === 0) return null;
+  const [, navigate] = useLocation();
 
   const statusConfig: Record<string, { label: string; bg: string; color: string }> = {
     pending:  { label: "Under Review",  bg: "rgba(251,191,36,0.12)",  color: "#92400e" },
@@ -860,7 +861,20 @@ function MyProposals({ proposals }: { proposals: { id: string; clubName: string;
                   <h3 className="font-display font-bold text-foreground truncate">{p.clubName}</h3>
                   <p className="text-xs text-muted-foreground mt-0.5">{p.category}</p>
                 </div>
-                <span className="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold" style={{ background: cfg.bg, color: cfg.color }} data-testid={`proposal-status-${p.id}`}>{cfg.label}</span>
+                <div className="flex items-center gap-2 shrink-0">
+                  {p.status === "pending" && (
+                    <button
+                      onClick={() => navigate(`/create?editProposal=${p.id}`)}
+                      className="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1"
+                      style={{ background: "var(--terra-pale)", color: "var(--terra)" }}
+                      data-testid={`button-edit-proposal-${p.id}`}
+                    >
+                      <Edit2 className="w-3 h-3" />
+                      Edit
+                    </button>
+                  )}
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-bold" style={{ background: cfg.bg, color: cfg.color }} data-testid={`proposal-status-${p.id}`}>{cfg.label}</span>
+                </div>
               </div>
               {p.status === "rejected" && p.reviewNote && (
                 <p className="text-xs mt-2 p-2 rounded-lg" style={{ background: "rgba(239,68,68,0.06)", color: "#dc2626" }}>{p.reviewNote}</p>
