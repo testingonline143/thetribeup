@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/select";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 
-/* ─── Wizard answer shape ─────────────────────────────────────── */
 interface WizardAnswers {
   category: string;
   story: string;
@@ -80,7 +79,6 @@ function wizardToFormValues(a: WizardAnswers) {
   };
 }
 
-/* ─── Page root ───────────────────────────────────────────────── */
 export default function Create() {
   const searchString = useSearch();
   const params = new URLSearchParams(searchString);
@@ -159,7 +157,6 @@ export default function Create() {
   );
 }
 
-/* ─── Sign-in prompt ──────────────────────────────────────────── */
 function SignInPrompt({ message }: { message: string }) {
   return (
     <div className="glass-card rounded-xl p-8 text-center space-y-4">
@@ -177,7 +174,6 @@ function SignInPrompt({ message }: { message: string }) {
   );
 }
 
-/* ─── ClubForm — orchestrates wizard → proposal form ─────────── */
 function ClubForm({ onSuccess }: { onSuccess: (name: string, id: string) => void }) {
   const { user } = useAuth();
   const isOrganiser = user?.role === "organiser" || user?.role === "admin";
@@ -248,7 +244,6 @@ function ClubForm({ onSuccess }: { onSuccess: (name: string, id: string) => void
   );
 }
 
-/* ─── TribeWizard ─────────────────────────────────────────────── */
 const WIZARD_STEPS = [
   {
     question: "What kind of tribe do you want to build?",
@@ -473,7 +468,6 @@ function TribeWizard({
   );
 }
 
-/* ─── ProposalForm (updated — no frequency, accepts pre-fills) ── */
 interface ProposalFormDefaults {
   clubName: string;
   category: string;
@@ -688,7 +682,6 @@ function ProposalForm({
   );
 }
 
-/* ─── OrganizerClubForm (unchanged) ──────────────────────────── */
 function OrganizerClubForm({ onSuccess }: { onSuccess: (name: string, id: string) => void }) {
   const { toast } = useToast();
 
@@ -898,7 +891,6 @@ function OrganizerClubForm({ onSuccess }: { onSuccess: (name: string, id: string
   );
 }
 
-/* ─── EventForm (original — unchanged from pre-wizard) ────────── */
 function EventForm({ preselectedClubId, fromEventId }: { preselectedClubId?: string; fromEventId?: string }) {
   const { toast } = useToast();
   const [, navigate] = useLocation();
