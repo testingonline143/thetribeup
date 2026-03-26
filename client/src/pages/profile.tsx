@@ -69,8 +69,7 @@ export default function Profile() {
 
 /* ─── main content (authenticated) ─────────────────────────────── */
 function ProfileContent({ user }: { user: User }) {
-  const [activeTab, setActiveTab] = useState<"activity" | "social" | "account">("activity");
-  const [activitySection, setActivitySection] = useState<"events" | "clubs" | "proposals">("events");
+  const [activeTab, setActiveTab] = useState<"profile" | "social" | "activity">("profile");
 
   const { data: rsvps = [] } = useQuery<UserRsvp[]>({
     queryKey: ["/api/user/events", user.id],
@@ -97,21 +96,15 @@ function ProfileContent({ user }: { user: User }) {
   const isAnyFoundingMember = foundingData?.clubs?.some(c => c.isFoundingMember) ?? false;
 
   const stats = [
-    { label: "Clubs",    value: approvedClubs,   icon: "🏕️" },
-    { label: "Events",   value: totalEvents,      icon: "📅" },
-    { label: "Attended", value: totalAttended,    icon: "✅" },
+    { label: "Clubs",    value: approvedClubs, icon: "🏕️" },
+    { label: "Events",   value: totalEvents,   icon: "📅" },
+    { label: "Proposed", value: proposals.length, icon: "💡" },
   ];
 
   const tabs = [
+    { key: "profile"  as const, label: "Profile" },
+    { key: "social"   as const, label: "Social"  },
     { key: "activity" as const, label: "Activity" },
-    { key: "social"   as const, label: "Social"   },
-    { key: "account"  as const, label: "Account"  },
-  ];
-
-  const activitySegments: { key: "events" | "clubs" | "proposals"; label: string; badge?: number }[] = [
-    { key: "events",    label: "Events",    badge: rsvps.filter(r => new Date(r.eventStartsAt) > new Date()).length || undefined },
-    { key: "clubs",     label: "Clubs",     badge: approvedClubs || undefined },
-    { key: "proposals", label: "Proposals", badge: proposals.length || undefined },
   ];
 
   return (
@@ -122,14 +115,14 @@ function ProfileContent({ user }: { user: User }) {
 
         {/* ── Hero card (avatar + name + handle + badges) ── */}
         <div className="mt-3">
-          <ProfileHero
-            user={user}
-            totalAttended={totalAttended}
-            isAnyFoundingMember={isAnyFoundingMember}
-          />
+        <ProfileHero
+          user={user}
+          totalAttended={totalAttended}
+          isAnyFoundingMember={isAnyFoundingMember}
+        />
         </div>
 
-        {/* ── Stats row (3 columns) ── */}
+        {/* ── Stats grid ── */}
         <div className="glass-card rounded-2xl px-2 py-3 mt-4" data-testid="section-stats">
           <div className="grid grid-cols-3 divide-x" style={{ borderColor: "var(--warm-border)" }}>
             {stats.map((s) => (
@@ -168,7 +161,7 @@ function ProfileContent({ user }: { user: User }) {
 
         {/* ── Tab content ── */}
         <div className="mt-4 space-y-4">
-          {activeTab === "account" && (
+          {activeTab === "profile" && (
             <QuickActions user={user} />
           )}
 
@@ -177,48 +170,11 @@ function ProfileContent({ user }: { user: User }) {
           )}
 
           {activeTab === "activity" && (
-            <section data-testid="section-activity" className="space-y-4">
-              {/* sub-nav inside Activity */}
-              <div
-                className="inline-flex w-full p-1 rounded-[14px]"
-                style={{ background: "var(--warm-white)", border: "1.5px solid var(--warm-border)" }}
-                data-testid="segmented-activity"
-              >
-                {activitySegments.map(({ key, label, badge }) => (
-                  <button
-                    key={key}
-                    onClick={() => setActivitySection(key)}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-[10px] text-xs font-bold transition-all"
-                    style={activitySection === key
-                      ? { background: "var(--terra)", color: "#000" }
-                      : { color: "var(--muted-foreground)" }
-                    }
-                    data-testid={`segment-activity-${key}`}
-                  >
-                    {label}
-                    {badge != null && badge > 0 && (
-                      <span
-                        className="inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-bold"
-                        style={activitySection === key
-                          ? { background: "rgba(0,0,0,0.25)", color: "#000" }
-                          : { background: "var(--terra)", color: "#000" }
-                        }
-                      >
-                        {badge}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-
-              {activitySection === "events"    && <UserEvents rsvps={rsvps} />}
-              {activitySection === "clubs"     && (
-                <>
-                  <JoinedClubs userId={user.id} joinRequests={joinRequests as any[]} />
-                  <AttendanceSection />
-                </>
-              )}
-              {activitySection === "proposals" && <MyProposals proposals={proposals} />}
+            <section data-testid="section-activity" className="space-y-0">
+              <UserEvents rsvps={rsvps} />
+              <JoinedClubs userId={user.id} joinRequests={joinRequests as any[]} />
+              <AttendanceSection />
+              <MyProposals proposals={proposals} />
             </section>
           )}
         </div>
