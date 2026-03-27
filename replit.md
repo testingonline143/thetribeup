@@ -246,7 +246,7 @@ Design preference: Warm editorial design with cream background (#F5F0E8) and ter
 - **PostgreSQL**: Primary database, connected via `DATABASE_URL` env var using `pg` (node-postgres) driver
 - **Google Fonts**: Playfair Display, Outfit, Bebas Neue loaded via CDN in index.html
 - **Replit Plugins**: `@replit/vite-plugin-runtime-error-modal`, `@replit/vite-plugin-cartographer`, `@replit/vite-plugin-dev-banner` (dev-only)
-- **Auth**: Supabase JWT auth — `SUPABASE_URL` + `SUPABASE_ANON_KEY` server-side; `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` frontend
+- **Auth**: Supabase JWT auth — `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` server-side; `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` frontend
 - **Payments**: Razorpay — `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `VITE_RAZORPAY_KEY_ID`, `RAZORPAY_WEBHOOK_SECRET`
 
 ## External Deployment (Railway + Supabase DB)
@@ -266,7 +266,7 @@ The app is fully portable to any Node.js host. Configuration:
 |---|---|
 | `DATABASE_URL` | Supabase → Settings → Database → Connection String (Session mode) |
 | `SUPABASE_URL` | Supabase → Settings → API |
-| `SUPABASE_ANON_KEY` | Supabase → Settings → API |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Settings → API (service_role key, NOT anon) |
 | `VITE_SUPABASE_URL` | Same as SUPABASE_URL (baked into frontend at build time) |
 | `VITE_SUPABASE_ANON_KEY` | Same as SUPABASE_ANON_KEY (baked into frontend at build time) |
 | `RAZORPAY_KEY_ID` | Razorpay dashboard |
