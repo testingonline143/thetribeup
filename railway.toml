@@ -1,7 +1,6 @@
 [build]
 builder = "NIXPACKS"
 buildCommand = "npm run db:push && npm run build"
-nixpacksPlan = "{\"phases\":{\"setup\":{\"nixPkgs\":[\"nodejs_20\"]}}}"
 
 [deploy]
 startCommand = "node ./dist/index.cjs"
