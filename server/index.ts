@@ -108,12 +108,10 @@ app.use((req, res, next) => {
     console.error("Delayed database seeding failed:", err);
   });
 
-  if (process.env.NODE_ENV !== "production") {
-    const { seedMockData } = await import("./seed-mock");
-    seedMockData().catch(err => {
-      console.error("Mock data seeding failed:", err);
-    });
-  }
+  const { seedMockData } = await import("./seed-mock");
+  seedMockData().catch(err => {
+    console.error("Mock data seeding failed:", err);
+  });
 
   const { storage } = await import("./storage");
   storage.getClubs()
