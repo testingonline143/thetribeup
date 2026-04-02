@@ -84,8 +84,8 @@ export default function Terms() {
             <h2 className="text-lg font-bold mb-3" style={{ color: "#1A1410" }}>9. Contact</h2>
             <p>
               For any questions regarding these terms, contact us at{" "}
-              <a href="mailto:support@tribeup.in" className="underline" style={{ color: "#C4622D" }}>
-                support@tribeup.in
+              <a href="mailto:tribeuphustler@gmail.com" className="underline" style={{ color: "#C4622D" }}>
+                tribeuphustler@gmail.com
               </a>.
             </p>
           </section>

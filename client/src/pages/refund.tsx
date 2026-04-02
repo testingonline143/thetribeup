@@ -60,8 +60,8 @@ export default function Refund() {
             <p>
               If you were charged more than once for the same transaction, or if a payment was debited from your
               account without a corresponding booking confirmation, please contact us immediately at{" "}
-              <a href="mailto:support@tribeup.in" className="underline" style={{ color: "#C4622D" }}>
-                support@tribeup.in
+              <a href="mailto:tribeuphustler@gmail.com" className="underline" style={{ color: "#C4622D" }}>
+                tribeuphustler@gmail.com
               </a>{" "}
               with your transaction details. Such cases will be reviewed and resolved within 5–7 business days.
             </p>
@@ -91,8 +91,8 @@ export default function Refund() {
             <h2 className="text-lg font-bold mb-3" style={{ color: "#1A1410" }}>7. Contact for Refund Queries</h2>
             <p>
               For refund-related queries or to report an erroneous charge, contact us at:{" "}
-              <a href="mailto:support@tribeup.in" className="underline" style={{ color: "#C4622D" }}>
-                support@tribeup.in
+              <a href="mailto:tribeuphustler@gmail.com" className="underline" style={{ color: "#C4622D" }}>
+                tribeuphustler@gmail.com
               </a>
             </p>
             <p className="mt-2">

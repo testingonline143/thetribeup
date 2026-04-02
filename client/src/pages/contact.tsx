@@ -21,11 +21,11 @@ export default function Contact() {
               <div>
                 <h2 className="font-semibold text-base mb-1" style={{ color: "#1A1410" }}>Email</h2>
                 <a
-                  href="mailto:support@tribeup.in"
+                  href="mailto:tribeuphustler@gmail.com"
                   className="text-sm hover:underline"
                   style={{ color: "#C4622D" }}
                 >
-                  support@tribeup.in
+                  tribeuphustler@gmail.com
                 </a>
                 <p className="text-xs mt-1" style={{ color: "#9B8E84" }}>For general inquiries, support, and feedback</p>
               </div>
