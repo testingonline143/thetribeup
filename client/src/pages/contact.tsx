@@ -1,6 +1,6 @@
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { Mail, MapPin, Clock } from "lucide-react";
+import { Mail, MapPin, Clock, Phone } from "lucide-react";
 
 export default function Contact() {
   return (
@@ -41,9 +41,28 @@ export default function Contact() {
                 <h2 className="font-semibold text-base mb-1" style={{ color: "#1A1410" }}>Business Address</h2>
                 <p className="text-sm" style={{ color: "#6B5E52" }}>
                   Padamati Kona Govardhan Reddy<br />
-                  TribeUp<br />
-                  Tirupati, Andhra Pradesh, India
+                  13660035 7A3RD RD PK, Layoutmallaiah Gunta,<br />
+                  Tirupati Mallaiah Gunta Katta,<br />
+                  Chittoor, Andhra Pradesh - 517501
                 </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl p-6" style={{ background: "#FDFAF5", border: "1px solid rgba(26,20,16,0.1)" }}>
+            <div className="flex items-start gap-4">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "#F0E8E0" }}>
+                <Phone className="w-5 h-5" style={{ color: "#C4622D" }} />
+              </div>
+              <div>
+                <h2 className="font-semibold text-base mb-1" style={{ color: "#1A1410" }}>Phone</h2>
+                <a
+                  href="tel:+918885718844"
+                  className="text-sm hover:underline"
+                  style={{ color: "#C4622D" }}
+                >
+                  +91 88857 18844
+                </a>
               </div>
             </div>
           </div>
