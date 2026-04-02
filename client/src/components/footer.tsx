@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { MapPin } from "lucide-react";
 import { CITIES } from "@shared/schema";
 import type { PlatformCity } from "@shared/schema";
+import { Link } from "wouter";
 
 export function Footer() {
   const { data: cityData } = useQuery<PlatformCity[]>({ queryKey: ["/api/cities"] });
@@ -27,6 +28,13 @@ export function Footer() {
           </div>
 
           <p
+            className="text-[12px] mb-1"
+            style={{ color: "rgba(255,255,255,0.3)" }}
+          >
+            Operated by Padamati Kona Govardhan Reddy
+          </p>
+
+          <p
             className="text-[13px] mb-8"
             style={{ color: "rgba(255,255,255,0.22)" }}
             data-testid="text-footer-tagline"
@@ -46,6 +54,35 @@ export function Footer() {
                 {city}
               </span>
             ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mb-6">
+            <Link
+              href="/contact"
+              className="text-[12px] hover:opacity-70 transition-opacity"
+              style={{ color: "rgba(255,255,255,0.35)" }}
+              data-testid="link-footer-contact"
+            >
+              Contact Us
+            </Link>
+            <span style={{ color: "rgba(255,255,255,0.1)" }}>·</span>
+            <Link
+              href="/terms"
+              className="text-[12px] hover:opacity-70 transition-opacity"
+              style={{ color: "rgba(255,255,255,0.35)" }}
+              data-testid="link-footer-terms"
+            >
+              Terms & Conditions
+            </Link>
+            <span style={{ color: "rgba(255,255,255,0.1)" }}>·</span>
+            <Link
+              href="/refund-policy"
+              className="text-[12px] hover:opacity-70 transition-opacity"
+              style={{ color: "rgba(255,255,255,0.35)" }}
+              data-testid="link-footer-refund"
+            >
+              Refund Policy
+            </Link>
           </div>
 
           <div
